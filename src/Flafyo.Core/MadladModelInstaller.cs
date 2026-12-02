@@ -78,6 +78,9 @@ internal static class MadladModelInstaller
             if (!IsInstalled(dir))
                 throw new InvalidDataException("MADLAD model files failed the final installation check.");
 
+            // Write the completion marker before deleting the verified archive. If the process exits
+            // immediately afterward, the next launch can still recognize the extracted model pack.
+            File.WriteAllText(Path.Combine(dir, ".complete"), DateTime.UtcNow.ToString("O"));
             TryDelete(archivePath);
             progress?.Report(1.0);
         }
