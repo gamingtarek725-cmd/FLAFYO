@@ -1,0 +1,93 @@
+using System.Net;
+using System.Net.Http.Headers;
+
+namespace Flafyo.Core;
+
+/// <summary>
+/// Downloads a file to a temporary path and resumes an existing partial file when the server supports HTTP Range.
+/// The caller is responsible for validating the completed file before moving it into its final location.
+/// </summary>
+public sealed class ResumableFileDownloader
+{
+    private readonly HttpClient _http;
+
+    public ResumableFileDownloader(HttpClient http) =>
+        _http = http ?? throw new ArgumentNullException(nameof(http));
+
+    /// <param name="uri">Absolute HTTPS or HTTP source URI.</param>
+    /// <param name="partPath">Temporary destination. It is intentionally retained after transient failures.</param>
+    /// <param name="progress">Receives the total number of bytes currently present in the temporary file.</param>
+    public async Task<long> DownloadAsync(
+        Uri uri,
+        string partPath,
+        Action<long>? progress,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(uri);
+        ArgumentException.ThrowIfNullOrWhiteSpace(partPath);
+        if (!uri.IsAbsoluteUri) throw new ArgumentException("Download URI must be absolute.", nameof(uri));
+
+        var directory = Path.GetDirectoryName(Path.GetFullPath(partPath));
+        if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+
+        long existing = File.Exists(partPath) ? new FileInfo(partPath).Length : 0;
+        using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+        if (existing > 0)
+            request.Headers.Range = new RangeHeaderValue(existing, null);
+
+        using var response = await _http.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            ct).ConfigureAwait(false);
+
+        if (response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable && existing > 0)
+        {
+            // A 416 response is accepted only when the server confirms that the partial file is already complete.
+            var remoteLength = response.Content.Headers.ContentRange?.Length;
+            if (remoteLength.HasValue && remoteLength.Value == existing)
+            {
+                progress?.Invoke(existing);
+                return existing;
+            }
+
+            throw new InvalidDataException("The server rejected the resume offset and did not confirm a complete file.");
+        }
+
+        response.EnsureSuccessStatusCode();
+
+        bool append;
+        if (response.StatusCode == HttpStatusCode.PartialContent)
+        {
+            var range = response.Content.Headers.ContentRange;
+            if (range?.From != existing)
+                throw new InvalidDataException("The server returned a partial response for an unexpected byte range.");
+            append = existing > 0;
+        }
+        else
+        {
+            // A normal 200 response means Range was ignored or the server restarted the transfer.
+            // Start from byte zero rather than appending duplicate content.
+            append = false;
+        }
+
+        var mode = append ? FileMode.Append : FileMode.Create;
+        await using var destination = new FileStream(
+            partPath, mode, FileAccess.Write, FileShare.None,
+            bufferSize: 1024 * 1024, useAsync: true);
+
+        long written = destination.Length;
+        progress?.Invoke(written);
+        var buffer = new byte[1024 * 1024];
+        await using var source = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+        int read;
+        while ((read = await source.ReadAsync(buffer.AsMemory(0, buffer.Length), ct).ConfigureAwait(false)) > 0)
+        {
+            await destination.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
+            written += read;
+            progress?.Invoke(written);
+        }
+
+        await destination.FlushAsync(ct).ConfigureAwait(false);
+        return written;
+    }
+}
