@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
@@ -6,59 +5,121 @@ using Microsoft.ML.OnnxRuntime.Tensors;
 namespace Flafyo.Core;
 
 /// <summary>
-/// MADLAD-400 3B multilingual T5 translation, using the pinned INT4 ONNX export.
-/// It is intentionally optional: model loading and decoding are substantially heavier than the smaller packs.
+/// MADLAD-400 3B INT4 runtime using the upstream reduced-RAM four-graph layout:
+/// shared 8-bit embeddings, 4-bit encoder, cache initializer, and decoder.
 /// </summary>
 public sealed class OnnxMadladTranslator : ITranslator, IDisposable
 {
-    private static readonly Regex SentenceSplit = new(@"(?<=[.!?…])\s+", RegexOptions.Compiled);
-    private readonly InferenceSession _encoder, _decoder;
+    private const int LayerCount = 32;
+    private const int AttentionHeads = 16;
+    private const int HeadDimension = 128;
+    private const int DecoderStartToken = 0;
+    private const int PadToken = 1;
+    private const int EndToken = 2;
+    private const int MaxInputTokens = 512;
+    private const int MaxOutputTokens = 256;
+
+    private static readonly Regex SentenceSplit = new(@"(?<=[.!?…])\\s+", RegexOptions.Compiled);
+    private readonly InferenceSession _encoder, _decoder, _initializer, _embedding;
     private readonly SessionOptions _options;
     private readonly MadladTokenizer _tokenizer;
-    private readonly int _pad, _eos, _start, _heads, _headDim;
+    private readonly string[] _encoderCacheOutputNames;
+    private readonly string[] _decoderCacheOutputNames;
 
-    private OnnxMadladTranslator(InferenceSession encoder, InferenceSession decoder, SessionOptions options,
-        MadladTokenizer tokenizer, int pad, int eos, int start, int heads, int headDim)
+    private OnnxMadladTranslator(InferenceSession encoder, InferenceSession decoder,
+        InferenceSession initializer, InferenceSession embedding, SessionOptions options, MadladTokenizer tokenizer)
     {
-        _encoder = encoder; _decoder = decoder; _options = options; _tokenizer = tokenizer;
-        _pad = pad; _eos = eos; _start = start; _heads = heads; _headDim = headDim;
+        _encoder = encoder;
+        _decoder = decoder;
+        _initializer = initializer;
+        _embedding = embedding;
+        _options = options;
+        _tokenizer = tokenizer;
+        _encoderCacheOutputNames = Enumerable.Range(0, LayerCount)
+            .SelectMany(i => new[] { $"present.{i}.encoder.key", $"present.{i}.encoder.value" }).ToArray();
+        _decoderCacheOutputNames = Enumerable.Range(0, LayerCount)
+            .SelectMany(i => new[] { $"present.{i}.decoder.key", $"present.{i}.decoder.value" }).ToArray();
     }
 
     public static OnnxMadladTranslator Load(string dir, int threads = 1)
     {
-        int pad = 1, eos = 2, start = 0, heads = 16, dKv = 128;
-        using (var cfg = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "config.json"))))
-        {
-            var root = cfg.RootElement;
-            if (root.TryGetProperty("pad_token_id", out var p)) pad = p.GetInt32();
-            if (root.TryGetProperty("eos_token_id", out var e)) eos = e.GetInt32();
-            if (root.TryGetProperty("decoder_start_token_id", out var s)) start = s.GetInt32();
-            if (root.TryGetProperty("num_heads", out var h)) heads = h.GetInt32();
-            if (root.TryGetProperty("d_kv", out var d)) dKv = d.GetInt32();
-        }
+        if (!MadladModelInstaller.IsInstalled(dir))
+            throw new InvalidOperationException("MADLAD model pack is incomplete. Install the verified MADLAD-400 3B pack first.");
 
-        var tokenizer = MadladTokenizer.Load(Path.Combine(dir, "spiece.model"));
-        _ = tokenizer.LanguageTokenId("ar"); // fail early if the Arabic target token is absent
-
+        var onnx = Path.Combine(dir, "onnx");
         var options = new SessionOptions
         {
             IntraOpNumThreads = Math.Clamp(threads, 1, 2),
             InterOpNumThreads = 1,
-            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL
+            ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
+            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_EXTENDED,
+            EnableCpuMemArena = true,
+            EnableMemoryPattern = true
         };
+
         InferenceSession? encoder = null;
+        InferenceSession? decoder = null;
+        InferenceSession? initializer = null;
+        InferenceSession? embedding = null;
         try
         {
-            encoder = new InferenceSession(Path.Combine(dir, "onnx", "encoder_model.onnx"), options);
-            var decoder = new InferenceSession(Path.Combine(dir, "onnx", "decoder_model_merged.onnx"), options);
-            return new OnnxMadladTranslator(encoder, decoder, options, tokenizer, pad, eos, start, heads, dKv);
+            embedding = new InferenceSession(Path.Combine(onnx, "madlad_embed_8bit.onnx"), options);
+            encoder = new InferenceSession(Path.Combine(onnx, "madlad_encoder_4bit.onnx"), options);
+            initializer = new InferenceSession(Path.Combine(onnx, "madlad_cache_initializer_4bit.onnx"), options);
+            decoder = new InferenceSession(Path.Combine(onnx, "madlad_decoder_4bit.onnx"), options);
+
+            RequireInputs(embedding, new[] { "input_ids" }, "embedding");
+            RequireOutputs(embedding, new[] { "embed_matrix" }, "embedding");
+            RequireInputs(encoder, new[] { "input_ids", "attention_mask", "embed_matrix" }, "encoder");
+            RequireOutputs(encoder, new[] { "last_hidden_state" }, "encoder");
+            RequireInputs(initializer, new[] { "encoder_hidden_states" }, "cache initializer");
+            RequireOutputs(initializer, Enumerable.Range(0, LayerCount)
+                .SelectMany(i => new[] { $"present.{i}.encoder.key", $"present.{i}.encoder.value" }), "cache initializer");
+
+            var decoderInputs = new List<string> { "input_ids", "embed_matrix", "encoder_attention_mask" };
+            for (int i = 0; i < LayerCount; i++)
+            {
+                decoderInputs.Add($"past_key_values.{i}.decoder.key");
+                decoderInputs.Add($"past_key_values.{i}.decoder.value");
+                decoderInputs.Add($"past_key_values.{i}.encoder.key");
+                decoderInputs.Add($"past_key_values.{i}.encoder.value");
+            }
+            RequireInputs(decoder, decoderInputs, "decoder");
+            var decoderOutputs = new List<string> { "logits" };
+            for (int i = 0; i < LayerCount; i++)
+            {
+                decoderOutputs.Add($"present.{i}.decoder.key");
+                decoderOutputs.Add($"present.{i}.decoder.value");
+            }
+            RequireOutputs(decoder, decoderOutputs, "decoder");
+
+            var tokenizer = MadladTokenizer.Load(Path.Combine(dir, "spiece.model"));
+            _ = tokenizer.LanguageTokenId("ar");
+            return new OnnxMadladTranslator(encoder, decoder, initializer, embedding, options, tokenizer);
         }
         catch
         {
+            decoder?.Dispose();
+            initializer?.Dispose();
             encoder?.Dispose();
+            embedding?.Dispose();
             options.Dispose();
             throw;
         }
+    }
+
+    private static void RequireInputs(InferenceSession session, IEnumerable<string> expected, string graph)
+    {
+        var missing = expected.Where(name => !session.InputMetadata.ContainsKey(name)).ToArray();
+        if (missing.Length > 0)
+            throw new InvalidDataException($"MADLAD {graph} graph is incompatible. Missing input(s): {string.Join(", ", missing.Take(8))}.");
+    }
+
+    private static void RequireOutputs(InferenceSession session, IEnumerable<string> expected, string graph)
+    {
+        var missing = expected.Where(name => !session.OutputMetadata.ContainsKey(name)).ToArray();
+        if (missing.Length > 0)
+            throw new InvalidDataException($"MADLAD {graph} graph is incompatible. Missing output(s): {string.Join(", ", missing.Take(8))}.");
     }
 
     public Task<string> TranslateAsync(string text, CancellationToken ct) =>
@@ -67,114 +128,133 @@ public sealed class OnnxMadladTranslator : ITranslator, IDisposable
     public string TranslateSync(string text, CancellationToken ct)
     {
         text = text.Trim();
-        if (text.Length == 0) return "";
+        if (text.Length == 0) return string.Empty;
         var translated = new List<string>();
-        foreach (var part in SentenceSplit.Split(text))
+        foreach (var segment in SentenceSplit.Split(text))
         {
-            var sentence = part.Trim();
+            var sentence = segment.Trim();
             if (sentence.Length == 0) continue;
             ct.ThrowIfCancellationRequested();
-            translated.Add(TranslateSentence(FixAllCaps(sentence), ct));
+            translated.Add(TranslateSentence(sentence, ct));
         }
-        return string.Join(" ", translated.Where(x => !string.IsNullOrWhiteSpace(x)));
-    }
-
-    private static string FixAllCaps(string text)
-    {
-        int letters = text.Count(char.IsLetter), upper = text.Count(char.IsUpper);
-        if (letters < 4 || upper < letters * 0.8) return text;
-        var lower = text.ToLowerInvariant();
-        return char.ToUpperInvariant(lower[0]) + lower[1..];
+        return string.Join(" ", translated.Where(value => !string.IsNullOrWhiteSpace(value)));
     }
 
     private string TranslateSentence(string sentence, CancellationToken ct)
     {
-        var source = _tokenizer.Encode(sentence, "ar");
-        if (source.Length > 512) source = source.Take(511).Append(_eos).ToArray();
-        var ids = source.Select(x => (long)x).ToArray();
-        var shape = new[] { 1, ids.Length };
-        var mask = new DenseTensor<long>(Enumerable.Repeat(1L, ids.Length).ToArray(), shape);
+        var sourceIds = _tokenizer.Encode(sentence, "ar");
+        if (sourceIds.Length > MaxInputTokens)
+            sourceIds = sourceIds.Take(MaxInputTokens - 1).Append(EndToken).ToArray();
 
-        var encoderInputs = new List<NamedOnnxValue>
+        var source = sourceIds.Select(id => (long)id).ToArray();
+        var sourceShape = new[] { 1, source.Length };
+        var sourceTensor = new DenseTensor<long>(source, sourceShape);
+        var sourceMask = new DenseTensor<long>(Enumerable.Repeat(1L, source.Length).ToArray(), sourceShape);
+
+        using var sourceEmbeddingResults = _embedding.Run(new[]
         {
-            NamedOnnxValue.CreateFromTensor("input_ids", new DenseTensor<long>(ids, shape))
-        };
-        if (_encoder.InputMetadata.ContainsKey("attention_mask"))
-            encoderInputs.Add(NamedOnnxValue.CreateFromTensor("attention_mask", mask));
-        using var encoderOutput = _encoder.Run(encoderInputs);
-        var hidden = encoderOutput.FirstOrDefault(x => x.Name == "last_hidden_state")?.AsTensor<float>()
-            ?? encoderOutput.First().AsTensor<float>();
+            NamedOnnxValue.CreateFromTensor("input_ids", sourceTensor)
+        });
+        var sourceEmbeddings = sourceEmbeddingResults.First(value => value.Name == "embed_matrix")
+            .AsTensor<float>().ToDenseTensor();
 
-        var past = new Dictionary<string, DenseTensor<float>>(StringComparer.Ordinal);
-        foreach (var name in _decoder.InputMetadata.Keys)
-            if (name.StartsWith("past_key_values", StringComparison.Ordinal))
-                past[name] = new DenseTensor<float>(new float[0], new[] { 1, _heads, 0, _headDim });
+        using var encoderResults = _encoder.Run(new[]
+        {
+            NamedOnnxValue.CreateFromTensor("input_ids", sourceTensor),
+            NamedOnnxValue.CreateFromTensor("attention_mask", sourceMask),
+            NamedOnnxValue.CreateFromTensor("embed_matrix", sourceEmbeddings)
+        });
+        var encoderHidden = encoderResults.First(value => value.Name == "last_hidden_state")
+            .AsTensor<float>().ToDenseTensor();
+
+        using var initializerResults = _initializer.Run(_encoderCacheOutputNames,
+            new[] { NamedOnnxValue.CreateFromTensor("encoder_hidden_states", encoderHidden) });
+        var encoderCache = _encoderCacheOutputNames.ToDictionary(
+            name => name,
+            name => initializerResults.First(value => value.Name == name).AsTensor<float>().ToDenseTensor(),
+            StringComparer.Ordinal);
 
         var generated = new List<int>();
-        long[] current = { _start };
-        bool useCache = false;
-        int maxSteps = Math.Min(2 * source.Length + 24, 192);
+        long[] currentIds = { DecoderStartToken };
+        var decoderCache = new Dictionary<string, DenseTensor<float>>(StringComparer.Ordinal);
+        var requestedOutputs = new[] { "logits" }.Concat(_decoderCacheOutputNames).ToArray();
 
-        for (int step = 0; step < maxSteps; step++)
+        for (int step = 0; step < MaxOutputTokens; step++)
         {
             ct.ThrowIfCancellationRequested();
-            var inputs = new List<NamedOnnxValue>();
-            foreach (var name in _decoder.InputMetadata.Keys)
+            var currentTensor = new DenseTensor<long>(currentIds, new[] { 1, currentIds.Length });
+
+            using var embeddingResults = _embedding.Run(new[]
             {
-                if (name is "input_ids" or "decoder_input_ids")
-                    inputs.Add(NamedOnnxValue.CreateFromTensor(name, new DenseTensor<long>(current, new[] { 1, current.Length })));
-                else if (name == "encoder_hidden_states")
-                    inputs.Add(NamedOnnxValue.CreateFromTensor(name, hidden));
-                else if (name == "encoder_attention_mask")
-                    inputs.Add(NamedOnnxValue.CreateFromTensor(name, mask));
-                else if (name == "use_cache_branch")
-                    inputs.Add(NamedOnnxValue.CreateFromTensor(name, new DenseTensor<bool>(new[] { useCache }, new[] { 1 })));
-                else if (past.TryGetValue(name, out var cached))
-                    inputs.Add(NamedOnnxValue.CreateFromTensor(name, cached));
-                else
-                    throw new InvalidOperationException("Unexpected MADLAD decoder input: " + name);
+                NamedOnnxValue.CreateFromTensor("input_ids", currentTensor)
+            });
+            var currentEmbeddings = embeddingResults.First(value => value.Name == "embed_matrix")
+                .AsTensor<float>().ToDenseTensor();
+
+            var decoderInputs = new List<NamedOnnxValue>
+            {
+                NamedOnnxValue.CreateFromTensor("input_ids", currentTensor),
+                NamedOnnxValue.CreateFromTensor("embed_matrix", currentEmbeddings),
+                NamedOnnxValue.CreateFromTensor("encoder_attention_mask", sourceMask)
+            };
+
+            for (int layer = 0; layer < LayerCount; layer++)
+            {
+                foreach (var kind in new[] { "key", "value" })
+                {
+                    var decoderName = $"past_key_values.{layer}.decoder.{kind}";
+                    var encoderName = $"past_key_values.{layer}.encoder.{kind}";
+                    var decoderTensor = decoderCache.TryGetValue(decoderName, out var cached)
+                        ? cached
+                        : new DenseTensor<float>(Array.Empty<float>(), new[] { 1, AttentionHeads, 0, HeadDimension });
+                    decoderInputs.Add(NamedOnnxValue.CreateFromTensor(decoderName, decoderTensor));
+                    decoderInputs.Add(NamedOnnxValue.CreateFromTensor(encoderName, encoderCache[$"present.{layer}.encoder.{kind}"]));
+                }
             }
 
-            using var result = _decoder.Run(inputs);
-            var logitsValue = result.FirstOrDefault(x => x.Name == "logits") ?? result.First();
-            var logits = logitsValue.AsTensor<float>();
-            int length = logits.Dimensions[1], vocab = logits.Dimensions[2];
-            float[]? copy = null;
-            ReadOnlySpan<float> row;
-            if (logits is DenseTensor<float> dense) row = dense.Buffer.Span.Slice((length - 1) * vocab, vocab);
-            else { copy = logits.ToArray(); row = copy.AsSpan((length - 1) * vocab, vocab); }
+            using var decoderResults = _decoder.Run(requestedOutputs, decoderInputs);
+            var logits = decoderResults.First(value => value.Name == "logits").AsTensor<float>();
+            if (logits.Rank != 3 || logits.Dimensions[0] != 1 || logits.Dimensions[1] < 1 || logits.Dimensions[2] <= 0)
+                throw new InvalidDataException("MADLAD decoder returned an unexpected logits tensor shape.");
 
-            int next = -1;
+            var values = logits.ToArray();
+            var vocabSize = logits.Dimensions[2];
+            var offset = (logits.Dimensions[1] - 1) * vocabSize;
+            int nextToken = -1;
             float best = float.NegativeInfinity;
-            for (int token = 0; token < row.Length; token++)
+            for (int token = 0; token < vocabSize; token++)
             {
-                if (token == _pad) continue;
-                if (row[token] > best) { best = row[token]; next = token; }
+                if (token == DecoderStartToken || token == PadToken) continue;
+                var score = values[offset + token];
+                if (score > best)
+                {
+                    best = score;
+                    nextToken = token;
+                }
             }
-            if (next < 0 || next == _eos) break;
-            generated.Add(next);
-            int count = generated.Count;
-            if (count > 6 && generated[count - 1] == generated[count - 2] &&
-                generated[count - 2] == generated[count - 3] && generated[count - 3] == generated[count - 4]) break;
 
-            foreach (var output in result)
+            if (nextToken < 0 || nextToken == EndToken) break;
+            generated.Add(nextToken);
+
+            decoderCache.Clear();
+            foreach (var name in _decoderCacheOutputNames)
             {
-                if (!output.Name.StartsWith("present.", StringComparison.Ordinal)) continue;
-                var inputName = "past_key_values." + output.Name["present.".Length..];
-                if (!past.ContainsKey(inputName)) continue;
-                if (useCache && output.Name.Contains(".encoder.", StringComparison.Ordinal)) continue;
-                past[inputName] = output.AsTensor<float>().ToDenseTensor();
+                var inputName = "past_key_values." + name["present.".Length..];
+                decoderCache[inputName] = decoderResults.First(value => value.Name == name)
+                    .AsTensor<float>().ToDenseTensor();
             }
-            useCache = true;
-            current = new[] { (long)next };
+            currentIds = new[] { (long)nextToken };
         }
+
         return _tokenizer.Decode(generated);
     }
 
     public void Dispose()
     {
-        _encoder.Dispose();
         _decoder.Dispose();
+        _initializer.Dispose();
+        _encoder.Dispose();
+        _embedding.Dispose();
         _options.Dispose();
     }
 }
