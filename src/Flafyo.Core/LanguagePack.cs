@@ -104,46 +104,40 @@ public sealed class LanguagePack
             }
 
             var part = target + ".part";
-            try
-            {
-                using (var response = await http.GetAsync(_baseUrl + file.File,
-                    HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
-                {
-                    response.EnsureSuccessStatusCode();
-                    await using var source = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-                    await using var destination = File.Create(part);
-                    var buffer = new byte[1024 * 1024];
-                    int read;
-                    long downloaded = 0;
-                    while ((read = await source.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
-                    {
-                        await destination.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
-                        downloaded += read;
-                        progress?.Report(Math.Min(1.0, (double)(done + Math.Min(downloaded, file.Bytes)) / total));
-                    }
-                }
+            var downloader = new ResumableFileDownloader(http);
+            var actualLength = await downloader.DownloadAsync(
+                new Uri(_baseUrl + file.File),
+                part,
+                downloaded => progress?.Report(Math.Min(1.0, (double)(done + Math.Min(downloaded, file.Bytes)) / total)),
+                ct).ConfigureAwait(false);
 
-                var actualLength = new FileInfo(part).Length;
-                if (file.ExactLength && actualLength != file.Bytes)
-                    throw new InvalidDataException($"حجم الملف {file.File} غير مطابق للنسخة المعتمدة.");
-                if (file.Sha256 != null)
-                {
-                    await using var downloadedFile = File.OpenRead(part);
-                    var hash = Convert.ToHexString(await SHA256.HashDataAsync(downloadedFile, ct).ConfigureAwait(false)).ToLowerInvariant();
-                    if (!hash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException($"فشل التحقق من سلامة الملف {file.File} (SHA-256).");
-                }
-                File.Move(part, target, overwrite: true);
-                done += file.Bytes;
-            }
-            catch
+            // Keep a partial file after network/cancellation errors so the next attempt can resume it.
+            // Delete it only when a completed response fails the pinned integrity checks.
+            if (file.ExactLength && actualLength != file.Bytes)
             {
-                try { if (File.Exists(part)) File.Delete(part); } catch { }
-                throw;
+                TryDelete(part);
+                throw new InvalidDataException($"حجم الملف {file.File} غير مطابق للنسخة المعتمدة.");
             }
+            if (file.Sha256 != null)
+            {
+                await using var downloadedFile = File.OpenRead(part);
+                var hash = Convert.ToHexString(await SHA256.HashDataAsync(downloadedFile, ct).ConfigureAwait(false)).ToLowerInvariant();
+                if (!hash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    TryDelete(part);
+                    throw new InvalidDataException($"فشل التحقق من سلامة الملف {file.File} (SHA-256).");
+                }
+            }
+            File.Move(part, target, overwrite: true);
+            done += file.Bytes;
         }
         File.WriteAllText(Path.Combine(dir, Marker), DateTime.UtcNow.ToString("O"));
         progress?.Report(1.0);
+    }
+
+    private static void TryDelete(string path)
+    {
+        try { if (File.Exists(path)) File.Delete(path); } catch { }
     }
 
     /// <summary>Loads the selected pack; do this through LazyTranslator so model loading stays off the UI thread.</summary>
