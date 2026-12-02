@@ -28,7 +28,7 @@ public sealed class ResumableFileDownloaderTests
         await File.WriteAllTextAsync(path, "abc");
         using var handler = new DelegateHandler(request =>
         {
-            Assert.Equal(3, request.Headers.Range?.Ranges.Single().From);
+            Assert.Equal(3L, request.Headers.Range?.Ranges.Single().From);
             var response = new HttpResponseMessage(HttpStatusCode.PartialContent)
             {
                 Content = new ByteArrayContent(Encoding.UTF8.GetBytes("def"))
