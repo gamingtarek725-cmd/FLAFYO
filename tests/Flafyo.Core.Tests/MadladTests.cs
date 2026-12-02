@@ -76,15 +76,16 @@ public class MadladPackTests
     public void Madlad_pack_is_a_separate_large_optional_model()
     {
         Assert.Equal(PackKind.Madlad, LanguagePack.Madlad.Kind);
-        Assert.True(LanguagePack.Madlad.ApproxBytes > 3_500_000_000);
+        Assert.InRange(LanguagePack.Madlad.ApproxBytes, 1_500_000_000, 2_000_000_000);
         Assert.Contains("madlad", LanguagePack.Madlad.Folder, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
-    public void Madlad_factory_fails_clearly_until_compatible_runtime_is_available()
+    public void Madlad_factory_rejects_an_incomplete_model_pack_before_loading_onnx()
     {
-        var error = Assert.Throws<NotSupportedException>(() => LanguagePack.Madlad.CreateTranslator(1, 1));
-        Assert.Contains("temporarily unavailable", error.Message, StringComparison.OrdinalIgnoreCase);
+        if (LanguagePack.Madlad.IsInstalled()) return;
+        var error = Assert.Throws<InvalidOperationException>(() => LanguagePack.Madlad.CreateTranslator(1, 1));
+        Assert.Contains("incomplete", error.Message, StringComparison.OrdinalIgnoreCase);
     }
 }
 
@@ -96,7 +97,7 @@ public class OnnxMadladIntegrationTests
     private static string? Dir => Environment.GetEnvironmentVariable("FLAFYO_MADLAD_MODEL_DIR");
     private static string? NllbDir => Environment.GetEnvironmentVariable("FLAFYO_HEAVY_MODEL_DIR");
 
-    [Fact(Skip = "MADLAD integration is pending: the pinned ONNX archive contract is not yet wired to LanguagePack and the runtime decoder. Re-enable only after a real English-to-Arabic inference test runs against the packaged files.")]
+    [Fact(Skip = "Requires the verified 1.5+ GB MADLAD archive to be installed on the test runner. Re-enable in the dedicated model-integration workflow after the first packaged English-to-Arabic run is reviewed.")]
     public void Madlad_model_produces_arabic_and_reports_reference_quality()
     {
         if (string.IsNullOrWhiteSpace(Dir))
