@@ -19,7 +19,7 @@ public sealed class OnnxMadladTranslator : ITranslator, IDisposable
     private const int MaxInputTokens = 512;
     private const int MaxOutputTokens = 256;
 
-    private static readonly Regex SentenceSplit = new(@"(?<=[.!?…])\\s+", RegexOptions.Compiled);
+    private static readonly Regex SentenceSplit = new(@"(?<=[.!?…])\s+", RegexOptions.Compiled);
     private readonly InferenceSession _encoder, _decoder, _initializer, _embedding;
     private readonly SessionOptions _options;
     private readonly MadladTokenizer _tokenizer;
