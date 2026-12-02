@@ -53,8 +53,8 @@ public sealed class LanguagePack
 
     public bool IsInstalled()
     {
-        if (!File.Exists(Path.Combine(Dir, Marker))) return false;
         if (Kind == PackKind.Madlad) return MadladModelInstaller.IsInstalled(Dir);
+        if (!File.Exists(Path.Combine(Dir, Marker))) return false;
         return _files.All(f =>
         {
             var info = new FileInfo(Path.Combine(Dir, f.File));
