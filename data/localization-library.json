@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T02:31:12+00:00",
+  "generatedAt": "2026-12-03T07:21:35+00:00",
   "sourceCount": 3,
   "entries": [
     {
@@ -56,6 +56,19 @@
       "coverSourceUrl": "https://muarrab.com/og/patches/castlevania-belmonts-curse.jpg"
     },
     {
+      "title": "Grand Theft Auto Iv",
+      "sourceUrl": "https://muarrab.com/patches/grand-theft-auto-iv/",
+      "sourceName": "Muarrab",
+      "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/d1d46a8c67e1134b83d4.jpg",
+      "platform": "",
+      "gameVersion": "",
+      "translationVersion": "",
+      "updateType": "listing",
+      "summary": "Grand Theft Auto IV",
+      "publishedAt": "",
+      "coverSourceUrl": "https://muarrab.com/og/patches/grand-theft-auto-iv.jpg"
+    },
+    {
       "title": "Grand Theft Auto V",
       "sourceUrl": "https://muarrab.com/patches/grand-theft-auto-v/",
       "sourceName": "Muarrab",
@@ -106,19 +119,6 @@
       "summary": "Hollow Knight Silksong",
       "publishedAt": "",
       "coverSourceUrl": "https://muarrab.com/og/patches/hollow-knight-silksong.jpg"
-    },
-    {
-      "title": "Persona 5 Royal",
-      "sourceUrl": "https://muarrab.com/patches/persona-5-royal/",
-      "sourceName": "Muarrab",
-      "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/d00073676e5ca1037b04.jpg",
-      "platform": "",
-      "gameVersion": "",
-      "translationVersion": "",
-      "updateType": "listing",
-      "summary": "Persona 5 Royal",
-      "publishedAt": "",
-      "coverSourceUrl": "https://muarrab.com/og/patches/persona-5-royal.jpg"
     },
     {
       "title": "Phantom Blade Zero",
@@ -246,7 +246,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 2,606 تعريب لعبة Bully",
+      "summary": "👁 2,642 تعريب لعبة Bully",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M25ZJGGDZMZP3S6JDY7CZ078.webp"
     },
@@ -259,7 +259,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,131 تعريب لعبة Days Gone",
+      "summary": "👁 1,159 تعريب لعبة Days Gone",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M5PSDD55XA7J2WHCBEM30VKE.webp"
     },
@@ -272,7 +272,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,704 تعريب لعبة Grand Theft Auto V",
+      "summary": "👁 1,738 تعريب لعبة Grand Theft Auto V",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M2A5MEKRSFTHG8BPGAXG3S99.webp"
     },
@@ -285,7 +285,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,138 تعريب لعبة Green Hell",
+      "summary": "👁 1,153 تعريب لعبة Green Hell",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M26DJQXE82T5Q2GP0W9KGJPF.webp"
     },
@@ -298,7 +298,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,172 تعريب لعبة Hitman 3",
+      "summary": "👁 1,185 تعريب لعبة Hitman 3",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M2CGEJZ2AXT4KCF3BYZAQJ4R.webp"
     },
@@ -324,7 +324,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,366 تعريب لعبة Hollow Knight Silksong",
+      "summary": "👁 1,378 تعريب لعبة Hollow Knight Silksong",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M2657PTFRD29TZ3001MFDQTB.webp"
     },
@@ -389,7 +389,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,219 تعريب لعبة Metro Redux",
+      "summary": "👁 1,235 تعريب لعبة Metro Redux",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M26B48BVN8S6AYF4ZKVBDMSP.webp"
     },
@@ -415,7 +415,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,199 تعريب لعبة The Last of Us Part II Remastered",
+      "summary": "👁 1,210 تعريب لعبة The Last of Us Part II Remastered",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M2500HAFJKP74PEYMMDTXM39.webp"
     },
@@ -441,7 +441,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,086 تعريب لعبة Toy Story 3",
+      "summary": "👁 1,095 تعريب لعبة Toy Story 3",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M2A3W33S1RJ18E68ZQ9C27PW.webp"
     },
@@ -467,7 +467,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,422 تعريب لعبة Where Winds Meet",
+      "summary": "👁 1,438 تعريب لعبة Where Winds Meet",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M26D01DBBST69P6R944ETG8Y.webp"
     },
@@ -493,7 +493,7 @@
       "gameVersion": "",
       "translationVersion": "1.3007",
       "updateType": "update",
-      "summary": "محدّث · v1.3007 First Light007: الضوء الأول457 تحميلأكتوبر 2026PC · 51.47 MB",
+      "summary": "محدّث · v1.3007 First Light007: الضوء الأول465 تحميلأكتوبر 2026PC · 51.47 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muvktd96.BlLdLX8P_Z1qcLOr.jpg"
     },
@@ -506,7 +506,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "7 Days to Dieسفن دي تو داي74 تحميلأكتوبر 2026PC · 825 KB",
+      "summary": "7 Days to Dieسفن دي تو داي76 تحميلأكتوبر 2026PC · 825 KB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv1am4ha.BcaNUOY-_1Wzgsg.jpg"
     },
@@ -519,7 +519,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "5A Way Outطريق للخروج698تحميل",
+      "summary": "5A Way Outطريق للخروج712تحميل",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv1as9gu.BXdJz0uN_2hz8IL.jpg"
     },
@@ -532,7 +532,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Absolumأبسولوم58 تحميلنوفمبر 2026PC · 0.75 MB",
+      "summary": "Absolumأبسولوم59 تحميلنوفمبر 2026PC · 0.75 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw57nvh1.CBepBW5F_6wkJD.jpg"
     },
@@ -545,7 +545,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "ACE COMBAT 7: SKIES UNKNOWNإيس كومبات 7: سماوات مجهولة56 تحميلنوفمبر 2026PC · 1.34 MB",
+      "summary": "ACE COMBAT 7: SKIES UNKNOWNإيس كومبات 7: سماوات مجهولة58 تحميلنوفمبر 2026PC · 1.34 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw9hsimq.CNQrydzc_2ce5BG.jpg"
     },
@@ -558,7 +558,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Age of Empires II: Definitive Editionعصر الإمبراطوريات الثاني: الإصدار النهائي134 تحميلنوفمبر 2026PC · 2.45 MB",
+      "summary": "Age of Empires II: Definitive Editionعصر الإمبراطوريات الثاني: الإصدار النهائي138 تحميلنوفمبر 2026PC · 2.45 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvy8e9tw.B68mCp5M_Z2eDrcM.jpg"
     },
@@ -571,9 +571,22 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Alice: Madness Returnsأليس: عودة الجنون218 تحميلأكتوبر 2026PC · 217.86 MB",
+      "summary": "Alice: Madness Returnsأليس: عودة الجنون228 تحميلأكتوبر 2026PC · 217.86 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv3zvc1i.DLkppypc_nqcp9.jpg"
+    },
+    {
+      "title": "Am I Nima",
+      "sourceUrl": "https://ta3reebat.com/translations/am-i-nima/",
+      "sourceName": "Ta3reebat",
+      "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/e867ee106a7095b0fd95.jpg",
+      "platform": "",
+      "gameVersion": "",
+      "translationVersion": "",
+      "updateType": "listing",
+      "summary": "صفحة التعريب",
+      "publishedAt": "",
+      "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mx6o5sxw.BZ1cGR35_2s6x5L.jpg"
     },
     {
       "title": "Aniimo",
@@ -584,7 +597,7 @@
       "gameVersion": "",
       "translationVersion": "1.7",
       "updateType": "update",
-      "summary": "محدّث · v1.7Aniimoأنيمو210 تحميلأكتوبر 2026PC · 5.39 MB",
+      "summary": "محدّث · v1.7Aniimoأنيمو212 تحميلأكتوبر 2026PC · 5.39 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muy0smcm.CCJ2b-Lt_m7Ent.jpg"
     },
@@ -610,7 +623,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Atomic Heartأتوميك هارت110 تحميلأكتوبر 2026PC · 2.95 MB",
+      "summary": "Atomic Heartأتوميك هارت113 تحميلأكتوبر 2026PC · 2.95 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvmgt9np.CwXryXGB_1mDvSG.jpg"
     },
@@ -623,7 +636,7 @@
       "gameVersion": "",
       "translationVersion": "1.4",
       "updateType": "update",
-      "summary": "محدّث · v1.4Attack on Titan 2 - A.O.T.2هجوم العمالقة 2 - A.O.T.2141 تحميلأكتوبر 2026PC · 2.72 MB",
+      "summary": "محدّث · v1.4Attack on Titan 2 - A.O.T.2هجوم العمالقة 2 - A.O.T.2146 تحميلأكتوبر 2026PC · 2.72 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvfan8p0.BVlokLbj_2p5z5h.jpg"
     },
@@ -636,7 +649,7 @@
       "gameVersion": "",
       "translationVersion": "1.2",
       "updateType": "update",
-      "summary": "محدّث · v1.2Attack on Titan / A.O.T. Wings of Freedomهجوم العمالقة / A.O.T. أجنحة الحرية105 تحميلأكتوبر 2026PC · 5.59 MB",
+      "summary": "محدّث · v1.2Attack on Titan / A.O.T. Wings of Freedomهجوم العمالقة / A.O.T. أجنحة الحرية108 تحميلأكتوبر 2026PC · 5.59 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvfaipqt.C6nY8HWB_1rYhY9.jpg"
     },
@@ -649,7 +662,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Baldur's Gate 3بالدورز كيت 3284 تحميلأكتوبر 2026PC · 34.77 MB",
+      "summary": "Baldur's Gate 3بالدورز كيت 3287 تحميلأكتوبر 2026PC · 34.77 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv4kxul3.FEsWBLVg_ZkA4lq.jpg"
     },
@@ -675,7 +688,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Batman: Arkham Asylum Game of the Year Editionباتمان: مصح أركام - نسخة لعبة العام228 تحميلنوفمبر 2026PC · 5.22 MB",
+      "summary": "Batman: Arkham Asylum Game of the Year Editionباتمان: مصح أركام - نسخة لعبة العام240 تحميلنوفمبر 2026PC · 5.22 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw3lp5e7.DuXWUV8t_1TPEx2.jpg"
     },
@@ -688,7 +701,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Batman: Arkham City - Game of the Year Editionباتمان: أركام سيتي - إصدار لعبة العام329 تحميلنوفمبر 2026PC · 6.07 MB",
+      "summary": "Batman: Arkham City - Game of the Year Editionباتمان: أركام سيتي - إصدار لعبة العام348 تحميلنوفمبر 2026PC · 6.07 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw7r2hy8.opYb8Jt5_oQdOf.jpg"
     },
@@ -701,7 +714,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Batman: Arkham Knightباتمان: أركام نايت358 تحميلنوفمبر 2026PC · 12.93 MB",
+      "summary": "محدّث · v1.1Batman: Arkham Knightباتمان: أركام نايت371 تحميلنوفمبر 2026PC · 12.93 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw7qxvdu._esMx_90_ZOMmoe.jpg"
     },
@@ -714,7 +727,7 @@
       "gameVersion": "",
       "translationVersion": "1.1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1.1Batman: Arkham Originsباتمان: أركام أوريجنز188 تحميلنوفمبر 2026PC · 8.15 MB",
+      "summary": "محدّث · v1.1.1Batman: Arkham Originsباتمان: أركام أوريجنز197 تحميلنوفمبر 2026PC · 8.15 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw7qpttz.DjWv5rRH_Zn3lFn.jpg"
     },
@@ -727,7 +740,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Beyond Two Soulsما وراء الروحين117 تحميلأكتوبر 2026PC · 409.81 MB",
+      "summary": "محدّث · v1.1Beyond Two Soulsما وراء الروحين120 تحميلأكتوبر 2026PC · 409.81 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv1b34z4.Bq4ivB2z_Z1NPfKk.jpg"
     },
@@ -740,7 +753,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Big Ambitionsطموحات كبيرة141 تحميلأكتوبر 2026PC · 1.48 MB",
+      "summary": "Big Ambitionsطموحات كبيرة162 تحميلأكتوبر 2026PC · 1.48 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvfikzdl.CYSspP3k_ZVWDKe.jpg"
     },
@@ -753,7 +766,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "BioShock™ 2 Remasteredبايوشوك 2 النسخة المُحسَّنة138 تحميلأكتوبر 2026PC · 667 KB",
+      "summary": "BioShock™ 2 Remasteredبايوشوك 2 النسخة المُحسَّنة145 تحميلأكتوبر 2026PC · 667 KB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv8lz8w0.D00bhFJL_ZCliF1.jpg"
     },
@@ -766,7 +779,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "BioShock Infiniteبايوشوك إنفينيت128 تحميلأكتوبر 2026PC · 8.01 MB",
+      "summary": "BioShock Infiniteبايوشوك إنفينيت138 تحميلأكتوبر 2026PC · 8.01 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv8mfixr.kyUVEtYp_Z1RWPrV.jpg"
     },
@@ -779,7 +792,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "BioShock™ Remasteredبايوشوك: النسخة المُحسَّنة355 تحميلأكتوبر 2026PC · 497 KB",
+      "summary": "BioShock™ Remasteredبايوشوك: النسخة المُحسَّنة368 تحميلأكتوبر 2026PC · 497 KB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv8m9tmn.CdBFPfmb_1SIxEB.jpg"
     },
@@ -792,7 +805,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "8Black Myth: Wukongالأسطورة السوداء: وكونغ562تحميل",
+      "summary": "8Black Myth: Wukongالأسطورة السوداء: وكونغ573تحميل",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muvsic6j.CM3jYXIA_Z1mQDET.jpg"
     },
@@ -805,7 +818,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Blasphemous 2بلاسبيموس 292 تحميلنوفمبر 2026PC · 59.26 MB",
+      "summary": "Blasphemous 2بلاسبيموس 293 تحميلنوفمبر 2026PC · 59.26 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvzfv9mk.D82j5DWh_Ztpj4W.jpg"
     },
@@ -818,7 +831,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Borderlands 2بوردرلاندز 296 تحميلنوفمبر 2026PC · 14.78 MB",
+      "summary": "محدّث · v1.1Borderlands 2بوردرلاندز 2100 تحميلنوفمبر 2026PC · 14.78 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw6iqjgf.Wpt9XYM5_172F8O.jpg"
     },
@@ -831,7 +844,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Borderlands 3بوردرلاندز 3102 تحميلأكتوبر 2026PC · 5.31 MB",
+      "summary": "Borderlands 3بوردرلاندز 3103 تحميلأكتوبر 2026PC · 5.31 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvmgy0pj.Dy8916FB_Z1ybV2l.jpg"
     },
@@ -844,7 +857,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Borderlands 4بوردرلاندز 4227 تحميلأكتوبر 2026PC · 14.38 MB",
+      "summary": "Borderlands 4بوردرلاندز 4228 تحميلأكتوبر 2026PC · 14.38 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muvmyrmc.Jji76w4-_Z2vnUoV.jpg"
     },
@@ -857,7 +870,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Borderlands Game of the Year Enhancedبوردرلاندز: جيم أوف ذا يير إنهانست63 تحميلنوفمبر 2026PC · 25.26 MB",
+      "summary": "Borderlands Game of the Year Enhancedبوردرلاندز: جيم أوف ذا يير إنهانست64 تحميلنوفمبر 2026PC · 25.26 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw6ibscp.B7iBczvk_Uidhi.jpg"
     },
@@ -870,7 +883,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Borderlands: The Pre-Sequelبوردرلاندز: ذا بري-سيكويل49 تحميلنوفمبر 2026PC · 7.81 MB",
+      "summary": "Borderlands: The Pre-Sequelبوردرلاندز: ذا بري-سيكويل50 تحميلنوفمبر 2026PC · 7.81 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw6hqkqm.QlOwKBq-_Z24x8Q6.jpg"
     },
@@ -883,7 +896,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Call to Arms - Gates of Hell: Ostfrontدعوة لحمل السلاح - أبواب الجحيم: أوستفرونت33 تحميلنوفمبر 2026PC · 6.49 MB",
+      "summary": "Call to Arms - Gates of Hell: Ostfrontدعوة لحمل السلاح - أبواب الجحيم: أوستفرونت35 تحميلنوفمبر 2026PC · 6.49 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw0sd99o.CZUG8aJk_ZvjkVD.jpg"
     },
@@ -922,7 +935,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Castlevania: Belmont's CurseCastlevania: لعنة بلمونت181 تحميلأكتوبر 2026PC · 1.25 MB",
+      "summary": "محدّث · v1.1Castlevania: Belmont's CurseCastlevania: لعنة بلمونت183 تحميلأكتوبر 2026PC · 1.25 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvcx5yn0.CMykma-L_14CNKk.jpg"
     },
@@ -933,9 +946,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/bb85bb40a99f1cfeaa6f.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "1.2",
+      "translationVersion": "1.2.1",
       "updateType": "update",
-      "summary": "محدّث · v1.2Cities: Skylinesالمدن: سكايلاينز124 تحميلأكتوبر 2026PC · 1.69 MB",
+      "summary": "Cities: Skylines1.2→1.2.1أداة تثبيت جديدة لا تُظهر تحذير الحماية عند التحميل (نفس محتوى التعريب)3 ديسمبر 2026",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvv41vmc.CBwjmJwo_ZFFjxC.jpg"
     },
@@ -948,7 +961,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Cities: Skylines IIسيتيز: سكاي لاينز 2112 تحميلأكتوبر 2026PC · 0.60 MB",
+      "summary": "Cities: Skylines IIسيتيز: سكاي لاينز 2115 تحميلأكتوبر 2026PC · 0.60 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvhqplip.CdnJ8S_v_Zfhkf4.jpg"
     },
@@ -961,7 +974,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Clive Barker's Hellraiser - Revivalإحياء جحيم كلايف باركر333 تحميلأكتوبر 2026PC · 1.46 MB",
+      "summary": "Clive Barker's Hellraiser - Revivalإحياء جحيم كلايف باركر337 تحميلأكتوبر 2026PC · 1.46 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv30e4e4.Cy64wMuT_Z1KTmkY.jpg"
     },
@@ -974,7 +987,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Command & Conquer Red Alert 2 and Yuri’s Revengeكوماند آند كونكر ريد أليرت 2 انتقام يوري52 تحميلنوفمبر 2026PC · 1.11 MB",
+      "summary": "Command & Conquer Red Alert 2 and Yuri’s Revengeكوماند آند كونكر ريد أليرت 2 انتقام يوري53 تحميلنوفمبر 2026PC · 1.11 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwhpg02q.DewbnM93_1T84tF.jpg"
     },
@@ -987,7 +1000,7 @@
       "gameVersion": "",
       "translationVersion": "1.2",
       "updateType": "update",
-      "summary": "محدّث · v1.2Conan Exiles Enhancedتعزيز كونان المنفيين130 تحميلأكتوبر 2026PC · 5.97 MB",
+      "summary": "محدّث · v1.2Conan Exiles Enhancedتعزيز كونان المنفيين132 تحميلأكتوبر 2026PC · 5.97 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvfiv9jb.BTCBqfqA_2a4HV6.jpg"
     },
@@ -1000,7 +1013,7 @@
       "gameVersion": "",
       "translationVersion": "1.0.1",
       "updateType": "update",
-      "summary": "محدّث · v1.0.1CONTROL Resonantكنترول: صدى الاضطراب153 تحميلأكتوبر 2026PC · 4.43 MB",
+      "summary": "محدّث · v1.0.1CONTROL Resonantكنترول: صدى الاضطراب157 تحميلأكتوبر 2026PC · 4.43 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muxaeopi.D3Xg0Dhe_YFQTA.jpg"
     },
@@ -1013,7 +1026,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Coral Islandجزيرة المرجان50 تحميلنوفمبر 2026PC · 5.72 MB",
+      "summary": "Coral Islandجزيرة المرجان51 تحميلنوفمبر 2026PC · 5.72 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw27rjko.DQSHDYhy_Z2wl51L.jpg"
     },
@@ -1026,7 +1039,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Core Keeperكور كيبر36 تحميلأكتوبر 2026PC · 0.46 MB",
+      "summary": "Core Keeperكور كيبر37 تحميلأكتوبر 2026PC · 0.46 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvmh1p51.BxRGQGKK_Z1UT1Qi.jpg"
     },
@@ -1052,7 +1065,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Cronos: The New Dawnكرونوس: الفجر الجديد112 تحميلأكتوبر 2026PC · 2.30 MB",
+      "summary": "Cronos: The New Dawnكرونوس: الفجر الجديد133 تحميلأكتوبر 2026PC · 2.30 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjj3vl9.CITKxRdC_1GrEjT.jpg"
     },
@@ -1065,7 +1078,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "Crusader Kings III1.0→1.1تعريب تحديث اللعبة 1.21 «Florin»: التجارة والأسواق والطرق التجارية والسلع والأحياء والمباني والتجار والجمهوريات30 نوفمبر 2026",
+      "summary": "محدّث · v1.1Crusader Kings IIIالملوك الصليبيون 375 تحميلنوفمبر 2026PC · 11.03 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw2946qs.DmTR5-zk_Zexn22.jpg"
     },
@@ -1078,7 +1091,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Crysis Remasteredكرايسس: النسخة المُحسّنة67 تحميلنوفمبر 2026PC · 0.62 MB",
+      "summary": "Crysis Remasteredكرايسس: النسخة المُحسّنة68 تحميلنوفمبر 2026PC · 0.62 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvy8l0l2.Cs6rh3-u_1BqTDS.jpg"
     },
@@ -1091,7 +1104,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Cupheadكاب هيد167 تحميلأكتوبر 2026PC · 17.06 MB",
+      "summary": "Cupheadكاب هيد171 تحميلأكتوبر 2026PC · 17.06 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv44qbdw.qWfsr48h_uLLD.jpg"
     },
@@ -1104,7 +1117,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "DARK SOULS™ IIIدارك سولز 3272 تحميلأكتوبر 2026PC · 23.67 MB",
+      "summary": "DARK SOULS™ IIIدارك سولز 3273 تحميلأكتوبر 2026PC · 23.67 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-muzvi44p.COxLYYUG_ZxqvsC.jpg"
     },
@@ -1117,7 +1130,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "DARK SOULS: REMASTEREDدارك سولز: ريماسترد71 تحميلنوفمبر 2026PC · 15.37 MB",
+      "summary": "DARK SOULS: REMASTEREDدارك سولز: ريماسترد74 تحميلنوفمبر 2026PC · 15.37 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwnqfysu.ClVOQW3X_3w2IN.jpg"
     },
@@ -1128,9 +1141,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/cf261b80c5d142f0a84b.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "1.2",
+      "translationVersion": "1.3",
       "updateType": "update",
-      "summary": "محدّث · v1.2DAVE THE DIVERديف ذا دايفر257 تحميلأكتوبر 2026PC · 2.88 MB",
+      "summary": "DAVE THE DIVER1.2→1.3يعمل على تحديث اللعبة الجديد (30 نوفمبر و1 ديسمبر) مع ترجمة كل النصوص التي تغيّرت فيه2 ديسمبر 2026",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muvlhs5h.CsAYuPci_Z2ngiGF.jpg"
     },
@@ -1141,9 +1154,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/4657d5b19988bf040f45.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "",
-      "updateType": "listing",
-      "summary": "Days Goneأيام مضت420 تحميلنوفمبر 2026PC · 29.32 MB",
+      "translationVersion": "1.0.1",
+      "updateType": "update",
+      "summary": "Days Gone1.0→1.0.1أداة تثبيت جديدة لا تُظهر تحذير الحماية عند التحميل3 ديسمبر 2026",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw9aw068.BTEsH0Qi_1oaRca.jpg"
     },
@@ -1156,7 +1169,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Dead Cellsالخلايا الميتة299 تحميلأكتوبر 2026PC · 3.05 MB",
+      "summary": "Dead Cellsالخلايا الميتة311 تحميلأكتوبر 2026PC · 3.05 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvv4ydvq.Y68tDuNn_1PMam4.jpg"
     },
@@ -1169,7 +1182,7 @@
       "gameVersion": "",
       "translationVersion": "1.3",
       "updateType": "update",
-      "summary": "محدّث · v1.3Dead Spaceديد سبيس284 تحميلأكتوبر 2026PC · 778 KB",
+      "summary": "محدّث · v1.3Dead Spaceديد سبيس293 تحميلأكتوبر 2026PC · 778 KB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv1ob1gq.CFw61U6G_1fwivB.jpg"
     },
@@ -1182,7 +1195,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Deep Rock Galacticصخور المجرة العميقة32 تحميلأكتوبر 2026PC · 3.09 MB",
+      "summary": "Deep Rock Galacticصخور المجرة العميقة33 تحميلأكتوبر 2026PC · 3.09 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv330bao.BecBYxOD_Z2fl1LS.jpg"
     },
@@ -1195,7 +1208,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Deep Rock Galactic: Survivorديب روك جالاكتيك: الناجي28 تحميلأكتوبر 2026PC · 2.16 MB",
+      "summary": "Deep Rock Galactic: Survivorديب روك جالاكتيك: الناجي29 تحميلأكتوبر 2026PC · 2.16 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjj62og.hufNQ3Iy_ZCKBMC.jpg"
     },
@@ -1208,7 +1221,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Deus Ex: Human Revolution - Director's Cutدس إكس: هيومان ريفوليوشن57 تحميلأكتوبر 2026PC · 2.50 MB",
+      "summary": "Deus Ex: Human Revolution - Director's Cutدس إكس: هيومان ريفوليوشن59 تحميلأكتوبر 2026PC · 2.50 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjjrep8.BW5h0veI_Z2lbPMy.jpg"
     },
@@ -1221,7 +1234,7 @@
       "gameVersion": "",
       "translationVersion": "1.0.1",
       "updateType": "update",
-      "summary": "محدّث · v1.0.1Devil May Cry 5ديفل ماي كراي 5512 تحميلأكتوبر 2026PC · 18.45 MB",
+      "summary": "محدّث · v1.0.1Devil May Cry 5ديفل ماي كراي 5522 تحميلأكتوبر 2026PC · 18.45 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muyhkub0.Bffmo4it_232Mtk.jpg"
     },
@@ -1232,9 +1245,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/99053b173a63c606cf31.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "1.1",
+      "translationVersion": "1.3",
       "updateType": "update",
-      "summary": "محدّث · v1.1Dishonoredديسونورد297 تحميلأكتوبر 2026PC · 11.92 MB",
+      "summary": "Dishonored1.2→1.3إصلاح النصوص المقلوبة والملتصقة في دفتر اليوميات (أسماء الأغراض وأوصافها والتسجيلات الصوتية) وفي كل اللعبة2 ديسمبر 2026",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv41mb5w.bKbssB_8_2kovgn.jpg"
     },
@@ -1247,7 +1260,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Dishonored 2ديس أونرد 2105 تحميلأكتوبر 2026PC · 4.32 MB",
+      "summary": "Dishonored 2ديس أونرد 2106 تحميلأكتوبر 2026PC · 4.32 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv5p775p.CWZm_KP3_OlN5h.jpg"
     },
@@ -1260,7 +1273,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Dishonored® Death of the Outsider™مسلوب الشرف: موت الغريب128 تحميلأكتوبر 2026PC · 15.12 MB",
+      "summary": "Dishonored® Death of the Outsider™مسلوب الشرف: موت الغريب131 تحميلأكتوبر 2026PC · 15.12 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv5pegal.CsounqwE_Z4oNg6.jpg"
     },
@@ -1273,7 +1286,7 @@
       "gameVersion": "",
       "translationVersion": "1.2",
       "updateType": "update",
-      "summary": "محدّث · v1.2Divinity: Original Sin 2 - Divine Ascensionديفينيتي: أوريجينال سين تو - ديفينيتيف إيديشن61 تحميلنوفمبر 2026PC · 60.34 MB",
+      "summary": "محدّث · v1.2Divinity: Original Sin 2 - Divine Ascensionديفينيتي: أوريجينال سين تو - ديفينيتيف إيديشن62 تحميلنوفمبر 2026PC · 60.34 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwjhurge.DAJ3Ca0O_2i0Rll.jpg"
     },
@@ -1286,7 +1299,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Divinity: Original Sin - Enhanced Editionديفينيتي: أوريجينال سين - إينهانسد إديشن38 تحميلنوفمبر 2026PC · 44.01 MB",
+      "summary": "Divinity: Original Sin - Enhanced Editionديفينيتي: أوريجينال سين - إينهانسد إديشن40 تحميلنوفمبر 2026PC · 44.01 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwkyc6ax.-WQ6TmbO_t6r6K.jpg"
     },
@@ -1299,7 +1312,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "DOOM Eternalالموت الأبدي97 تحميلنوفمبر 2026PC · 2.30 MB",
+      "summary": "DOOM Eternalالموت الأبدي99 تحميلنوفمبر 2026PC · 2.30 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw9esjhr.DMYy4t24_Z1gDz6Y.jpg"
     },
@@ -1325,7 +1338,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "DREDGEدريدج145 تحميلأكتوبر 2026PC · 1.17 MB",
+      "summary": "DREDGEدريدج148 تحميلأكتوبر 2026PC · 1.17 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvmhg1v0.UMYx2nG7_GD450.jpg"
     },
@@ -1351,7 +1364,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Enshroudedإنشرودد240 تحميلأكتوبر 2026PC · 8.10 MB",
+      "summary": "Enshroudedإنشرودد243 تحميلأكتوبر 2026PC · 8.10 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv8n3by1.B8zpgvWA_1HAiy6.jpg"
     },
@@ -1364,7 +1377,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Enter the Gungeonادخل زنزانة الأسلحة41 تحميلنوفمبر 2026PC · 1.21 MB",
+      "summary": "Enter the Gungeonادخل زنزانة الأسلحة43 تحميلنوفمبر 2026PC · 1.21 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw9d2zct.Be4sqmd-_Z1j7RM0.jpg"
     },
@@ -1390,7 +1403,7 @@
       "gameVersion": "",
       "translationVersion": "1.3",
       "updateType": "update",
-      "summary": "محدّث · v1.3Fallout 4فال آوت 4144 تحميلأكتوبر 2026PC · 5.74 MB",
+      "summary": "محدّث · v1.3Fallout 4فال آوت 4147 تحميلأكتوبر 2026PC · 5.74 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv1ppx1n.DlrkxZey_1p8Q3E.jpg"
     },
@@ -1416,7 +1429,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Fallout: New Vegasفول أوت: فيغاس الجديدة134 تحميلنوفمبر 2026PC · 4.61 MB",
+      "summary": "Fallout: New Vegasفول أوت: فيغاس الجديدة139 تحميلنوفمبر 2026PC · 4.61 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwanyzgc.B6WYq_wp_Z1zSLn0.jpg"
     },
@@ -1442,7 +1455,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Far Cryفار كراي70 تحميلأكتوبر 2026PC · 0.63 MB",
+      "summary": "Far Cryفار كراي76 تحميلأكتوبر 2026PC · 0.63 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvj4613y.BKEdgf4b_2qlsBu.jpg"
     },
@@ -1455,7 +1468,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Far Cry 2فار كراي 2193 تحميلأكتوبر 2026PC · 8.07 MB",
+      "summary": "Far Cry 2فار كراي 2197 تحميلأكتوبر 2026PC · 8.07 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvj49m9l.BmnEkms4_Z2hVRq7.jpg"
     },
@@ -1468,7 +1481,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Far Cry 3فار كراي 3377 تحميلأكتوبر 2026PC · 1.01 MB",
+      "summary": "Far Cry 3فار كراي 3397 تحميلأكتوبر 2026PC · 1.01 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvj4d0h0.B1YFo6uv_1PpWcN.jpg"
     },
@@ -1481,7 +1494,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Far Cry 4فار كراي 4486 تحميلأكتوبر 2026PC · 2.67 MB",
+      "summary": "Far Cry 4فار كراي 4507 تحميلأكتوبر 2026PC · 2.67 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvj4o5r0.NTASg889_1YRxU7.jpg"
     },
@@ -1494,7 +1507,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Fields of Mistriaحقول ميستريا93 تحميلنوفمبر 2026PC · 2.64 MB",
+      "summary": "محدّث · v1.1Fields of Mistriaحقول ميستريا95 تحميلنوفمبر 2026PC · 2.64 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvwwaleu.DerzjCyW_qasL8.jpg"
     },
@@ -1507,7 +1520,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "FINAL FANTASY RESONANCEصدى الخيال النهائي111 تحميلأكتوبر 2026PC · 56.77 MB",
+      "summary": "FINAL FANTASY RESONANCEصدى الخيال النهائي114 تحميلأكتوبر 2026PC · 56.77 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvlgwl4l.9upgWzc3_Z1TBUeF.jpg"
     },
@@ -1520,7 +1533,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "FINAL FANTASY VII REBIRTHفاينل فانتسي 7 ريبيرث77 تحميلأكتوبر 2026PC · 22.78 MB",
+      "summary": "FINAL FANTASY VII REBIRTHفاينل فانتسي 7 ريبيرث80 تحميلأكتوبر 2026PC · 22.78 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvb2fjk4.lsMxTwOh_IwbLB.jpg"
     },
@@ -1533,7 +1546,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "FINAL FANTASY VII REMAKE INTERGRADEفاينل فانتسي 7 ريميك إنترغريد82 تحميلأكتوبر 2026PC · 14.79 MB",
+      "summary": "FINAL FANTASY VII REMAKE INTERGRADEفاينل فانتسي 7 ريميك إنترغريد88 تحميلأكتوبر 2026PC · 14.79 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvb240mh.CT-3boMa_1PwMfQ.jpg"
     },
@@ -1546,7 +1559,7 @@
       "gameVersion": "",
       "translationVersion": "1.3",
       "updateType": "update",
-      "summary": "محدّث · v1.3Frostpunkفروست بانك253 تحميلأكتوبر 2026PC · 10.76 MB",
+      "summary": "محدّث · v1.3Frostpunkفروست بانك257 تحميلأكتوبر 2026PC · 10.76 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv5pjj85.DzHjhDfT_2pndTq.jpg"
     },
@@ -1559,7 +1572,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Frostpunk 2فروستبانك 2136 تحميلأكتوبر 2026PC · 6.80 MB",
+      "summary": "Frostpunk 2فروستبانك 2141 تحميلأكتوبر 2026PC · 6.80 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjjx3fs.Cdj1wlC9_Z151ocs.jpg"
     },
@@ -1572,7 +1585,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Goat Simulator 3محاكاة الماعز 348 تحميلأكتوبر 2026PC · 4.70 MB",
+      "summary": "Goat Simulator 3محاكاة الماعز 350 تحميلأكتوبر 2026PC · 4.70 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjk7mmz.DkdT86T3_ZtYTzP.jpg"
     },
@@ -1585,7 +1598,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "God of Warإله الحرب195 تحميلنوفمبر 2026PC · 3.48 MB",
+      "summary": "God of Warإله الحرب209 تحميلنوفمبر 2026PC · 3.48 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwc76l96.D--UHnN__Z1TTGI5.jpg"
     },
@@ -1598,7 +1611,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "3Grand Theft Auto IV: The Complete Editionجراند ثفت أوتو 4: النسخة الكاملة1.5K تحميل",
+      "summary": "3Grand Theft Auto IV: The Complete Editionجراند ثفت أوتو 4: النسخة الكاملة1.6K تحميل",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvshw759.Emv-6AIX_gw6Gm.jpg"
     },
@@ -1611,7 +1624,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "10Grand Theft Auto: San Andreasجراند ثفت أوتو: سان أندرياس527تحميل",
+      "summary": "9Grand Theft Auto: San Andreasجراند ثفت أوتو: سان أندرياس556تحميل",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvshr5n4.B0j4Coqc_Z1wSpFF.jpg"
     },
@@ -1637,7 +1650,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Grand Theft Auto: Vice Cityجراند ثفت أوتو: فايس سيتي413 تحميلأكتوبر 2026PC · 0.44 MB",
+      "summary": "Grand Theft Auto: Vice Cityجراند ثفت أوتو: فايس سيتي436 تحميلأكتوبر 2026PC · 0.44 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvshaa3p.cl5oFPZk_19hMK9.jpg"
     },
@@ -1648,9 +1661,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/302233131abf0ceccfa2.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "1.1",
+      "translationVersion": "1.1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Graveyard Keeperحارس المقبرة82 تحميلنوفمبر 2026PC · 1.36 MB",
+      "summary": "Graveyard Keeper1.1→1.1.1أداة تثبيت جديدة لا تُظهر تحذير الحماية عند التحميل (نفس محتوى التعريب)3 ديسمبر 2026",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwao991n.DCY427d4_uzA3p.jpg"
     },
@@ -1663,7 +1676,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Graveyard Keeper 2حارس المقبرة 2109 تحميلسبتمبر 2026PC · 287 KB",
+      "summary": "Graveyard Keeper 2حارس المقبرة 2111 تحميلسبتمبر 2026PC · 287 KB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv6bqltw.C2ZMc7RU_SKD7v.jpg"
     },
@@ -1674,9 +1687,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/30b1263238693f5963de.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "",
-      "updateType": "listing",
-      "summary": "Green Hellالجحيم الأخضر118 تحميلأكتوبر 2026PC · 0.82 MB",
+      "translationVersion": "1.0.1",
+      "updateType": "update",
+      "summary": "Green Hell1.0→1.0.1أداة تثبيت جديدة لا تُظهر تحذير الحماية عند التحميل (نفس محتوى التعريب)2 ديسمبر 2026",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvpct1p0.WHY9d-HE_1A8gp7.jpg"
     },
@@ -1700,9 +1713,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/c8bd9a648e8c66dda03a.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "2.1",
-      "updateType": "update",
-      "summary": "محدّث · v2.1Hadesهادس189 تحميلسبتمبر 2026PC · 3.97 MB",
+      "translationVersion": "",
+      "updateType": "listing",
+      "summary": "Hadesهادس189 تحميلسبتمبر 2026PC · 3.97 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muo0pqjy.Bi8tGA7Z_1JLoTf.jpg"
     },
@@ -1713,9 +1726,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/81851a37c6c769d2863e.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "",
-      "updateType": "listing",
-      "summary": "Hades IIهاديس 2228 تحميلأكتوبر 2026PC · 4.03 MB",
+      "translationVersion": "2.0.1",
+      "updateType": "update",
+      "summary": "Hades II2.0→2.0.1أداة تثبيت جديدة لا تُظهر تحذير الحماية عند التحميل (نفس محتوى التعريب)3 ديسمبر 2026",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv6btfjy.BN6iqTqY_Z1xrIKC.jpg"
     },
@@ -1728,7 +1741,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Halo: The Master Chief Collectionهالو: مجموعة ماستر تشيف75 تحميلنوفمبر 2026PC · 36.34 MB",
+      "summary": "Halo: The Master Chief Collectionهالو: مجموعة ماستر تشيف76 تحميلنوفمبر 2026PC · 36.34 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwaogoi4.C07F8uRk_Zvy9KO.jpg"
     },
@@ -1741,7 +1754,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Hearts of Iron IVقلوب من حديد الرابعة91 تحميلنوفمبر 2026PC · 7.19 MB",
+      "summary": "Hearts of Iron IVقلوب من حديد الرابعة94 تحميلنوفمبر 2026PC · 7.19 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwi5ar9b.xfBS_qdK_1KLT6c.jpg"
     },
@@ -1754,7 +1767,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "HITMAN World of Assassinationالقاتل المأجور: عالم الاغتيال275 تحميلأكتوبر 2026PC · 4.09 MB",
+      "summary": "HITMAN World of Assassinationالقاتل المأجور: عالم الاغتيال284 تحميلأكتوبر 2026PC · 4.09 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv1zulqj.CHqCxCfS_ZudM2H.jpg"
     },
@@ -1765,9 +1778,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/c70ada946fe045490f1e.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "",
-      "updateType": "listing",
-      "summary": "Hollow Knightهولو نايت435 تحميلأكتوبر 2026PC · 4.37 MB",
+      "translationVersion": "1.0.1",
+      "updateType": "update",
+      "summary": "محدّث · v1.0.1Hollow Knightهولو نايت452 تحميلأكتوبر 2026PC · 4.37 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv5psbdh.BzAD1jCu_Z1cvzkv.jpg"
     },
@@ -1780,7 +1793,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Hollow Knight Silksongهولو نايت سيلك سونغ325 تحميلأكتوبر 2026PC · 9.53 MB",
+      "summary": "Hollow Knight Silksongهولو نايت سيلك سونغ341 تحميلأكتوبر 2026PC · 9.53 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv5r7sr8.eWiByrMj_ZSlsfq.jpg"
     },
@@ -1793,7 +1806,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Horses of Hoofprint Bayخيول خليج هوفربرينت28 تحميلنوفمبر 2026PC · 53.80 MB",
+      "summary": "Horses of Hoofprint Bayخيول خليج هوفربرينت29 تحميلنوفمبر 2026PC · 53.80 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw3m1jfg.D_0smlmU_Z2eSBBu.jpg"
     },
@@ -1806,7 +1819,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "House Flipper 2هاوس فليبر 299 تحميلأكتوبر 2026PC · 3.43 MB",
+      "summary": "House Flipper 2هاوس فليبر 2103 تحميلأكتوبر 2026PC · 3.43 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjke313.DMZujMCQ_Z1AEgL2.jpg"
     },
@@ -1832,7 +1845,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "ICARUSإيكاروس74 تحميلأكتوبر 2026PC · 2.57 MB",
+      "summary": "ICARUSإيكاروس79 تحميلأكتوبر 2026PC · 2.57 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjkiyzv.DyGUEULq_BgLkV.jpg"
     },
@@ -1845,7 +1858,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "inZOIانزوي160 تحميلأكتوبر 2026PC · 6.56 MB",
+      "summary": "inZOIانزوي170 تحميلأكتوبر 2026PC · 6.56 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv23hi8o.B0R_0uhy_Z2mjo96.jpg"
     },
@@ -1858,7 +1871,7 @@
       "gameVersion": "",
       "translationVersion": "1.0.1",
       "updateType": "update",
-      "summary": "محدّث · v1.0.1It Takes Twoات تكس تو478 تحميلأكتوبر 2026PC · 831 KB",
+      "summary": "محدّث · v1.0.1It Takes Twoات تكس تو489 تحميلأكتوبر 2026PC · 831 KB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muvslvdz.WBis2RPv_2kAm06.jpg"
     },
@@ -1871,7 +1884,7 @@
       "gameVersion": "",
       "translationVersion": "1.0.1",
       "updateType": "update",
-      "summary": "Judgment1.0→1.0.1أداة تثبيت جديدة لا تُظهر تحذير الحماية عند التحميل (نفس محتوى التعريب)28 نوفمبر 2026",
+      "summary": "محدّث · v1.0.1Judgmentجاجمنت206 تحميلأكتوبر 2026PC · 9.01 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv3cv7jy.Dok8QPUL_xREtV.jpg"
     },
@@ -1884,7 +1897,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "صفحة التعريب",
+      "summary": "Jurassic World Evolution 2جوراسيك وورلد إيفوليوشن 253 تحميلنوفمبر 2026PC · 5.16 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwt7rthw.BhhBqF_L_2oHcXD.jpg"
     },
@@ -1897,7 +1910,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Jurassic World Evolution 3جوراسيك وورلد إيفوليوشن 369 تحميلنوفمبر 2026PC · 4.24 MB",
+      "summary": "محدّث · v1.1Jurassic World Evolution 3جوراسيك وورلد إيفوليوشن 371 تحميلنوفمبر 2026PC · 4.24 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwhoo6np.B1ol7RlC_2iVafl.jpg"
     },
@@ -1908,9 +1921,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/8d5cbdc8f6cdf8d2b46a.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "1.7",
+      "translationVersion": "1.7.1",
       "updateType": "update",
-      "summary": "محدّث · v1.7Kingdom Come Deliveranceكينغدوم كام: ديليفرانس211 تحميلأكتوبر 2026PC · 27.09 MB",
+      "summary": "Kingdom Come Deliverance1.7→1.7.1أداة تثبيت جديدة لا تُظهر تحذير الحماية عند التحميل (نفس محتوى التعريب)3 ديسمبر 2026",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muxcs5m6.qVMjPJL7_Z1si4bX.jpg"
     },
@@ -1923,7 +1936,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Kingdom Come: Deliverance IIمجيء الملكوت: الخلاص II104 تحميلأكتوبر 2026PC · 15.09 MB",
+      "summary": "Kingdom Come: Deliverance IIمجيء الملكوت: الخلاص II106 تحميلأكتوبر 2026PC · 15.09 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-murcy5am.BI6hTE2D_Zps26U.jpg"
     },
@@ -1936,7 +1949,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Legend of Defendersأسطورة المدافعين26 تحميلنوفمبر 2026PC · 57.31 MB",
+      "summary": "Legend of Defendersأسطورة المدافعين27 تحميلنوفمبر 2026PC · 57.31 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw3m8u2b.DF5EnGYe_1PbpQx.jpg"
     },
@@ -1949,7 +1962,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Lies of P\"أكاذيب بينوكيو78 تحميلأكتوبر 2026PC · 2.05 MB",
+      "summary": "Lies of P\"أكاذيب بينوكيو79 تحميلأكتوبر 2026PC · 2.05 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-muzvd9cp.11Q30bvu_2ax3Xn.jpg"
     },
@@ -1960,9 +1973,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/f90cf287ed8a34cecc89.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "1.1",
-      "updateType": "update",
-      "summary": "محدّث · v1.1Life is Strange - Episode 1لايف إز سترينج - الحلقة الأولى310 تحميلأكتوبر 2026PC · 1.35 MB",
+      "translationVersion": "",
+      "updateType": "listing",
+      "summary": "Life is Strange - Episode 1لايف إز سترينج - الحلقة الأولى319 تحميلأكتوبر 2026PC · 1.35 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv65afw3.T5PNG59W_ZReeaQ.jpg"
     },
@@ -1975,7 +1988,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Like a Dragon Gaiden: The Man Who Erased His Nameمثل تنين جايدن: الرجل الذي محى اسمه63 تحميلأكتوبر 2026PC · 226.85 MB",
+      "summary": "Like a Dragon Gaiden: The Man Who Erased His Nameمثل تنين جايدن: الرجل الذي محى اسمه64 تحميلأكتوبر 2026PC · 226.85 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvch4upn.K2PIg0bT_ZiIUTG.jpg"
     },
@@ -1988,7 +2001,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Like a Dragon Infinite Wealthمثل التنين: ثروة لا نهائية83 تحميلأكتوبر 2026PC · 187.19 MB",
+      "summary": "Like a Dragon Infinite Wealthمثل التنين: ثروة لا نهائية85 تحميلأكتوبر 2026PC · 187.19 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-muyir71r.CAmkGN9R_uokIn.jpg"
     },
@@ -2001,7 +2014,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Like a Dragon: Ishin!مثل التنين: إيشين!63 تحميلأكتوبر 2026PC · 9.42 MB",
+      "summary": "Like a Dragon: Ishin!مثل التنين: إيشين!64 تحميلأكتوبر 2026PC · 9.42 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjkkwlg.Dt-Itn0t_1VvLQA.jpg"
     },
@@ -2014,7 +2027,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Like a Dragon: Pirate Yakuza in Hawaiiمثل التنين: القراصنة ياكوزا في هاواي66 تحميلأكتوبر 2026PC · 189.66 MB",
+      "summary": "Like a Dragon: Pirate Yakuza in Hawaiiمثل التنين: القراصنة ياكوزا في هاواي67 تحميلأكتوبر 2026PC · 189.66 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvch70ce.DzyNrECr_1ioHAt.jpg"
     },
@@ -2027,7 +2040,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Little Nightmaresالكوابيس الصغيرة132 تحميلأكتوبر 2026PC · 2.11 MB",
+      "summary": "Little Nightmaresالكوابيس الصغيرة136 تحميلأكتوبر 2026PC · 2.11 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjkneze.iWgXDvUa_Z1Jdee9.jpg"
     },
@@ -2040,7 +2053,7 @@
       "gameVersion": "",
       "translationVersion": "1.2",
       "updateType": "update",
-      "summary": "محدّث · v1.2Lost Judgmentلوست جاجمنت142 تحميلأكتوبر 2026PC · 57.27 MB",
+      "summary": "محدّث · v1.2Lost Judgmentلوست جاجمنت143 تحميلأكتوبر 2026PC · 57.27 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-mus5h1g9.BJWY6poZ_Z1xe8i8.jpg"
     },
@@ -2053,7 +2066,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Mafia Definitive Editionمافيا: الإصدار النهائي335 تحميلأكتوبر 2026PC · 7.31 MB",
+      "summary": "Mafia Definitive Editionمافيا: الإصدار النهائي347 تحميلأكتوبر 2026PC · 7.31 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muyhvm5e.B32Xulkk_Z1CkDzH.jpg"
     },
@@ -2066,7 +2079,7 @@
       "gameVersion": "",
       "translationVersion": "1.3",
       "updateType": "update",
-      "summary": "محدّث · v1.3Mafia II: Definitive Editionمافيا II: الإصدار النهائي379 تحميلأكتوبر 2026PC · 1.2 MB",
+      "summary": "محدّث · v1.3Mafia II: Definitive Editionمافيا II: الإصدار النهائي390 تحميلأكتوبر 2026PC · 1.2 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvnzuvuo.CX8ZcDhf_294iRz.jpg"
     },
@@ -2079,7 +2092,7 @@
       "gameVersion": "",
       "translationVersion": "1.2",
       "updateType": "update",
-      "summary": "محدّث · v1.2Mafia III: Definitive Editionمافيا 3: الطبعة النهائية486 تحميلأكتوبر 2026PC · 3.83 MB",
+      "summary": "محدّث · v1.2Mafia III: Definitive Editionمافيا 3: الطبعة النهائية500 تحميلأكتوبر 2026PC · 3.83 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjla4pe.CLQOkO4j_2biAGw.jpg"
     },
@@ -2092,7 +2105,7 @@
       "gameVersion": "",
       "translationVersion": "1.0.1",
       "updateType": "update",
-      "summary": "محدّث · v1.0.1Mafia The Old Countryمافيا: البلد القديم+159 تحميلأكتوبر 2026PC · 2.41 MB",
+      "summary": "محدّث · v1.0.1Mafia The Old Countryمافيا: البلد القديم+164 تحميلأكتوبر 2026PC · 2.41 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muy10x7d.CSaWRVSV_ZOjO1n.jpg"
     },
@@ -2105,7 +2118,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Manor Lordsمانور لوردز61 تحميلأكتوبر 2026PC · 7.98 MB",
+      "summary": "Manor Lordsمانور لوردز64 تحميلأكتوبر 2026PC · 7.98 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjkpdz0.CYScITva_Z11AUYX.jpg"
     },
@@ -2118,7 +2131,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Marvel’s Spider-Man: Miles Moralesالرجل العنكبوت من مارفل: مايلز موراليس237 تحميلنوفمبر 2026PC · 5.39 MB",
+      "summary": "محدّث · v1.1Marvel’s Spider-Man: Miles Moralesالرجل العنكبوت من مارفل: مايلز موراليس246 تحميلنوفمبر 2026PC · 5.39 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwe0d4h2.BcX0PAhh_Z2jARTl.jpg"
     },
@@ -2131,7 +2144,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Marvel’s Spider-Man Remasteredالرجل العنكبوت من مارفل: النسخة المُحسَّنة447 تحميلنوفمبر 2026PC · 7.48 MB",
+      "summary": "Marvel’s Spider-Man Remasteredالرجل العنكبوت من مارفل: النسخة المُحسَّنة469 تحميلنوفمبر 2026PC · 7.48 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwaolrll.CCQM9EhV_ZNVUxK.jpg"
     },
@@ -2144,7 +2157,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Mass Effect™ Legendary Editionماس إفكت™ الإصدار الأسطوري127 تحميلأكتوبر 2026PC · 163.74 MB",
+      "summary": "Mass Effect™ Legendary Editionماس إفكت™ الإصدار الأسطوري128 تحميلأكتوبر 2026PC · 163.74 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv25pycq.DhDHk7_j_1pbwJl.jpg"
     },
@@ -2155,9 +2168,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/a019c58f494038628d20.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "",
-      "updateType": "listing",
-      "summary": "Melvor Idle 2: A RuneScape Adventureميلفور إيدل 2: مغامرة رون سكيب35 تحميلنوفمبر 2026PC · 2.90 MB",
+      "translationVersion": "1.0.1",
+      "updateType": "update",
+      "summary": "Melvor Idle 2: A RuneScape Adventure1.0→1.0.1أداة تثبيت جديدة لا تُظهر تحذير الحماية عند التحميل (نفس محتوى التعريب)3 ديسمبر 2026",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwrxxwx5.ns5l8oyn_Z1ffOdH.jpg"
     },
@@ -2170,7 +2183,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Men of War: Assault Squad 2رجال الحرب: فرقة الاقتحام 228 تحميلنوفمبر 2026PC · 1.25 MB",
+      "summary": "Men of War: Assault Squad 2رجال الحرب: فرقة الاقتحام 231 تحميلنوفمبر 2026PC · 1.25 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwaouo9p.CGKppqXQ_Z1Nnvpi.jpg"
     },
@@ -2183,7 +2196,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "METAL GEAR SOLID Δ: SNAKE EATERميتال جير سوليد Δ: سنيك إيتر92 تحميلأكتوبر 2026PC · 8.23 MB",
+      "summary": "METAL GEAR SOLID Δ: SNAKE EATERميتال جير سوليد Δ: سنيك إيتر94 تحميلأكتوبر 2026PC · 8.23 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvpdehkr.TIJtm_dz_Z2854jP.jpg"
     },
@@ -2196,7 +2209,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "METAL GEAR SOLID V: THE PHANTOM PAINميتال جير سوليد 5: ذا فانتوم بين199 تحميلأكتوبر 2026PC · 1.76 MB",
+      "summary": "METAL GEAR SOLID V: THE PHANTOM PAINميتال جير سوليد 5: ذا فانتوم بين209 تحميلأكتوبر 2026PC · 1.76 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvpd5rqj.Dj-Ebev2_xbAGz.jpg"
     },
@@ -2209,7 +2222,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Metro Exodusمترو إكسودس163 تحميلأكتوبر 2026PC · 5.28 MB",
+      "summary": "Metro Exodusمترو إكسودس166 تحميلأكتوبر 2026PC · 5.28 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv290bjj.CdcCxG6N_25DnpT.jpg"
     },
@@ -2222,7 +2235,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Middle-earth: Shadow of Mordorالأرض الوسطى: ظل موردور286 تحميلأكتوبر 2026PC · 1.70 MB",
+      "summary": "Middle-earth: Shadow of Mordorالأرض الوسطى: ظل موردور292 تحميلأكتوبر 2026PC · 1.70 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvurdvqz.FJL0WZsZ_1PE8sc.jpg"
     },
@@ -2235,7 +2248,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "6Moon Sweepersكاسحات القمر607تحميل",
+      "summary": "7Moon Sweepersكاسحات القمر612تحميل",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvp1iycn.BaMHo3PL_2qLfe0.jpg"
     },
@@ -2248,7 +2261,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Mortal Shell IIمورتال شل II73 تحميلنوفمبر 2026PC · 2.73 MB",
+      "summary": "Mortal Shell IIمورتال شل II74 تحميلنوفمبر 2026PC · 2.73 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvzg6vqz.PKbYRXad_Z27gbyv.jpg"
     },
@@ -2274,7 +2287,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "NieR Replicant ver.1.22474487139نير ريبليكانت النسخة 1.2247448713954 تحميلأكتوبر 2026PC · 6.83 MB",
+      "summary": "NieR Replicant ver.1.22474487139نير ريبليكانت النسخة 1.2247448713956 تحميلأكتوبر 2026PC · 6.83 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv65i1ga.CgKSyfPr_7boOw.jpg"
     },
@@ -2287,7 +2300,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "NieRAutomata™نير: أوتوماتا78 تحميلأكتوبر 2026PC · 48.88 MB",
+      "summary": "NieRAutomata™نير: أوتوماتا83 تحميلأكتوبر 2026PC · 48.88 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv65pjiv.Cni1K8H5_ZByyM2.jpg"
     },
@@ -2300,7 +2313,7 @@
       "gameVersion": "",
       "translationVersion": "1.1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1.1Nioh 2 – The Complete Editionنيو 2 - الإصدار الكامل149 تحميلأكتوبر 2026PC · 30.41 MB",
+      "summary": "محدّث · v1.1.1Nioh 2 – The Complete Editionنيو 2 - الإصدار الكامل151 تحميلأكتوبر 2026PC · 30.41 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-muzucj2w.Bu_1vD7b_JlxJC.jpg"
     },
@@ -2313,7 +2326,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Nioh: Complete Editionنيو: الاصدار الكامل131 تحميلأكتوبر 2026PC · 17.58 MB",
+      "summary": "Nioh: Complete Editionنيو: الاصدار الكامل132 تحميلأكتوبر 2026PC · 17.58 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv29tagk.BXu4yPcW_mNiCH.jpg"
     },
@@ -2326,7 +2339,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "No Man's Skyنو مانز سكاي176 تحميلأكتوبر 2026PC · 7.13 MB",
+      "summary": "No Man's Skyنو مانز سكاي179 تحميلأكتوبر 2026PC · 7.13 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-mus5xz9p.BvWJhHSJ_15J2cw.jpg"
     },
@@ -2339,7 +2352,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "No Rest for the Wickedلا راحة للأشرار70 تحميلأكتوبر 2026PC · 69.55 MB",
+      "summary": "No Rest for the Wickedلا راحة للأشرار71 تحميلأكتوبر 2026PC · 69.55 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvnzzue0.om3u4Dt9_Z1wxAlE.jpg"
     },
@@ -2352,7 +2365,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "OCTOPATH TRAVELERأوكتوباث ترافيلر58 تحميلنوفمبر 2026PC · 32.00 MB",
+      "summary": "OCTOPATH TRAVELERأوكتوباث ترافيلر60 تحميلنوفمبر 2026PC · 32.00 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mweuklm8.C_IGbLup_Z2pSnea.jpg"
     },
@@ -2365,7 +2378,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "OMORIاموري89 تحميلأكتوبر 2026PC · 50.59 MB",
+      "summary": "OMORIاموري92 تحميلأكتوبر 2026PC · 50.59 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-muztg6c5.BcsYTWxZ_Z11RGSN.jpg"
     },
@@ -2378,7 +2391,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Once Humanوَنْس هْيُومَن96 تحميلنوفمبر 2026PC · 34.78 MB",
+      "summary": "Once Humanوَنْس هْيُومَن100 تحميلنوفمبر 2026PC · 34.78 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwky3iwz.kBGaZwjt_Tdrah.jpg"
     },
@@ -2391,7 +2404,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Ori and the Blind Forestأوري والغابة العمياء121 تحميلأكتوبر 2026PC · 7.15 MB",
+      "summary": "Ori and the Blind Forestأوري والغابة العمياء123 تحميلأكتوبر 2026PC · 7.15 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv6654t8.CuZ8w1fx_Z2d5MX2.jpg"
     },
@@ -2404,7 +2417,7 @@
       "gameVersion": "",
       "translationVersion": "1.2",
       "updateType": "update",
-      "summary": "محدّث · v1.2Ori and the Will of the Wispsأوري ووصية الأرواح190 تحميلأكتوبر 2026PC · 2.96 MB",
+      "summary": "محدّث · v1.2Ori and the Will of the Wispsأوري ووصية الأرواح196 تحميلأكتوبر 2026PC · 2.96 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv66du71.BFk2DNF4_19pe6v.jpg"
     },
@@ -2417,7 +2430,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Outlastأوت لاست303 تحميلأكتوبر 2026PC · 1.37 MB",
+      "summary": "محدّث · v1.1Outlastأوت لاست309 تحميلأكتوبر 2026PC · 1.37 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mve61czw.BF5RYfYC_Z2jkhFH.jpg"
     },
@@ -2430,7 +2443,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Outlast 2أوت لاست 2169 تحميلأكتوبر 2026PC · 1.62 MB",
+      "summary": "محدّث · v1.1Outlast 2أوت لاست 2176 تحميلأكتوبر 2026PC · 1.62 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mve6dty6.BpOy1c8T_ZQTgqh.jpg"
     },
@@ -2443,7 +2456,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Oxygen Not Includedأوكسجين نوت إنكلودد60 تحميلأكتوبر 2026PC · 1.50 MB",
+      "summary": "Oxygen Not Includedأوكسجين نوت إنكلودد61 تحميلأكتوبر 2026PC · 1.50 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv66jdej.BwtjCNG5_Z1yqdpG.jpg"
     },
@@ -2456,7 +2469,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Pacific Driveمحرك المحيط الهادئ24 تحميلأكتوبر 2026PC · 4.19 MB",
+      "summary": "Pacific Driveمحرك المحيط الهادئ25 تحميلأكتوبر 2026PC · 4.19 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjkrz10.BMXIMKTH_ZDwpwA.jpg"
     },
@@ -2469,7 +2482,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Paliaباليا71 تحميلنوفمبر 2026PC · 10.75 MB",
+      "summary": "Paliaباليا75 تحميلنوفمبر 2026PC · 10.75 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwjhki62.DWXVYD2u_Psg5Q.jpg"
     },
@@ -2482,7 +2495,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Palworldبالوورلد82 تحميلأكتوبر 2026PC · 2.20 MB",
+      "summary": "Palworldبالوورلد83 تحميلأكتوبر 2026PC · 2.20 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv66ye6k.N4yaw-np_xuPWT.jpg"
     },
@@ -2495,7 +2508,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Permafrostالتربة الصقيعية133 تحميلأكتوبر 2026PC · 12.53 MB",
+      "summary": "Permafrostالتربة الصقيعية134 تحميلأكتوبر 2026PC · 12.53 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv5tohuw.38QO-ePE_ZxgNA6.jpg"
     },
@@ -2506,9 +2519,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/564dbc8f9890935c8ae0.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "1.1",
-      "updateType": "update",
-      "summary": "محدّث · v1.1Persona 3 Reloadبيرسونا 3 ريلود223 تحميلأكتوبر 2026PC · 15.58 MB",
+      "translationVersion": "",
+      "updateType": "listing",
+      "summary": "Persona 3 Reloadبيرسونا 3 ريلود224 تحميلأكتوبر 2026PC · 15.58 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvb1z3ll.CrkYC4N2_Z4xM8v.jpg"
     },
@@ -2521,7 +2534,7 @@
       "gameVersion": "",
       "translationVersion": "1.4",
       "updateType": "update",
-      "summary": "Persona 5 Royal1.2→1.4محادثات الهاتف: تظهر صورة كل شخص بجانب رسائله بدل صورة القطة للجميع30 نوفمبر 2026",
+      "summary": "محدّث · v1.4Persona 5 Royalبيرسونا 5 رويال352 تحميلأكتوبر 2026PC · 50.38 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvb1o5up.D8gPd_ZQ_Zd1J0k.jpg"
     },
@@ -2534,7 +2547,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "1Phantom Blade Zeroفانتوم بليد زيرو5.3K تحميل",
+      "summary": "1Phantom Blade Zeroفانتوم بليد زيرو5.4K تحميل",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvt8s8u8.B2r2K_Ib_vd9W.jpg"
     },
@@ -2547,7 +2560,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Planet Zooكوكب حديقة الحيوان47 تحميلنوفمبر 2026PC · 4.43 MB",
+      "summary": "Planet Zooكوكب حديقة الحيوان52 تحميلنوفمبر 2026PC · 4.43 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwhogxum.EX--9_DY_Z17blTi.jpg"
     },
@@ -2558,9 +2571,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/8704567c9f914b3a7a49.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "",
-      "updateType": "listing",
-      "summary": "Planet Zoo 2كوكب حديقة الحيوان 2278 تحميلأكتوبر 2026PC · 2.87 MB",
+      "translationVersion": "1.3",
+      "updateType": "update",
+      "summary": "Planet Zoo 21.2→1.3متوافق مع تحديث اللعبة الجديد على Steam (2 ديسمبر 2026) مع تعريب نصوصه2 ديسمبر 2026",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv8aczjj.cUAxHABn_AvY3O.jpg"
     },
@@ -2573,7 +2586,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Potato Pleaseالبطاطا من فضلك178 تحميلنوفمبر 2026PC · 552 KB",
+      "summary": "Potato Pleaseالبطاطا من فضلك180 تحميلنوفمبر 2026PC · 552 KB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw50li8h.ABhPWd35_XQ9KT.jpg"
     },
@@ -2586,7 +2599,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Preyضحية123 تحميلأكتوبر 2026PC · 1.19 MB",
+      "summary": "Preyضحية129 تحميلأكتوبر 2026PC · 1.19 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvhqt5l4.Dd1dNKPi_Z1bdu7F.jpg"
     },
@@ -2599,7 +2612,7 @@
       "gameVersion": "",
       "translationVersion": "1.2",
       "updateType": "update",
-      "summary": "محدّث · v1.2Probably Stolen - Cyberpunk Shopkeeper Simمسروقة على الأرجح - لعبة محاكاة صاحب متجر سايبربانك422 تحميلأكتوبر 2026PC · 0.96 MB",
+      "summary": "محدّث · v1.2Probably Stolen - Cyberpunk Shopkeeper Simمسروقة على الأرجح - لعبة محاكاة صاحب متجر سايبربانك430 تحميلأكتوبر 2026PC · 0.96 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvsh804g.Cgs5EIAo_Z1FS3dy.jpg"
     },
@@ -2612,7 +2625,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Quarantine Zone: The Last Checkمنطقة الحجر الصحي: الفحص الأخير61 تحميلنوفمبر 2026PC · 4.75 MB",
+      "summary": "Quarantine Zone: The Last Checkمنطقة الحجر الصحي: الفحص الأخير67 تحميلنوفمبر 2026PC · 4.75 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwmi5vij.D2WgpZzj_iXIO8.jpg"
     },
@@ -2625,7 +2638,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Queen's Domainنطاق الملكة47 تحميلنوفمبر 2026PC · 1.90 MB",
+      "summary": "Queen's Domainنطاق الملكة55 تحميلنوفمبر 2026PC · 1.90 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw3mcxjn.BmVf-tF2_1VNDKU.jpg"
     },
@@ -2638,7 +2651,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Raftطوف84 تحميلنوفمبر 2026PC · 1.82 MB",
+      "summary": "Raftطوف86 تحميلنوفمبر 2026PC · 1.82 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw0sj2fe.C4W8Bg05_2dYfR4.jpg"
     },
@@ -2651,7 +2664,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Ready or Notمستعد أم لا238 تحميلأكتوبر 2026PC · 8.28 MB",
+      "summary": "محدّث · v1.1Ready or Notمستعد أم لا249 تحميلأكتوبر 2026PC · 8.28 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvh6qoby.COHf7Thx_ZpaT5j.jpg"
     },
@@ -2664,7 +2677,7 @@
       "gameVersion": "",
       "translationVersion": "1.2",
       "updateType": "update",
-      "summary": "محدّث · v1.2Red Dead Redemptionريد ديد ريدمبشن416 تحميلأكتوبر 2026PC · 33.19 MB",
+      "summary": "محدّث · v1.2Red Dead Redemptionريد ديد ريدمبشن437 تحميلأكتوبر 2026PC · 33.19 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-mutp2eew.CneOTHMz_Z26VPs7.jpg"
     },
@@ -2677,7 +2690,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "7Red Dead Redemption 2ريد ديد ريدمبشن 2596تحميل",
+      "summary": "6Red Dead Redemption 2ريد ديد ريدمبشن 2615تحميل",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muufx06v.DBJU6VI4_7k3sp.jpg"
     },
@@ -2690,7 +2703,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Resident Evilريزدنت إيفل148 تحميلأكتوبر 2026PC · 23.68 MB",
+      "summary": "Resident Evilريزدنت إيفل152 تحميلأكتوبر 2026PC · 23.68 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvgi7qgh.COzqVJms_Z1zniQ9.jpg"
     },
@@ -2703,7 +2716,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Resident Evil 0ريزدنت إيفل 0130 تحميلأكتوبر 2026PC · 27.19 MB",
+      "summary": "Resident Evil 0ريزدنت إيفل 0133 تحميلأكتوبر 2026PC · 27.19 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvgibpmt.DHg8wf79_ZQ46OH.jpg"
     },
@@ -2716,7 +2729,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Resident Evil 4 (2005)ريزيدنت إيفل 4 (2005)245 تحميلأكتوبر 2026PC · 880.90 MB",
+      "summary": "Resident Evil 4 (2005)ريزيدنت إيفل 4 (2005)259 تحميلأكتوبر 2026PC · 880.90 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvgjd9ww.9QTaKZsN_2fOfbs.jpg"
     },
@@ -2729,7 +2742,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Resident Evil 5ريزدنت إيفل 5363 تحميلأكتوبر 2026PC · 14.07 MB",
+      "summary": "Resident Evil 5ريزدنت إيفل 5381 تحميلأكتوبر 2026PC · 14.07 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvgir5a1.7XjWo_Aj_Z1TDV0o.jpg"
     },
@@ -2742,7 +2755,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Resident Evil 6الشر المقيم 6267 تحميلأكتوبر 2026PC · 1.98 MB",
+      "summary": "Resident Evil 6الشر المقيم 6274 تحميلأكتوبر 2026PC · 1.98 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvgivcf3.ByC2a2Xt_1jJAU8.jpg"
     },
@@ -2755,7 +2768,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Resident Evil Revelationsريزيدنت إيفل ريفيليشنز222 تحميلأكتوبر 2026PC · 18.51 MB",
+      "summary": "Resident Evil Revelationsريزيدنت إيفل ريفيليشنز228 تحميلأكتوبر 2026PC · 18.51 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvgj1wcp.D6JFBwM3_11u89g.jpg"
     },
@@ -2768,7 +2781,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "RimWorldريم وورلد34 تحميلأكتوبر 2026PC · 1.69 MB",
+      "summary": "RimWorldريم وورلد36 تحميلأكتوبر 2026PC · 1.69 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-mur3cf28.ILE6wZ0p_2tHBqu.jpg"
     },
@@ -2781,7 +2794,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "RoboCop Rogue Cityروبوكوب: المدينة المارقة32 تحميلأكتوبر 2026PC · 1.33 MB",
+      "summary": "RoboCop Rogue Cityروبوكوب: المدينة المارقة33 تحميلأكتوبر 2026PC · 1.33 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv674qib.BMGUZZzA_Z28eSWx.jpg"
     },
@@ -2807,7 +2820,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "RV There Yet?هل وصلنا بعد؟40 تحميلنوفمبر 2026PC · 1.28 MB",
+      "summary": "RV There Yet?هل وصلنا بعد؟42 تحميلنوفمبر 2026PC · 1.28 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvy8pv8c.aZXQVrrT_Z1EeTRT.jpg"
     },
@@ -2820,7 +2833,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Sally Face - Episode Oneسالي فيس - الحلقة الاولى65 تحميلأكتوبر 2026PC · 23.55 MB",
+      "summary": "Sally Face - Episode Oneسالي فيس - الحلقة الاولى68 تحميلأكتوبر 2026PC · 23.55 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv1yrssi.z4f0aD7__ZJu9FN.jpg"
     },
@@ -2833,7 +2846,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Satisfactoryساتسفاكتوري33 تحميلأكتوبر 2026PC · 612 KB",
+      "summary": "Satisfactoryساتسفاكتوري34 تحميلأكتوبر 2026PC · 612 KB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv678t4f.yT2DRu8X_Z22Vn6j.jpg"
     },
@@ -2846,7 +2859,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "SCARLET NEXUSسكارليت نيكسوس63 تحميلأكتوبر 2026PC · 7.03 MB",
+      "summary": "SCARLET NEXUSسكارليت نيكسوس64 تحميلأكتوبر 2026PC · 7.03 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvapxjyx.D1pIt50G_Hbl4N.jpg"
     },
@@ -2859,7 +2872,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Schedule Iالجدول الأول282 تحميلنوفمبر 2026PC · 56.85 MB",
+      "summary": "Schedule Iالجدول الأول299 تحميلنوفمبر 2026PC · 56.85 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwc7k2t9.BH_D1aqN_Zzju7w.jpg"
     },
@@ -2872,7 +2885,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Scrap Mechanicسكراب ميكانيك36 تحميلأكتوبر 2026PC · 0.88 MB",
+      "summary": "Scrap Mechanicسكراب ميكانيك37 تحميلأكتوبر 2026PC · 0.88 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvpdppae.CUFwBzr1_1QtxnG.jpg"
     },
@@ -2885,7 +2898,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Sekiro™: Shadows Die Twice - GOTY Editionالذئب ذو الذراع الواحدة208 تحميلأكتوبر 2026PC · 7.99 MB",
+      "summary": "Sekiro™: Shadows Die Twice - GOTY Editionالذئب ذو الذراع الواحدة218 تحميلأكتوبر 2026PC · 7.99 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muxckmrw.CNMl88Wr_ZVqymA.jpg"
     },
@@ -2898,7 +2911,7 @@
       "gameVersion": "",
       "translationVersion": "1.0.2",
       "updateType": "update",
-      "summary": "محدّث · v1.0.2Shift At Midnightنوبة عمل في منتصف الليل277 تحميلنوفمبر 2026PC · 990 KB",
+      "summary": "محدّث · v1.0.2Shift At Midnightنوبة عمل في منتصف الليل283 تحميلنوفمبر 2026PC · 990 KB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvzg3uth.CL3l_SHM_Zdx2wS.jpg"
     },
@@ -2937,7 +2950,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Sifuسيفو196 تحميلأكتوبر 2026PC · 6.83 MB",
+      "summary": "Sifuسيفو199 تحميلأكتوبر 2026PC · 6.83 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv67cm66.CDzcaNNB_2lyYKX.jpg"
     },
@@ -2950,7 +2963,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "SILENT HILL 2سايلنت هيل 2116 تحميلأكتوبر 2026PC · 4.70 MB",
+      "summary": "SILENT HILL 2سايلنت هيل 2122 تحميلأكتوبر 2026PC · 4.70 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-muzu6jag.CkMAnbnS_Z1ciAkK.jpg"
     },
@@ -2963,7 +2976,7 @@
       "gameVersion": "",
       "translationVersion": "1.0.1",
       "updateType": "update",
-      "summary": "SILENT HILL f1.0→1.0.1أداة تثبيت جديدة لا تُظهر تحذير الحماية عند التحميل (نفس محتوى التعريب)29 نوفمبر 2026",
+      "summary": "محدّث · v1.0.1SILENT HILL fسايلنت هيل إف110 تحميلأكتوبر 2026PC · 767 KB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-muztx4h1.BvswFatz_Z2wXSKG.jpg"
     },
@@ -2976,7 +2989,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "SILENT HILL: Townfallسايلنت هيل: سقوط البلدة143 تحميلأكتوبر 2026PC · 11.42 MB",
+      "summary": "SILENT HILL: Townfallسايلنت هيل: سقوط البلدة149 تحميلأكتوبر 2026PC · 11.42 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-mv301ajj.BW_09HQN_Z2x1ouo.jpg"
     },
@@ -2989,7 +3002,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Slay the Princess — The Pristine Cutذبح الأميرة - القطع النقي58 تحميلنوفمبر 2026PC · 44.70 MB",
+      "summary": "Slay the Princess — The Pristine Cutذبح الأميرة - القطع النقي59 تحميلنوفمبر 2026PC · 44.70 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw9gramg.CppZ5uES_1JKB4W.jpg"
     },
@@ -3002,7 +3015,7 @@
       "gameVersion": "",
       "translationVersion": "1.2",
       "updateType": "update",
-      "summary": "محدّث · v1.2Slay the Spireسلاي ذَ سباير68 تحميلنوفمبر 2026PC · 1.38 MB",
+      "summary": "محدّث · v1.2Slay the Spireسلاي ذَ سباير71 تحميلنوفمبر 2026PC · 1.38 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw0smmit.DzmrmDsB_Z2qpKCj.jpg"
     },
@@ -3015,7 +3028,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Slay the Spire 2سلاي ذا سباير 253 تحميلنوفمبر 2026PC · 1.75 MB",
+      "summary": "Slay the Spire 2سلاي ذا سباير 256 تحميلنوفمبر 2026PC · 1.75 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwg0zgja.CWdNOKoh_Z5uAQG.jpg"
     },
@@ -3028,7 +3041,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Sleeping Dogs: Definitive Editionالكلاب النائمة: الطبعة النهائية458 تحميلنوفمبر 2026PC · 2.40 MB",
+      "summary": "محدّث · v1.1Sleeping Dogs: Definitive Editionالكلاب النائمة: الطبعة النهائية479 تحميلنوفمبر 2026PC · 2.40 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwezoee8.D0fKCgbC_ELQMu.jpg"
     },
@@ -3041,7 +3054,7 @@
       "gameVersion": "",
       "translationVersion": "2.0.1",
       "updateType": "update",
-      "summary": "محدّث · v2.0.1Sons Of The Forestأبناء الغابة472 تحميلأكتوبر 2026PC · 4.08 MB",
+      "summary": "محدّث · v2.0.1Sons Of The Forestأبناء الغابة474 تحميلأكتوبر 2026PC · 4.08 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muyi33dg.D32AxXuM_Zcs6Ep.jpg"
     },
@@ -3054,7 +3067,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Split Fictionالخيال المنقسم325 تحميلأكتوبر 2026PC · 1.18 MB",
+      "summary": "Split Fictionالخيال المنقسم330 تحميلأكتوبر 2026PC · 1.18 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-muyi9s76.Pbhaucfs_Z1fz7C4.jpg"
     },
@@ -3067,7 +3080,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Star Wars Outlawsستار وورز: أوتلوز245 تحميلأكتوبر 2026PC · 7.35 MB",
+      "summary": "Star Wars Outlawsستار وورز: أوتلوز249 تحميلأكتوبر 2026PC · 7.35 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv4pnsqh.Dd12rgJj_Z1FEUo6.jpg"
     },
@@ -3080,7 +3093,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "9Stardew Valleyستارديو فالي532تحميل",
+      "summary": "10Stardew Valleyستارديو فالي546تحميل",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muprxmwx.CXAZ7OD9_Z1p5Dbc.jpg"
     },
@@ -3093,7 +3106,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Starfieldستار فيلد110 تحميلأكتوبر 2026PC · 7.66 MB",
+      "summary": "Starfieldستار فيلد113 تحميلأكتوبر 2026PC · 7.66 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-mupr00wo.CalzL-IT_1oVmgp.jpg"
     },
@@ -3106,7 +3119,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "State of Decay 2: Juggernaut Editionستيت أوف ديكاي تو: جاغَرنوت إديشِن94 تحميلنوفمبر 2026PC · 15.93 MB",
+      "summary": "State of Decay 2: Juggernaut Editionستيت أوف ديكاي تو: جاغَرنوت إديشِن101 تحميلنوفمبر 2026PC · 15.93 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw0rmqnm.DZbm3GIv_Z2nXSNb.jpg"
     },
@@ -3119,7 +3132,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Stellarisستيلاريس16 تحميلأكتوبر 2026PC · 5.39 MB",
+      "summary": "Stellarisستيلاريس17 تحميلأكتوبر 2026PC · 5.39 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvpdw3br.B012ECNt_Z189Wv0.jpg"
     },
@@ -3132,7 +3145,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Strayستراي155 تحميلأكتوبر 2026PC · 1.33 MB",
+      "summary": "Strayستراي157 تحميلأكتوبر 2026PC · 1.33 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv67j6y4.BP4kvu-e_Z20ftTN.jpg"
     },
@@ -3145,7 +3158,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Styx: Blades of Greedستيكس: أنصال الجشع66 تحميلأكتوبر 2026PC · 3.18 MB",
+      "summary": "محدّث · v1.1Styx: Blades of Greedستيكس: أنصال الجشع67 تحميلأكتوبر 2026PC · 3.18 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvp1d55y.YHl58zV2_Z1h8Hw9.jpg"
     },
@@ -3158,7 +3171,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Subnauticaسابنوتيكا57 تحميلأكتوبر 2026PC · 14.75 MB",
+      "summary": "Subnauticaسابنوتيكا58 تحميلأكتوبر 2026PC · 14.75 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv67w1xy.Cj2YzVT0_2njaiY.jpg"
     },
@@ -3169,9 +3182,9 @@
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/cdae437acdcbc95e2d87.jpg",
       "platform": "",
       "gameVersion": "",
-      "translationVersion": "1.2",
+      "translationVersion": "1.2.1",
       "updateType": "update",
-      "summary": "محدّث · v1.2Supermarket Simulatorمحاكاة سوبر ماركت109 تحميلنوفمبر 2026PC · 0.59 MB",
+      "summary": "Supermarket Simulator1.2→1.2.1أداة تثبيت جديدة لا تُظهر تحذير الحماية عند التحميل (نفس محتوى التعريب)3 ديسمبر 2026",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwe0mm1d.32Lyn-Wo_Z15g31Q.jpg"
     },
@@ -3184,7 +3197,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Terrariaتيراريا84 تحميلأكتوبر 2026PC · 2.72 MB",
+      "summary": "Terrariaتيراريا90 تحميلأكتوبر 2026PC · 2.72 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvwvp1r0.Brki6ac1_KpP6z.jpg"
     },
@@ -3197,7 +3210,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1The Blood of Dawnwalkerدماء سائر الفجر127 تحميلأكتوبر 2026PC · 3.58 MB",
+      "summary": "محدّث · v1.1The Blood of Dawnwalkerدماء سائر الفجر128 تحميلأكتوبر 2026PC · 3.58 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-mux9oucj.DqvoAGQC_1MKG97.jpg"
     },
@@ -3210,7 +3223,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "The Elder Scrolls IV: Oblivion Remasteredذي إيلدر سكرولز فور: أوبليفيون ريماسترد78 تحميلنوفمبر 2026PC · 4.74 MB",
+      "summary": "The Elder Scrolls IV: Oblivion Remasteredذي إيلدر سكرولز فور: أوبليفيون ريماسترد81 تحميلنوفمبر 2026PC · 4.74 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwnqw58m.DWClaI06_Z8RbYL.jpg"
     },
@@ -3223,7 +3236,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1The Elder Scrolls V: Skyrim Special Editionذا إلدر سكرولز 5: سكايرم - الإصدار الخاص211 تحميلأكتوبر 2026PC · 5.92 MB",
+      "summary": "محدّث · v1.1The Elder Scrolls V: Skyrim Special Editionذا إلدر سكرولز 5: سكايرم - الإصدار الخاص219 تحميلأكتوبر 2026PC · 5.92 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muufn7ro.DwmMRIuD_2vTl45.jpg"
     },
@@ -3236,7 +3249,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "The Evil Withinذا إيفل ويذين183 تحميلأكتوبر 2026PC · 43.88 MB",
+      "summary": "The Evil Withinذا إيفل ويذين187 تحميلأكتوبر 2026PC · 43.88 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjl0ojr.VlZDr44E_nGDiC.jpg"
     },
@@ -3249,7 +3262,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "The Evil Within 2ذا إيفل ويذين 2120 تحميلأكتوبر 2026PC · 3.38 MB",
+      "summary": "The Evil Within 2ذا إيفل ويذين 2124 تحميلأكتوبر 2026PC · 3.38 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjl2w0j.BZTWTGm0_Z1erzPK.jpg"
     },
@@ -3262,7 +3275,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "2The Last of Us™ Part Iذا لاست أوف أس™ الجزء الأول1.7K تحميل",
+      "summary": "2The Last of Us™ Part Iذا لاست أوف أس™ الجزء الأول1.8K تحميل",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv4x4iya.C_IkM1Vp_1F1svL.jpg"
     },
@@ -3275,7 +3288,7 @@
       "gameVersion": "",
       "translationVersion": "1.4",
       "updateType": "update",
-      "summary": "محدّث · v1.4The Last of Us Part IIذا لاست أوف أس: الجزء الثاني364 تحميلأكتوبر 2026PC · 3.46 MB",
+      "summary": "محدّث · v1.4The Last of Us Part IIذا لاست أوف أس: الجزء الثاني375 تحميلأكتوبر 2026PC · 3.46 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muu8veyf.WXZCbINy_2iIi9u.jpg"
     },
@@ -3314,7 +3327,7 @@
       "gameVersion": "",
       "translationVersion": "1.4",
       "updateType": "update",
-      "summary": "محدّث · v1.4The Walking Dead The Telltale Definitive Seriesالموتى السائرون: سلسلة تلتيل النهائية505 تحميلأكتوبر 2026PC · 5.97 MB",
+      "summary": "محدّث · v1.4The Walking Dead The Telltale Definitive Seriesالموتى السائرون: سلسلة تلتيل النهائية516 تحميلأكتوبر 2026PC · 5.97 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv6824mz.DB2MxJ_-_nPcYw.jpg"
     },
@@ -3327,7 +3340,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1The Witcher 2: Assassins of Kings Enhanced EditionThe Witcher 2: Assassins of Kings النسخة المحسنة204 تحميلأكتوبر 2026PC · 11.03 MB",
+      "summary": "محدّث · v1.1The Witcher 2: Assassins of Kings Enhanced EditionThe Witcher 2: Assassins of Kings النسخة المحسنة212 تحميلأكتوبر 2026PC · 11.03 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvih2wh3.C17P62WE_1it1sr.jpg"
     },
@@ -3340,7 +3353,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "The Witcher: Enhanced Edition Director's CutThe Witcher: نسخة محسنة من إخراج المخرج289 تحميلأكتوبر 2026PC · 7.75 MB",
+      "summary": "The Witcher: Enhanced Edition Director's CutThe Witcher: نسخة محسنة من إخراج المخرج298 تحميلأكتوبر 2026PC · 7.75 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvigy1h7.CnpGI5Pv_1AmbDw.jpg"
     },
@@ -3366,7 +3379,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Total War: PHARAOHالحرب الشاملة: فرعون40 تحميلأكتوبر 2026PC · 25.16 MB",
+      "summary": "Total War: PHARAOHالحرب الشاملة: فرعون41 تحميلأكتوبر 2026PC · 25.16 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvr0rdrt.Yy_7fHJr_Zar9E.jpg"
     },
@@ -3379,7 +3392,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Total War: SHOGUN 2الحرب الشاملة: شوغون 235 تحميلأكتوبر 2026PC · 7.49 MB",
+      "summary": "Total War: SHOGUN 2الحرب الشاملة: شوغون 236 تحميلأكتوبر 2026PC · 7.49 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvr0wy71.BCIK6LnX_Z1BVRbu.jpg"
     },
@@ -3392,7 +3405,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Total War: THREE KINGDOMSالحرب الشاملة: ثلاث ممالك41 تحميلأكتوبر 2026PC · 19.43 MB",
+      "summary": "Total War: THREE KINGDOMSالحرب الشاملة: ثلاث ممالك43 تحميلأكتوبر 2026PC · 19.43 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvr1fssq.CRuEeTkN_Z1EGzGT.jpg"
     },
@@ -3405,7 +3418,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Trails in the Sky 1st Chapterمسارات في السماء: الفصل الأول49 تحميلأكتوبر 2026PC · 9.67 MB",
+      "summary": "Trails in the Sky 1st Chapterمسارات في السماء: الفصل الأول50 تحميلأكتوبر 2026PC · 9.67 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvnl0g9a.Dtlolm7z_2ga1rA.jpg"
     },
@@ -3418,7 +3431,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "Trails in the Sky 2nd Chapter1.0→1.1إصلاح الخروج من اللعبة عند أخذ الأغراض من الأرض، وفي رسائل البيع والاستبدال واستخدام الأغراض وتغيير الأزرار1 ديسمبر 2026",
+      "summary": "محدّث · v1.1Trails in the Sky 2nd Chapterمسارات في السماء: الفصل الثاني38 تحميلأكتوبر 2026PC · 9.94 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvnl7v4p.DggzbtwA_Z3iDar.jpg"
     },
@@ -3431,7 +3444,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Two Point Hospitalتو بوينت هوسبيتال61 تحميلأكتوبر 2026PC · 11.22 MB",
+      "summary": "Two Point Hospitalتو بوينت هوسبيتال62 تحميلأكتوبر 2026PC · 11.22 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv68rdug.BCRKQOgo_1CwBSi.jpg"
     },
@@ -3444,7 +3457,7 @@
       "gameVersion": "",
       "translationVersion": "1.0.1",
       "updateType": "update",
-      "summary": "UNCHARTED: Legacy of Thieves Collection1.0→1.0.1أداة تثبيت جديدة لا تُظهر تحذير الحماية عند التحميل (نفس محتوى التعريب)30 نوفمبر 2026",
+      "summary": "محدّث · v1.0.1UNCHARTED: Legacy of Thieves Collectionأنشارتد: مجموعة تراث اللصوص411 تحميلنوفمبر 2026PC · 8.24 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwc7sbr1.DC4uL4MF_c95V1.jpg"
     },
@@ -3470,7 +3483,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "V Risingفي رايزينغ72 تحميلنوفمبر 2026PC · 68.28 MB",
+      "summary": "V Risingفي رايزينغ74 تحميلنوفمبر 2026PC · 68.28 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwoxh0u6.BkaLuBcX_Z3OA3n.jpg"
     },
@@ -3483,7 +3496,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Valor Mortisفالور مورتيس191 تحميلأكتوبر 2026PC · 2.89 MB",
+      "summary": "Valor Mortisفالور مورتيس194 تحميلأكتوبر 2026PC · 2.89 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvcwqebs.CrObpZN-_eWV38.jpg"
     },
@@ -3496,7 +3509,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Victoria 3فيكتوريا 343 تحميلنوفمبر 2026PC · 3.92 MB",
+      "summary": "Victoria 3فيكتوريا 344 تحميلنوفمبر 2026PC · 3.92 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwqij4tk.X1YIo83W_Vn5af.jpg"
     },
@@ -3509,7 +3522,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Warhammer 40,000: Dawn of War IVجديدالإصدار الأول1 ديسمبر 2026",
+      "summary": "مثبّتWarhammer 40,000: Dawn of War IVوارهامَر 40,000: فجر الحرب 4Warhammer 40,000: Dawn of War IVوارهامَر 40,000: فجر الحرب 4",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mx3rq825.Pmy1CnOY_Z367jI.jpg"
     },
@@ -3535,7 +3548,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Watch_Dogsواتش دوغز322 تحميلنوفمبر 2026PC · 4.07 MB",
+      "summary": "Watch_Dogsواتش دوغز334 تحميلنوفمبر 2026PC · 4.07 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw28ht7n.TmWidLg2_Z1fuxUH.jpg"
     },
@@ -3548,7 +3561,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Well Dwellerساكن البئر280 تحميلأكتوبر 2026PC · 1.26 MB",
+      "summary": "Well Dwellerساكن البئر292 تحميلأكتوبر 2026PC · 1.26 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvv4j65b.BVNmDx6q_JbiYD.jpg"
     },
@@ -3561,7 +3574,7 @@
       "gameVersion": "",
       "translationVersion": "1.3.9",
       "updateType": "update",
-      "summary": "محدّث · v1.3.9Where Winds Meetحيث تلتقي الرياح191 تحميلنوفمبر 2026PC · 70.59 MB",
+      "summary": "محدّث · v1.3.9Where Winds Meetحيث تلتقي الرياح199 تحميلنوفمبر 2026PC · 70.59 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mw0rdoev.BGIEu4E5_Z15gWV0.jpg"
     },
@@ -3574,7 +3587,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Wolfenstein II: The New Colossusوولفنشتاين 2: ذا نيو كولوسوس169 تحميلأكتوبر 2026PC · 5.38 MB",
+      "summary": "Wolfenstein II: The New Colossusوولفنشتاين 2: ذا نيو كولوسوس172 تحميلأكتوبر 2026PC · 5.38 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv8nqkww.D7vjm91R_Z1o4LXT.jpg"
     },
@@ -3587,7 +3600,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Wolfenstein: The New Orderوولفنشتاين: النظام الجديد205 تحميلأكتوبر 2026PC · 112.28 MB",
+      "summary": "Wolfenstein: The New Orderوولفنشتاين: النظام الجديد207 تحميلأكتوبر 2026PC · 112.28 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv8oypkh.BBwwolNt_ZDh4Rx.jpg"
     },
@@ -3600,7 +3613,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Wolfenstein: The Old Bloodوولفنشتاين: ذا أولد بلاد117 تحميلأكتوبر 2026PC · 119.79 MB",
+      "summary": "Wolfenstein: The Old Bloodوولفنشتاين: ذا أولد بلاد120 تحميلأكتوبر 2026PC · 119.79 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv8p840u.BPvcMHjF_2u0fP9.jpg"
     },
@@ -3613,7 +3626,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Wolfenstein: Youngbloodوولفنشتاين: يونغ بلود88 تحميلأكتوبر 2026PC · 3.38 MB",
+      "summary": "Wolfenstein: Youngbloodوولفنشتاين: يونغ بلود89 تحميلأكتوبر 2026PC · 3.38 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv8phypz.CoG_saWt_Z19pSpg.jpg"
     },
@@ -3626,7 +3639,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "XCOM 2اكسكوم 231 تحميلنوفمبر 2026PC · 1.94 MB",
+      "summary": "XCOM 2اكسكوم 232 تحميلنوفمبر 2026PC · 1.94 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwmi18vw.Db3wOQrY_Z1X6T3w.jpg"
     },
@@ -3639,7 +3652,7 @@
       "gameVersion": "",
       "translationVersion": "1.7",
       "updateType": "update",
-      "summary": "محدّث · v1.7Yakuza 0ياكوزا 0207 تحميلأكتوبر 2026PC · 72.83 MB",
+      "summary": "محدّث · v1.7Yakuza 0ياكوزا 0211 تحميلأكتوبر 2026PC · 72.83 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvjl6k30.Ch7CHxxk_Z19uXWx.jpg"
     },
@@ -3652,7 +3665,7 @@
       "gameVersion": "",
       "translationVersion": "1.5",
       "updateType": "update",
-      "summary": "محدّث · v1.5Yakuza 0 Director's Cutياكوزا 0 قطع المخرج220 تحميلأكتوبر 2026PC · 10.68 MB",
+      "summary": "محدّث · v1.5Yakuza 0 Director's Cutياكوزا 0 قطع المخرج236 تحميلأكتوبر 2026PC · 10.68 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvch8826.DD7QZ-pa_pu59y.jpg"
     },
@@ -3665,7 +3678,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Yakuza 3 Remasteredياكوزا 3 ريمستر86 تحميلأكتوبر 2026PC · 6.89 MB",
+      "summary": "Yakuza 3 Remasteredياكوزا 3 ريمستر87 تحميلأكتوبر 2026PC · 6.89 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvch9prr.B3TwnZ7b_ZAhC3d.jpg"
     },
@@ -3691,7 +3704,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Yakuza 5 Remasteredياكوزا 5: النسخة المحسّنة59 تحميلأكتوبر 2026PC · 18.72 MB",
+      "summary": "Yakuza 5 Remasteredياكوزا 5: النسخة المحسّنة60 تحميلأكتوبر 2026PC · 18.72 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv83x8zy.wyHBnGWl_Z10BqLn.jpg"
     },
@@ -3704,7 +3717,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Yakuza 6: The Song of Lifeياكوزا 6: أغنية الحياة61 تحميلأكتوبر 2026PC · 60.67 MB",
+      "summary": "Yakuza 6: The Song of Lifeياكوزا 6: أغنية الحياة64 تحميلأكتوبر 2026PC · 60.67 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mv83pun9.Br0T859d_24uJrL.jpg"
     },
@@ -3717,7 +3730,7 @@
       "gameVersion": "",
       "translationVersion": "1.4",
       "updateType": "update",
-      "summary": "محدّث · v1.4Yakuza Kiwamiياكوزا كيوامي176 تحميلأكتوبر 2026PC · 7.37 MB",
+      "summary": "محدّث · v1.4Yakuza Kiwamiياكوزا كيوامي183 تحميلأكتوبر 2026PC · 7.37 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvchbsql.qGO7CRze_12NGVi.jpg"
     },
@@ -3730,7 +3743,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "Yakuza Kiwami 3 & Dark Tiesياكوزا كيوامي 3 والعلاقات المظلمة103 تحميلأكتوبر 2026PC · 174.71 MB",
+      "summary": "Yakuza Kiwami 3 & Dark Tiesياكوزا كيوامي 3 والعلاقات المظلمة108 تحميلأكتوبر 2026PC · 174.71 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mvchdabl.Cg71bu33_Z8nnUr.jpg"
     },
@@ -3743,7 +3756,7 @@
       "gameVersion": "",
       "translationVersion": "1.0.2",
       "updateType": "update",
-      "summary": "محدّث · v1.0.2Yakuza: Like a Dragonياكوزا: كالتنين133 تحميلأكتوبر 2026PC · 27.74 MB",
+      "summary": "محدّث · v1.0.2Yakuza: Like a Dragonياكوزا: كالتنين134 تحميلأكتوبر 2026PC · 27.74 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muxiwlns.DaKl-LEg_FNna3.jpg"
     },
@@ -3756,7 +3769,7 @@
       "gameVersion": "",
       "translationVersion": "1.1",
       "updateType": "update",
-      "summary": "محدّث · v1.1Yakuza Kiwami 2ياكوزا كيومي 2131 تحميلأكتوبر 2026PC · 208.48 MB",
+      "summary": "محدّث · v1.1Yakuza Kiwami 2ياكوزا كيومي 2132 تحميلأكتوبر 2026PC · 208.48 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/banner-muxlxt8b.CZwOtJ9o_1FpTtk.jpg"
     },
@@ -3769,7 +3782,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "ZED ZONEزِد زُون49 تحميلنوفمبر 2026PC · 83.97 MB",
+      "summary": "ZED ZONEزِد زُون52 تحميلنوفمبر 2026PC · 83.97 MB",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reebat.com/_astro/cover-mwg15te1.DX6p-26Y_16xeKO.jpg"
     }
