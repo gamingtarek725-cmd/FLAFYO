@@ -29,6 +29,8 @@ public partial class ModsLibraryWindow : UserControl
     private readonly ObservableCollection<ModEntry> _visible = new();
     private readonly System.Collections.Generic.List<ModEntry> _remoteCatalog = new();
     private bool _refreshing;
+    private bool _uiReady;
+    private bool _updatingFilters;
     private string _platformFilter = "all";
     private string _gameFilter = "all";
     private string _sortFilter = "default";
@@ -37,6 +39,7 @@ public partial class ModsLibraryWindow : UserControl
     {
         InitializeComponent();
         EntriesList.ItemsSource = _visible;
+        _uiReady = true;
         ApplyCatalog(ModsCatalogService.LoadCache());
         RefreshList();
         Loaded += async (_, _) => await RefreshCatalogAsync();
@@ -128,14 +131,22 @@ public partial class ModsLibraryWindow : UserControl
         if (GameFilter != null)
         {
             var selectedGame = _gameFilter;
-            GameFilter.Items.Clear();
-            GameFilter.Items.Add(new ComboBoxItem { Content = "كل الألعاب", Tag = "all" });
-            foreach (var game in entries.Select(e => e.Game).Where(g => !string.IsNullOrWhiteSpace(g))
-                         .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(g => g, StringComparer.CurrentCultureIgnoreCase))
-                GameFilter.Items.Add(new ComboBoxItem { Content = game, Tag = game });
-            var selectedOption = GameFilter.Items.OfType<ComboBoxItem>()
-                .FirstOrDefault(item => string.Equals(item.Tag?.ToString(), selectedGame, StringComparison.OrdinalIgnoreCase));
-            GameFilter.SelectedItem = selectedOption ?? GameFilter.Items[0];
+            _updatingFilters = true;
+            try
+            {
+                GameFilter.Items.Clear();
+                GameFilter.Items.Add(new ComboBoxItem { Content = "كل الألعاب", Tag = "all" });
+                foreach (var game in entries.Select(e => e.Game).Where(g => !string.IsNullOrWhiteSpace(g))
+                             .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(g => g, StringComparer.CurrentCultureIgnoreCase))
+                    GameFilter.Items.Add(new ComboBoxItem { Content = game, Tag = game });
+                var selectedOption = GameFilter.Items.OfType<ComboBoxItem>()
+                    .FirstOrDefault(item => string.Equals(item.Tag?.ToString(), selectedGame, StringComparison.OrdinalIgnoreCase));
+                GameFilter.SelectedItem = selectedOption ?? GameFilter.Items[0];
+            }
+            finally
+            {
+                _updatingFilters = false;
+            }
         }
         _remoteCatalog.Clear();
         _remoteCatalog.AddRange(entries);
@@ -209,10 +220,14 @@ public partial class ModsLibraryWindow : UserControl
         return (hasPc && (hasAndroid || hasIos)) || (hasAndroid && hasIos);
     }
 
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => RefreshList();
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_uiReady) RefreshList();
+    }
 
     private void GameFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (!_uiReady || _updatingFilters) return;
         if (GameFilter?.SelectedItem is ComboBoxItem item)
             _gameFilter = item.Tag?.ToString() ?? "all";
         RefreshList();
@@ -220,6 +235,7 @@ public partial class ModsLibraryWindow : UserControl
 
     private void SortFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (!_uiReady) return;
         if (SortFilter?.SelectedItem is ComboBoxItem item)
             _sortFilter = item.Tag?.ToString() ?? "default";
         RefreshList();
