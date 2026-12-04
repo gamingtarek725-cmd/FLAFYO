@@ -37,6 +37,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
         public string? SentenceSoFar;
         public long SentenceTicks;
         public long LastChange;          // when the picture of this region last changed (camera motion keeps this fresh)
+        public long LastOcrTicks;         // last time OCR was scheduled for this region
         public long EmptySince;          // timestamp of the first empty/garbage read in the current "text is gone?" period (0 = none)
         public int ClearScheduled;
     }
