@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T11:20:00.000Z",
+  "generatedAt": "2026-12-04T12:10:00.000Z",
   "entries": [
     {
       "title": "Minecraft Marketplace",
@@ -730,6 +730,94 @@
       "installMethod": "افتح صفحة المجموعة، راجع أسماء الخرائط ووصفها، ثم افتح عناصر المجموعة واشترك في الخرائط التي تناسبك من Steam.",
       "safetyNotes": "المحتوى من منشئي المجتمع وقد تختلف الجودة أو حالة التحديث. استخدم صفحة Steam الأصلية وتحقق من حالة العنصر قبل الاشتراك.",
       "coverUrl": "https://cdn.akamai.steamstatic.com/steam/apps/620/library_600x900_2x.jpg",
+      "entryType": "mod"
+    },
+    {
+      "title": "GoldFish Cozy Sofa",
+      "game": "The Sims 4",
+      "platform": "PC / Windows",
+      "category": "Build / Buy · أثاث · غرفة معيشة",
+      "sourceName": "CurseForge · GoldFishSims",
+      "sourceUrl": "https://www.curseforge.com/sims4/build-buy/goldfish-cozy-sofa",
+      "version": "آخر تحديث 13 نوفمبر 2026 · تحقق من إصدار اللعبة بصفحة الملفات",
+      "summary": "كنبة ديكورية بوسائد ناعمة وبطانية، مع خيارات ألوان متعددة. صفحة CurseForge تعرض أكثر من 2.4 مليون تنزيل وتذكر توافق ملفات حديثة مع اللعبة الأساسية.",
+      "installMethod": "افتح صفحة CurseForge، راجع قسم Game Versions والملف الرئيسي، ثم نزّل من المصدر واتبع تعليمات تثبيت محتوى The Sims 4 المخصص.",
+      "safetyNotes": "الترخيص All Rights Reserved؛ لا تعِد رفع الملف أو توزيعه. راجع توافق الإصدار قبل التثبيت.",
+      "coverUrl": "",
+      "downloadCount": 2429353,
+      "entryType": "mod"
+    },
+    {
+      "title": "GoldFish SmartView TV",
+      "game": "The Sims 4",
+      "platform": "PC / Windows",
+      "category": "Build / Buy · إلكترونيات · تلفزيون وظيفي",
+      "sourceName": "CurseForge · GoldFishSims",
+      "sourceUrl": "https://www.curseforge.com/sims4/build-buy/goldfish-smartview-tv",
+      "version": "آخر تحديث 25 أكتوبر 2026 · تحقق من إصدار اللعبة بصفحة الملفات",
+      "summary": "تلفزيون وظيفي مخصص للعبة The Sims 4. صفحة CurseForge تعرض أكثر من 2.1 مليون تنزيل وتعرض إصدارات لعبة متوافقة ضمن صفحة المشروع.",
+      "installMethod": "افتح صفحة CurseForge، راجع قائمة Game Versions والملف الرئيسي، ثم نزّل من المصدر واتبع تعليمات تثبيت محتوى The Sims 4 المخصص.",
+      "safetyNotes": "الترخيص All Rights Reserved؛ لا تعِد رفع الملف أو توزيعه. تأكد من توافق نسخة اللعبة قبل التثبيت.",
+      "coverUrl": "",
+      "downloadCount": 2155544,
+      "entryType": "mod"
+    },
+    {
+      "title": "GoldFish Art Studio",
+      "game": "The Sims 4",
+      "platform": "PC / Windows",
+      "category": "Build / Buy · هوايات · استوديو فني",
+      "sourceName": "CurseForge · GoldFishSims",
+      "sourceUrl": "https://www.curseforge.com/sims4/build-buy/goldfish-art-studio",
+      "version": "آخر تحديث 6 نوفمبر 2026 · راجع Game Versions",
+      "summary": "مجموعة استوديو فني تتضمن 8 عناصر بحسب وصف المشروع على CurseForge.",
+      "installMethod": "افتح صفحة المشروع في CurseForge، راجع الملفات وإصدارات اللعبة المدعومة، ثم اتبع تعليمات المصدر.",
+      "safetyNotes": "المشروع من منشئ محتوى مستقل. التزم بالترخيص وشروط المنشئ ولا تعِد رفع الملفات.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "GoldFish Stylized PC",
+      "game": "The Sims 4",
+      "platform": "PC / Windows",
+      "category": "Build / Buy · إلكترونيات · كمبيوتر وظيفي",
+      "sourceName": "CurseForge · GoldFishSims",
+      "sourceUrl": "https://www.curseforge.com/sims4/build-buy/goldfish-stylized-pc",
+      "version": "آخر تحديث 7 أكتوبر 2026 · راجع Game Versions",
+      "summary": "كمبيوتر وظيفي بتصميم مخصص وملصق زخرفي، ضمن قسم Build / Buy.",
+      "installMethod": "افتح صفحة CurseForge، راجع إصدارات اللعبة والملف الرئيسي، ثم اتبع تعليمات المصدر لتثبيت المحتوى.",
+      "safetyNotes": "المشروع من منشئ محتوى مستقل؛ لا تعِد رفع الملفات، وتحقق من توافق إصدار اللعبة.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "Geometric Cube Wallpaper — Abstract Collection 10",
+      "game": "The Sims 4",
+      "platform": "PC / Windows",
+      "category": "Build / Buy · ورق حائط · ديكور",
+      "sourceName": "CurseForge · CherryBerry77",
+      "sourceUrl": "https://www.curseforge.com/sims4/build-buy/abstract-wallpaper-collection-10",
+      "version": "آخر تحديث 31 أكتوبر 2026 · الصفحة تذكر Base Game Compatible",
+      "summary": "ورق حائط هندسي بمكعبات وخطوط زخرفية وخلفيات تجريدية. وصف CurseForge يذكر أنه متوافق مع اللعبة الأساسية.",
+      "installMethod": "افتح صفحة المشروع، راجع إصدار اللعبة والملف المتاح، ثم اتبع تعليمات CurseForge لتثبيت محتوى Build / Buy.",
+      "safetyNotes": "المحتوى مخصص للعبة The Sims 4. راجع توافق الإصدار واحترم ترخيص منشئ المحتوى.",
+      "coverUrl": "",
+      "downloadCount": 513000,
+      "entryType": "mod"
+    },
+    {
+      "title": "Wood Linoleum Floor V1",
+      "game": "The Sims 4",
+      "platform": "PC / Windows",
+      "category": "Build / Buy · أرضيات · ديكور",
+      "sourceName": "CurseForge · trashpanda",
+      "sourceUrl": "https://www.curseforge.com/sims4/build-buy/wood-linoleum-floor-v1",
+      "version": "آخر تحديث 22 سبتمبر 2026 · راجع Game Versions",
+      "summary": "أرضية بنمط خشب/لينوليوم متاحة بتسعة ألوان لتخصيص ديكور المنازل داخل اللعبة.",
+      "installMethod": "افتح صفحة CurseForge، راجع الإصدارات والملفات، ثم نزّل المحتوى من المصدر واتبع خطوات التثبيت الخاصة بـThe Sims 4.",
+      "safetyNotes": "راجع التوافق مع إصدار اللعبة، ولا تعِد رفع الملف أو توزيعه دون إذن المنشئ.",
+      "coverUrl": "",
+      "downloadCount": 1100000,
       "entryType": "mod"
     }
   ]
