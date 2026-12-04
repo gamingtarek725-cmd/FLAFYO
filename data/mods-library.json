@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T19:20:09.262Z",
+  "generatedAt": "2026-12-04T11:20:00.000Z",
   "entries": [
     {
       "title": "Minecraft Marketplace",
@@ -703,6 +703,34 @@
       "safetyNotes": "بعض المجموعات تتطلب DLC محددًا. راجع صفحة كل لغز ومتطلباته قبل إضافته.",
       "coverUrl": "https://cdn.akamai.steamstatic.com/steam/apps/558990/library_600x900_2x.jpg",
       "entryType": "directory"
+    },
+    {
+      "title": "Portal 2 — Portal 2 Chamber Collection",
+      "game": "Portal 2",
+      "platform": "PC / Windows",
+      "category": "خرائط ألغاز · غرف اختبار · تحديات فردية",
+      "sourceName": "Steam Workshop · Community Collection",
+      "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=3279584398",
+      "version": "Portal 2 · Singleplayer · تحقق من توافق كل غرفة",
+      "summary": "مجموعة مجتمعية تضم 15 غرفة اختبار ومراحل ألغاز إضافية من صناع محتوى مختلفين. صفحة Steam تعرض عناصر المجموعة ووصفها الأصلي.",
+      "installMethod": "افتح المجموعة من Steam، وراجع قائمة الغرف ومتطلبات كل عنصر، ثم اشترك في العناصر التي تريد تجربتها من خلال حساب Steam.",
+      "safetyNotes": "هذه مجموعة من صنع المجتمع وليست محتوى رسميًا من Valve. راجع حالة كل عنصر وتوافقه قبل الاشتراك؛ المكتبة لا تستضيف الملفات.",
+      "coverUrl": "https://cdn.akamai.steamstatic.com/steam/apps/620/library_600x900_2x.jpg",
+      "entryType": "mod"
+    },
+    {
+      "title": "Portal 2 — Maps You Shouldn't Miss",
+      "game": "Portal 2",
+      "platform": "PC / Windows",
+      "category": "خرائط ألغاز · غرف اختبار · محتوى مجتمعي",
+      "sourceName": "Steam Workshop · Community Collection",
+      "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=3399235680",
+      "version": "Portal 2 · تحقق من توافق كل خريطة",
+      "summary": "مجموعة مجتمعية ترشح غرف اختبار وألغازًا إضافية للعبة Portal 2، مع وصف لكل خريطة داخل صفحة Steam.",
+      "installMethod": "افتح صفحة المجموعة، راجع أسماء الخرائط ووصفها، ثم افتح عناصر المجموعة واشترك في الخرائط التي تناسبك من Steam.",
+      "safetyNotes": "المحتوى من منشئي المجتمع وقد تختلف الجودة أو حالة التحديث. استخدم صفحة Steam الأصلية وتحقق من حالة العنصر قبل الاشتراك.",
+      "coverUrl": "https://cdn.akamai.steamstatic.com/steam/apps/620/library_600x900_2x.jpg",
+      "entryType": "mod"
     }
   ]
 }
