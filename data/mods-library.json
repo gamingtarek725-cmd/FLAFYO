@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T12:10:00.000Z",
+  "generatedAt": "2026-12-04T13:00:00.000Z",
   "entries": [
     {
       "title": "Minecraft Marketplace",
@@ -818,6 +818,104 @@
       "safetyNotes": "راجع التوافق مع إصدار اللعبة، ولا تعِد رفع الملف أو توزيعه دون إذن المنشئ.",
       "coverUrl": "",
       "downloadCount": 1100000,
+      "entryType": "mod"
+    },
+    {
+      "title": "TrueFoot Realism Gameplay Mod — FC 27",
+      "game": "EA SPORTS FC 27",
+      "platform": "PC / Windows",
+      "category": "Gameplay · واقعية المباريات",
+      "sourceName": "TrueFoot · الصفحة الرسمية للمشروع",
+      "sourceUrl": "https://truefootmods.com/mods/gameplay/",
+      "version": "FC 27 v1.1 · النسخة الأساسية مجانية",
+      "summary": "مود لتعديل إيقاع المباراة وحركة اللاعبين والتمريرات والالتحامات وسلوك الذكاء الاصطناعي، بهدف تقديم تجربة محاكاة أكثر واقعية. صفحة المطور تذكر أن النسخة الأساسية وإضافات Motion متاحة مجانًا على Nexus Mods، بينما حزم Tuning Pack وبعض الإعدادات المسبقة مدفوعة.",
+      "installMethod": "راجع صفحة FC 27 للتأكد من توافقها مع Title Update المثبت. تحتاج FIFA Mod Manager 2.2.0 أو أحدث. استورد ملف .fifamod وطبّق ترتيب التحميل الموضح في دليل المطور، ثم شغّل اللعبة من مدير المودات.",
+      "safetyNotes": "لنسخة الكمبيوتر فقط. استخدم المودات في اللعب الفردي فقط، واترك اللعب عبر الإنترنت دون تعديلات. خذ نسخة احتياطية من ملفات الحفظ قبل التجربة.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "TrueFoot Kit Physics — FC 27",
+      "game": "EA SPORTS FC 27",
+      "platform": "PC / Windows",
+      "category": "أطقم · حركة القماش",
+      "sourceName": "TrueFoot · الصفحة الرسمية للمشروع",
+      "sourceUrl": "https://truefootmods.com/mods/kit-physics/",
+      "version": "FC 27 v1.0.4 · مجاني",
+      "summary": "تعديل بصري لحركة القمصان والشورتات لتبدو أقرب إلى حركة القماش الطبيعية. يتضمن نمطي Natural وLoose، ولا يغيّر سرعة اللعب أو التمرير أو التسديد أو سلوك الخصم.",
+      "installMethod": "استخدم FIFA Mod Manager 2.2.0 أو أحدث. استورد ملف .fifamod واختر نمطًا واحدًا فقط (Natural أو Loose)، ثم طبّق التعديلات وشغّل اللعبة من مدير المودات.",
+      "safetyNotes": "متوافق مع FC 27 بحسب صفحة المطور. لا تفعّل نمطي Natural وLoose معًا؛ أزل النمط الحالي قبل التبديل. احتفظ بنسخة احتياطية.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "TrueFoot Animation Overhaul — FC 27",
+      "game": "EA SPORTS FC 27",
+      "platform": "PC / Windows",
+      "category": "أنيميشن · حركات اللاعبين",
+      "sourceName": "TrueFoot · الصفحة الرسمية للمشروع",
+      "sourceUrl": "https://truefootmods.com/mods/animation-overhaul/",
+      "version": "FC 27 · Early Access · Title Update 1.1.0",
+      "summary": "يعيد توزيع بعض الحركات والتسديدات والالتحامات والتمريرات الموجودة أصلًا داخل اللعبة لتظهر في مواقف أكثر تنوعًا. إصدار FC 27 موصوف بأنه وصول مبكر مدفوع حاليًا، مع خطة لإتاحة النسخة الأساسية مجانًا بعد انتهاء فترة الوصول المبكر.",
+      "installMethod": "تأكد من أن اللعبة على Title Update 1.1.0 المتوافق المذكور في صفحة المشروع. يتطلب FIFA Mod Manager 2.2.0 أو أحدث؛ وإذا استخدمت TrueFoot Hub فيلزم الإصدار 1.7.0 أو أحدث. اتبع ترتيب التحميل في دليل المطور.",
+      "safetyNotes": "الوصول المبكر وبعض الإضافات مدفوعة. لا تخلط ملفات FC 26 مع FC 27، واستخدمه في الأوضاع الفردية فقط.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "TrueFoot Dynamic Weather — FC 27",
+      "game": "EA SPORTS FC 27",
+      "platform": "PC / Windows",
+      "category": "طقس ديناميكي · Career Mode",
+      "sourceName": "TrueFoot · الصفحة الرسمية للمشروع",
+      "sourceUrl": "https://truefootmods.com/mods/dynamic-weather/",
+      "version": "FC 27 · Career Engine · مدفوع",
+      "summary": "يغيّر حالة الطقس خلال مباراة المسيرة المهنية؛ يمكن أن تتغير الغيوم والمطر والضباب والثلوج أثناء المباراة، مع تأثيرات مرئية على أرضية الملعب والملابس. الصفحة توضح أنه جزء من Career Engine المدفوع.",
+      "installMethod": "يلزم الحصول على Career Engine من قناة المطور المدفوعة، ثم تثبيت الحزمة عبر TrueFoot Hub وتطبيقها في FIFA Mod Manager. راجع دليل التثبيت قبل الاستخدام.",
+      "safetyNotes": "يعمل في Career Mode فقط بحسب المصدر، وليس في Kick Off. تحقق من التوافق مع تحديث اللعبة الحالي، ولا تستخدم أي تعديلات في اللعب عبر الإنترنت.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "Realistic Simulation Overhaul — FC 27",
+      "game": "EA SPORTS FC 27",
+      "platform": "PC / Windows",
+      "category": "Gameplay · Career Mode",
+      "sourceName": "EspyMods · الصفحة الرسمية للمشروع",
+      "sourceUrl": "https://espymods.eu/projects/realistic-simulation-overhaul/?version=FC+27",
+      "version": "FC 27 · Stable release",
+      "summary": "مود لتحسين واقعية المحاكاة وإيقاع المباريات وسلوك الفرق، مع تعديلات موجهة إلى Career Mode. صفحة المشروع تصف إصدار FC 27 بأنه Stable وتوفر صفحة تنزيل ودليل تثبيت.",
+      "installMethod": "افتح إصدار FC 27 من صفحة المشروع، اقرأ ملاحظات الإصدار ومتطلبات الأدوات، ثم اتبع فيديو ودليل التثبيت الرسميين. لا تستخدم ملفات إصدار FC 26.",
+      "safetyNotes": "مود مجتمع مستقل وليس تابعًا لشركة EA. تحقق من توافقه مع Title Update الحالي ومع بقية المودات قبل تفعيله، واستخدمه في اللعب الفردي فقط.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "KIARIKA Career Mode Overhaul — FC 27",
+      "game": "EA SPORTS FC 27",
+      "platform": "PC / Windows",
+      "category": "Career Mode · دوريات · انتقالات",
+      "sourceName": "Nexus Mods · صفحة المود",
+      "sourceUrl": "https://www.nexusmods.com/easportsfc27/mods/403",
+      "version": "آخر تحديث ظاهر: 3 ديسمبر 2026 · حجم الملف المنشور 3.1 GB",
+      "summary": "حزمة كبيرة لتوسيع Career Mode، وتشمل حسب وصف صاحبها دوريًا برازيليًا جديدًا وتحسينات لنظام الانتقالات وكؤوسًا ثلاثية الأبعاد وترخيص Serie A ونظام معنويات وواجهة تواصل اجتماعي ومزايا إضافية.",
+      "installMethod": "اقرأ وصف الملفات والمتطلبات والتوافق في صفحة Nexus Mods قبل التنزيل. تأكد من مساحة التخزين الكافية ومن تطابق Title Update، واتبع تعليمات صاحب المود حرفيًا.",
+      "safetyNotes": "الحزمة كبيرة (نحو 3.1 GB وفق صفحة المصدر) وقد تتعارض مع تعديلات أخرى في Career Mode. لا تخلطها مع حزم شاملة أخرى قبل مراجعة التوافق، وخذ نسخة احتياطية من الحفظ.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "Enhancer Mod — FC 27",
+      "game": "EA SPORTS FC 27",
+      "platform": "PC / Windows",
+      "category": "رسوم الملعب · الكاميرا · فيزياء الكرة",
+      "sourceName": "Nexus Mods · صفحة المود",
+      "sourceUrl": "https://www.nexusmods.com/easportsfc27/mods/443",
+      "version": "آخر تحديث ظاهر: 26 نوفمبر 2026",
+      "summary": "تعديل صغير لتحسين تجربة يوم المباراة، ويذكر وصف المود تحسينات لمرئيات أرضية الملعب وزوايا الكاميرا وفيزياء الأهداف.",
+      "installMethod": "افتح صفحة المود واقرأ الملفات والمتطلبات وطريقة التثبيت التي يحددها صاحب المود، ثم تأكد من تطابقها مع تحديث FC 27 لديك.",
+      "safetyNotes": "تعديل مجتمعي؛ لم أتحقق من توافقه مع كل Title Updates أو كل المودات الأخرى. اختبره منفردًا مع نسخة احتياطية.",
+      "coverUrl": "",
       "entryType": "mod"
     }
   ]
