@@ -61,6 +61,28 @@ public class PipelineBehaviorTests
     }
 
     [Fact]
+    public async Task Continuous_animation_still_scans_latest_frame_on_a_bounded_ocr_cadence()
+    {
+        var (p, ocr, _, ov) = Make(settleMs: 20);
+        ocr.ByFrame[1] = ("First menu", 0);
+        ocr.ByFrame[30] = ("New dialogue appeared", 0);
+
+        p.Submit(F(1, 77));
+        Assert.True(await WaitUntil(() => ov.Shown.Contains("AR:First menu")));
+
+        // Keep submitting visually different frames faster than OCR can process them.
+        for (int i = 2; i <= 30; i++)
+        {
+            ocr.ByFrame[i] = ("New dialogue appeared", 0);
+            p.Submit(F(i, (byte)(77 + i)));
+            await Task.Delay(20);
+        }
+
+        Assert.True(await WaitUntil(() => ov.Shown.Contains("AR:New dialogue appeared")));
+        await p.DisposeAsync();
+    }
+
+    [Fact]
     public async Task Busy_background_does_not_starve_the_translation()
     {
         var (p, ocr, _, ov) = Make(settleMs: 40);
