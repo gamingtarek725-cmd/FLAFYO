@@ -112,9 +112,20 @@ public sealed class TranslationPipeline : IAsyncDisposable
         while (true)
         {
             var f = await _detectQ.TakeAsync(ct).ConfigureAwait(false);
-            if (!_detector.HasChanged(f)) continue;     // unchanged → no OCR, no translation
             var changed = _regions.GetOrAdd(f.RegionId, _ => new RegionState());
-            Interlocked.Exchange(ref changed.LastChange, Stopwatch.GetTimestamp());
+            long now = Stopwatch.GetTimestamp();
+            bool visualChange = _detector.HasChanged(f);
+            if (visualChange)
+                Interlocked.Exchange(ref changed.LastChange, now);
+
+            // A visual-difference threshold can miss subtle subtitle/dialog updates.
+            // Re-run OCR on the latest frame periodically as a safety net; unchanged text
+            // is filtered later by the existing text-quality/version checks.
+            long lastOcr = Interlocked.Read(ref changed.LastOcrTicks);
+            bool refreshDue = lastOcr == 0 ||
+                (now - lastOcr) >= (long)(Stopwatch.Frequency * 1.0);
+            if (!visualChange && !refreshDue) continue;
+            Interlocked.Exchange(ref changed.LastOcrTicks, now);
             _ocrQ.Offer(f);                              // latest frames win; OCR in progress is never aborted by video noise
         }
     }
