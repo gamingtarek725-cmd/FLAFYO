@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T13:00:00.000Z",
+  "generatedAt": "2026-12-04T12:07:17.617Z",
   "entries": [
     {
       "title": "Minecraft Marketplace",
@@ -915,6 +915,62 @@
       "summary": "تعديل صغير لتحسين تجربة يوم المباراة، ويذكر وصف المود تحسينات لمرئيات أرضية الملعب وزوايا الكاميرا وفيزياء الأهداف.",
       "installMethod": "افتح صفحة المود واقرأ الملفات والمتطلبات وطريقة التثبيت التي يحددها صاحب المود، ثم تأكد من تطابقها مع تحديث FC 27 لديك.",
       "safetyNotes": "تعديل مجتمعي؛ لم أتحقق من توافقه مع كل Title Updates أو كل المودات الأخرى. اختبره منفردًا مع نسخة احتياطية.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "Move It 2.10.9",
+      "game": "Cities: Skylines",
+      "platform": "PC / Windows",
+      "category": "أدوات بناء وتحريك العناصر",
+      "sourceName": "Steam Workshop · Quboid",
+      "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=1619685021",
+      "version": "2.10.9 · تحديث موضح لدعم اللعبة 1.21.1",
+      "summary": "يسمح بتحديد المباني والأشجار والعناصر والطرق وتحريكها ومحاذاتها داخل المدينة. صفحة الورشة تعرض الإصدار 2.10.9 وتحديثًا لدعم اللعبة 1.21.1.",
+      "installMethod": "افتح صفحة المود من Steam Workshop واشترك فيه، ثم فعّله من Content Manager داخل اللعبة. راجع دليل الاستخدام والمتطلبات الإضافية قبل استخدام أدوات تحريك العناصر.",
+      "safetyNotes": "المود مخصص للعبة Cities: Skylines الأولى وليس Cities: Skylines II. تحقق من توافقه مع إصدار لعبتك وبقية الإضافات قبل تحميل حفظتك الأساسية.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "SiSL's Mega Pack",
+      "game": "Euro Truck Simulator 2",
+      "platform": "PC / Windows",
+      "category": "إكسسوارات المقصورة وتخصيص الشاحنات",
+      "sourceName": "Steam Workshop · SiSL",
+      "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=645553604",
+      "version": "آخر تحديث ظاهر بالمصدر: 17 ديسمبر 2024",
+      "summary": "حزمة تضم أكثر من 400 عنصر لإكسسوارات مقصورة الشاحنات، بما فيها أجهزة وديكورات ومرافق للسائق. المصدر يذكر دعم علامات شاحنات متعددة.",
+      "installMethod": "افتح صفحة العنصر في Steam Workshop واشترك فيه. بعد التنزيل، فعّله من Mod Manager داخل اللعبة وتأكد من توافقه مع إصدار ETS2 الحالي وترتيب التحميل.",
+      "safetyNotes": "الحزمة كبيرة الحجم (حوالي 1.66 GB وفق صفحة المصدر). قد تتغير حالة التوافق بمرور الوقت؛ راجع آخر التعليقات والتحديثات قبل استخدامها في ملف حفظ أساسي.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "Content Patcher 2.9.1",
+      "game": "Stardew Valley",
+      "platform": "PC / Windows / Android (إصدارات متوافقة فقط)",
+      "category": "إطار عمل لحزم المحتوى",
+      "sourceName": "Nexus Mods · Pathoschild",
+      "sourceUrl": "https://www.nexusmods.com/stardewvalley/mods/1915",
+      "version": "2.9.1 · يتطلب SMAPI 4.4.0 أو أحدث على PC",
+      "summary": "إطار عمل لتحميل حزم محتوى تعدّل بيانات اللعبة وصورها وخرائطها دون استبدال ملفات XNB. لا يضيف محتوى بمفرده؛ يحتاج إلى Content Packs منفصلة.",
+      "installMethod": "ثبّت إصدار SMAPI المتوافق أولًا، ثم اتبع تعليمات صفحة المصدر لتثبيت Content Patcher وحزم المحتوى. شغّل اللعبة عبر SMAPI.",
+      "safetyNotes": "المصدر يذكر التوافق مع Stardew Valley 1.6.15 أو أحدث على Windows وmacOS وLinux. إصدار Android منفصل وأقدم؛ لا تستخدم ملف PC على الهاتف.",
+      "coverUrl": "",
+      "entryType": "mod"
+    },
+    {
+      "title": "Lookup Anything 1.55.0",
+      "game": "Stardew Valley",
+      "platform": "PC / Windows",
+      "category": "معلومات داخل اللعبة وتحسين واجهة",
+      "sourceName": "Nexus Mods · Pathoschild",
+      "sourceUrl": "https://www.nexusmods.com/stardewvalley/mods/541",
+      "version": "1.55.0 · يتطلب SMAPI 4.3.1 أو أحدث",
+      "summary": "يعرض معلومات تفصيلية عن الشخصية أو العنصر الموجود أسفل المؤشر عند الضغط على F1، مثل الهدايا المفضلة ومواعيد المحاصيل وحالة الحيوانات.",
+      "installMethod": "ثبّت SMAPI 4.3.1 أو أحدث، ثم فك مجلد المود داخل Stardew Valley/Mods وشغّل اللعبة باستخدام SMAPI.",
+      "safetyNotes": "صفحة المصدر تذكر التوافق مع Stardew Valley 1.6.15 أو أحدث على Windows وmacOS وLinux، ودعم اللعب الفردي والمتعدد مع بعض القيود على معلومات الجداول في اللعب الجماعي.",
       "coverUrl": "",
       "entryType": "mod"
     }
