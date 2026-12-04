@@ -43,6 +43,24 @@ public class PipelineBehaviorTests
     }
 
     [Fact]
+    public async Task Periodic_ocr_refresh_finds_text_updates_missed_by_visual_change_detection()
+    {
+        var (p, ocr, _, ov) = Make(settleMs: 20);
+        ocr.ByFrame[1] = ("First dialogue", 0);
+        ocr.ByFrame[20] = ("Second dialogue", 0);
+
+        p.Submit(F(1, 77));
+        Assert.True(await WaitUntil(() => ov.Shown.Contains("AR:First dialogue")));
+
+        // Same sampled pixels: periodic OCR must still inspect the latest frame and catch changed text.
+        await Task.Delay(1050);
+        p.Submit(F(20, 77));
+
+        Assert.True(await WaitUntil(() => ov.Shown.Contains("AR:Second dialogue")));
+        await p.DisposeAsync();
+    }
+
+    [Fact]
     public async Task Busy_background_does_not_starve_the_translation()
     {
         var (p, ocr, _, ov) = Make(settleMs: 40);
