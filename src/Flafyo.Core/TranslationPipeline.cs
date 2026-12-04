@@ -18,6 +18,8 @@ public sealed class PipelineOptions
     public TimeSpan ClearDelay { get; init; } = TimeSpan.FromMilliseconds(1500);
     /// <summary>While the picture is still changing (camera movement) the translation is never removed; this long after the last change it may be.</summary>
     public TimeSpan MotionHold { get; init; } = TimeSpan.FromMilliseconds(2500);
+    /// <summary>Maximum OCR cadence in region mode. A fixed cadence prevents animated games from flooding the OCR queue.</summary>
+    public TimeSpan OcrRefreshInterval { get; init; } = TimeSpan.FromMilliseconds(450);
 }
 
 /// <summary>
@@ -119,15 +121,15 @@ public sealed class TranslationPipeline : IAsyncDisposable
             if (visualChange)
                 Interlocked.Exchange(ref changed.LastChange, now);
 
-            // A visual-difference threshold can miss subtle subtitle/dialog updates.
-            // Re-run OCR on the latest frame periodically as a safety net; unchanged text
-            // is filtered later by the existing text-quality/version checks.
+            // Use a bounded, fixed OCR cadence instead of submitting every visually changing
+            // animation frame. This guarantees fresh-frame OCR even when the game is constantly
+            // animating, while preventing a busy scene from flooding the OCR queue.
             long lastOcr = Interlocked.Read(ref changed.LastOcrTicks);
-            bool refreshDue = lastOcr == 0 ||
-                (now - lastOcr) >= (long)(Stopwatch.Frequency * 1.0);
-            if (!visualChange && !refreshDue) continue;
+            long refreshTicks = Math.Max(1, (long)(_opt.OcrRefreshInterval.TotalSeconds * Stopwatch.Frequency));
+            bool refreshDue = lastOcr == 0 || (now - lastOcr) >= refreshTicks;
+            if (!refreshDue) continue;
             Interlocked.Exchange(ref changed.LastOcrTicks, now);
-            _ocrQ.Offer(f);                              // latest frames win; OCR in progress is never aborted by video noise
+            _ocrQ.Offer(f);                              // latest captured frame wins; OCR stays off the game thread
         }
     }
 
