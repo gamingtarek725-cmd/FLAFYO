@@ -167,8 +167,8 @@ public sealed class OnnxMadladTranslator : ITranslator, IDisposable
         var encoderHidden = encoderResults.First(value => value.Name == "last_hidden_state")
             .AsTensor<float>().ToDenseTensor();
 
-        using var initializerResults = _initializer.Run(_encoderCacheOutputNames,
-            new[] { NamedOnnxValue.CreateFromTensor("encoder_hidden_states", encoderHidden) });
+        using var initializerResults = _initializer.Run(new[] { NamedOnnxValue.CreateFromTensor("encoder_hidden_states", encoderHidden) },
+            _encoderCacheOutputNames);
         var encoderCache = _encoderCacheOutputNames.ToDictionary(
             name => name,
             name => initializerResults.First(value => value.Name == name).AsTensor<float>().ToDenseTensor(),
@@ -212,7 +212,7 @@ public sealed class OnnxMadladTranslator : ITranslator, IDisposable
                 }
             }
 
-            using var decoderResults = _decoder.Run(requestedOutputs, decoderInputs);
+            using var decoderResults = _decoder.Run(decoderInputs, requestedOutputs);
             var logits = decoderResults.First(value => value.Name == "logits").AsTensor<float>();
             if (logits.Rank != 3 || logits.Dimensions[0] != 1 || logits.Dimensions[1] < 1 || logits.Dimensions[2] <= 0)
                 throw new InvalidDataException("MADLAD decoder returned an unexpected logits tensor shape.");
