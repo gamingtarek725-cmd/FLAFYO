@@ -128,7 +128,7 @@ internal static class MadladModelInstaller
         {
             ct.ThrowIfCancellationRequested();
             var matches = archive.Entries.Where(entry =>
-                entry.FullName.Replace('\\\\', '/').Equals(required.ArchivePath, StringComparison.Ordinal)).ToArray();
+                entry.FullName.Replace('\\', '/').Equals(required.ArchivePath, StringComparison.Ordinal)).ToArray();
             if (matches.Length != 1)
                 throw new InvalidDataException($"MADLAD archive expected exactly one entry at {required.ArchivePath}, found {matches.Length}.");
             var entry = matches[0];
