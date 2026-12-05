@@ -127,7 +127,12 @@ public sealed class TranslationPipeline : IAsyncDisposable
             long lastOcr = Interlocked.Read(ref changed.LastOcrTicks);
             long refreshTicks = Math.Max(1, (long)(_opt.OcrRefreshInterval.TotalSeconds * Stopwatch.Frequency));
             bool refreshDue = lastOcr == 0 || (now - lastOcr) >= refreshTicks;
-            if (!refreshDue) continue;
+
+            // Never delay a real visual change: it may be a newly opened dialogue or menu.
+            // The bounded queue drops obsolete frames, so rapid animation cannot build an
+            // unbounded backlog. The timer is only the fallback for subtle changes that the
+            // pixel detector misses.
+            if (!visualChange && !refreshDue) continue;
             Interlocked.Exchange(ref changed.LastOcrTicks, now);
             _ocrQ.Offer(f);                              // latest captured frame wins; OCR stays off the game thread
         }
