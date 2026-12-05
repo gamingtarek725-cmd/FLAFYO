@@ -41,33 +41,19 @@ public sealed class LanguagePack
             new ModelFile("onnx/decoder_model_merged_quantized.onnx", 476_000_000),
         });
 
-    // Pinned Apache-2.0 MADLAD-400-3B INT4 ONNX export. External weight sidecars are required by ONNX Runtime.
-    public static LanguagePack Madlad { get; } = new(PackKind.Madlad, "MADLAD-400 3B",
-        "madlad-400-3b-int4",
-        "https://huggingface.co/tonythethompson/madlad400-3b-mt-onnx/resolve/c165d741425c82365761aae98d0891bd9e7995ed/mixed_fp16_int4/",
-        new[]
-        {
-            new ModelFile("config.json", 850),
-            new ModelFile("generation_config.json", 184),
-            new ModelFile("spiece.model", 4_427_844,
-                "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c", true),
-            new ModelFile("onnx/encoder_model.onnx", 1_473_277,
-                "2be68c85bb5c9468e389aed3d4d7563b503f05918f244c560bf3729709380bb2", true),
-            new ModelFile("onnx/encoder_model.onnx.data", 1_610_746_877,
-                "612c552d68ff5e702f95bcc56996da5069a4c5e50895599e797f7bb27cd0c422", true),
-            new ModelFile("onnx/decoder_model_merged.onnx", 3_228_557,
-                "0b2dcd996563fea546576cb38e2195da5f0069f01fd08c77c6b6b9408ea1dbc5", true),
-            new ModelFile("onnx/decoder_model_merged.onnx.data", 2_051_607_552,
-                "62d253bc68aca845129dbba3c04a6e21d2fcf080ab4cb8cad982622a8374e3f9", true),
-        });
+    // Verified upstream MADLAD export: a pinned archive containing the four reduced-RAM graphs.
+    // The archive is SHA-256 checked before its required graph files are extracted.
+    public static LanguagePack Madlad { get; } = new(PackKind.Madlad, "MADLAD-400 3B INT4",
+        "madlad-400-3b-int4", "", Array.Empty<ModelFile>());
 
     public string Dir => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FLAFYO", "models", Folder);
 
-    public long ApproxBytes => _files.Sum(f => f.Bytes);
+    public long ApproxBytes => Kind == PackKind.Madlad ? 1_700_000_000 : _files.Sum(f => f.Bytes);
 
     public bool IsInstalled()
     {
+        if (Kind == PackKind.Madlad) return MadladModelInstaller.IsInstalled(Dir);
         if (!File.Exists(Path.Combine(Dir, Marker))) return false;
         return _files.All(f =>
         {
@@ -80,6 +66,13 @@ public sealed class LanguagePack
     {
         var dir = Dir;
         Directory.CreateDirectory(dir);
+        if (Kind == PackKind.Madlad)
+        {
+            await MadladModelInstaller.InstallAsync(dir, progress, ct).ConfigureAwait(false);
+            File.WriteAllText(Path.Combine(dir, Marker), DateTime.UtcNow.ToString("O"));
+            progress?.Report(1.0);
+            return;
+        }
         long total = ApproxBytes, done = 0;
         using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         foreach (var file in _files)
@@ -104,46 +97,40 @@ public sealed class LanguagePack
             }
 
             var part = target + ".part";
-            try
-            {
-                using (var response = await http.GetAsync(_baseUrl + file.File,
-                    HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
-                {
-                    response.EnsureSuccessStatusCode();
-                    await using var source = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-                    await using var destination = File.Create(part);
-                    var buffer = new byte[1024 * 1024];
-                    int read;
-                    long downloaded = 0;
-                    while ((read = await source.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
-                    {
-                        await destination.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
-                        downloaded += read;
-                        progress?.Report(Math.Min(1.0, (double)(done + Math.Min(downloaded, file.Bytes)) / total));
-                    }
-                }
+            var downloader = new ResumableFileDownloader(http);
+            var actualLength = await downloader.DownloadAsync(
+                new Uri(_baseUrl + file.File),
+                part,
+                downloaded => progress?.Report(Math.Min(1.0, (double)(done + Math.Min(downloaded, file.Bytes)) / total)),
+                ct).ConfigureAwait(false);
 
-                var actualLength = new FileInfo(part).Length;
-                if (file.ExactLength && actualLength != file.Bytes)
-                    throw new InvalidDataException($"حجم الملف {file.File} غير مطابق للنسخة المعتمدة.");
-                if (file.Sha256 != null)
-                {
-                    await using var downloadedFile = File.OpenRead(part);
-                    var hash = Convert.ToHexString(await SHA256.HashDataAsync(downloadedFile, ct).ConfigureAwait(false)).ToLowerInvariant();
-                    if (!hash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException($"فشل التحقق من سلامة الملف {file.File} (SHA-256).");
-                }
-                File.Move(part, target, overwrite: true);
-                done += file.Bytes;
-            }
-            catch
+            // Keep a partial file after network/cancellation errors so the next attempt can resume it.
+            // Delete it only when a completed response fails the pinned integrity checks.
+            if (file.ExactLength && actualLength != file.Bytes)
             {
-                try { if (File.Exists(part)) File.Delete(part); } catch { }
-                throw;
+                TryDelete(part);
+                throw new InvalidDataException($"حجم الملف {file.File} غير مطابق للنسخة المعتمدة.");
             }
+            if (file.Sha256 != null)
+            {
+                await using var downloadedFile = File.OpenRead(part);
+                var hash = Convert.ToHexString(await SHA256.HashDataAsync(downloadedFile, ct).ConfigureAwait(false)).ToLowerInvariant();
+                if (!hash.Equals(file.Sha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    TryDelete(part);
+                    throw new InvalidDataException($"فشل التحقق من سلامة الملف {file.File} (SHA-256).");
+                }
+            }
+            File.Move(part, target, overwrite: true);
+            done += file.Bytes;
         }
         File.WriteAllText(Path.Combine(dir, Marker), DateTime.UtcNow.ToString("O"));
         progress?.Report(1.0);
+    }
+
+    private static void TryDelete(string path)
+    {
+        try { if (File.Exists(path)) File.Delete(path); } catch { }
     }
 
     /// <summary>Loads the selected pack; do this through LazyTranslator so model loading stays off the UI thread.</summary>
@@ -151,10 +138,7 @@ public sealed class LanguagePack
     {
         return Kind switch
         {
-            // The currently pinned MADLAD export has a separate embedding graph and 32-layer cache initializer.
-            // Do not route it through the older merged-decoder implementation until a matching runtime is shipped.
-            PackKind.Madlad => throw new NotSupportedException(
-                "MADLAD-400 is temporarily unavailable: its ONNX graph contract is not yet supported by this runtime."),
+            PackKind.Madlad => OnnxMadladTranslator.Load(Dir, threads),
             PackKind.Heavy => OnnxNllbTranslator.Load(Dir, threads),
             _ => CreateLightTranslator(threads, beams),
         };

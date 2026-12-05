@@ -110,12 +110,11 @@ public partial class MainWindow : Window
         TranslateBrandsBox.IsChecked = _settings.TranslateBrands;
         SpeakBox.IsChecked = _settings.Speak;
         AutoProfileBox.IsChecked = _settings.AutoProfile;
-        IslandEnabledBox.IsChecked = _settings.Style.IslandEnabled;
-        IslandToggleBox.IsChecked = _settings.Style.IslandShowToggleButton;
-        IslandOriginalBox.IsChecked = _settings.Style.ShowOriginal;
-        IslandCollapseBox.SelectedIndex = _settings.Style.IslandCollapseSeconds < 3.5 ? 0 :
-            _settings.Style.IslandCollapseSeconds > 5.5 ? 2 : 1;
         _masculine = _settings.Masculine;
+        // FLAFYO Island is temporarily disabled and presented as Coming Soon.
+        _settings.Style.IslandEnabled = false;
+        _settings.Style.IslandShowToggleButton = false;
+        _settings.Save();
 
         try { _monitors = Monitors.GetAll(); } catch { }
         MonitorBox.ItemsSource = _monitors.Select(m => m.Name).ToList();
@@ -162,13 +161,7 @@ public partial class MainWindow : Window
         StateText.Foreground = (System.Windows.Media.Brush)FindResource(running ? "Ok" : "Muted");
         DashboardState.Text = running ? "الترجمة تعمل" : "متوقف";
         DashboardState.Foreground = (System.Windows.Media.Brush)FindResource(running ? "Ok" : "Muted");
-        if (_settings.Style.IslandEnabled)
-        {
-            var island = EnsureOverlay();
-            island.SetTranslationRunning(running);
-            island.ShowIdle();
-        }
-        else _overlay?.SetTranslationRunning(running);
+        // FLAFYO Island is paused; the live translation overlay remains independent.
     }
 
     private void SetStatus(string s) => Dispatcher.InvokeAsync(() => StatusText.Text = s);
@@ -229,30 +222,6 @@ public partial class MainWindow : Window
     {
         if (string.IsNullOrWhiteSpace(text)) return;
         try { var s = EnsureSpeaker(); if (s != null) await s.SpeakAsync(text); } catch { }
-    }
-
-    private void IslandSettings_Changed(object sender, RoutedEventArgs e)
-    {
-        if (!_ready) return;
-        _settings.Style.IslandEnabled = IslandEnabledBox.IsChecked == true;
-        _settings.Style.IslandShowToggleButton = IslandToggleBox.IsChecked == true;
-        _settings.Style.ShowOriginal = IslandOriginalBox.IsChecked == true;
-        _settings.Style.IslandCollapseSeconds = IslandCollapseBox.SelectedIndex switch
-        {
-            0 => 2.5,
-            2 => 7.0,
-            _ => 4.5
-        };
-        _settings.Save();
-
-        var island = EnsureOverlay();
-        island.ApplyStyle(_settings.Style);
-        if (_settings.Style.IslandEnabled)
-        {
-            island.SetTranslationRunning(_pipeline != null || _screen != null);
-            island.ShowIdle();
-        }
-        else island.Hide();
     }
 
     private void Speak_Changed(object sender, RoutedEventArgs e)

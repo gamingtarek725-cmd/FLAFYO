@@ -13,6 +13,8 @@ public sealed class ScreenPipelineOptions
     public TimeSpan MaxWait { get; init; } = TimeSpan.FromMilliseconds(1200);
     /// <summary>Keep the last good translation through intermittent OCR misses caused by animation or blur.</summary>
     public TimeSpan ClearDelay { get; init; } = TimeSpan.FromSeconds(6);
+    /// <summary>Periodic OCR safety scan to catch small text changes missed by pixel-difference detection.</summary>
+    public TimeSpan RefreshInterval { get; init; } = TimeSpan.FromMilliseconds(1500);
     /// <summary>false = scan only when <see cref="ScreenPipeline.ScanNow"/> is called (hotkey).</summary>
     public bool Continuous { get; init; } = true;
     public double ChangeThreshold { get; init; } = 2.0;
@@ -39,6 +41,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
     private List<ScreenBlock>? _lastBlocks;
     private long _emptySince;
     private Frame? _lastFrame;
+    private long _lastScanOfferTicks;
     public long DroppedFrames { get; private set; }
 
     public event Action<IReadOnlyList<TranslatedBlock>>? Updated;
@@ -140,7 +143,18 @@ public sealed class ScreenPipeline : IAsyncDisposable
                         var frame = pending;
                         pending = null;
                         OfferLatest(latest, frame);
+                        Interlocked.Exchange(ref _lastScanOfferTicks, now);
                     }
+                }
+
+                // Pixel-difference detection can miss subtle subtitle changes. Re-scan the
+                // most recent captured frame periodically, even if the sampled pixels look stable.
+                long lastOffer = Interlocked.Read(ref _lastScanOfferTicks);
+                if (pending == null && _lastFrame != null &&
+                    Seconds(lastOffer, now) >= _opt.RefreshInterval.TotalSeconds)
+                {
+                    OfferLatest(latest, _lastFrame);
+                    Interlocked.Exchange(ref _lastScanOfferTicks, now);
                 }
             }
 

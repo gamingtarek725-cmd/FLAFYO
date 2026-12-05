@@ -49,6 +49,7 @@
           <Button Style="{StaticResource NavButton}" Content="◉   الترجمة الفورية" Click="NavigateLive_Click"/>
           <Button Style="{StaticResource NavButton}" Content="▤   تعريب ملفات الألعاب" Click="DashboardFiles_Click"/>
           <Button Style="{StaticResource NavButton}" Content="▦   مكتبة التعريبات" Click="DashboardLibrary_Click"/>
+          <Button Style="{StaticResource NavButton}" Content="▧   مكتبة المودات" Click="DashboardMods_Click"/>
           <Button Style="{StaticResource NavButton}" Content="文   حزم اللغات" Click="DashboardLanguages_Click"/>
           <Button Style="{StaticResource NavButton}" Content="⌘   ملفات تعريف الألعاب" Click="DashboardGameSettings_Click"/>
           <Separator Margin="0,17"/>
@@ -316,28 +317,23 @@
             </StackPanel>
           </TabItem>
 
-          <TabItem Header="FLAFYO Island">
-            <StackPanel Margin="14">
-              <TextBlock Text="تخصيص الجزيرة العائمة" Style="{StaticResource H}"/>
-              <TextBlock Text="تحكم في ظهور الجزيرة وطريقة تفاعلها أثناء اللعب، من غير ما تحتاج تفتح النافذة الرئيسية."
-                         Style="{StaticResource MutedText}" Margin="0,3,0,12" TextWrapping="Wrap"/>
-              <CheckBox x:Name="IslandEnabledBox" Content="إظهار FLAFYO Island فوق اللعبة"
-                        Checked="IslandSettings_Changed" Unchecked="IslandSettings_Changed"/>
-              <CheckBox x:Name="IslandToggleBox" Content="إظهار زر تشغيل / إيقاف الترجمة داخل الجزيرة"
-                        Margin="0,10,0,0" Checked="IslandSettings_Changed" Unchecked="IslandSettings_Changed"/>
-              <CheckBox x:Name="IslandOriginalBox" Content="إظهار النص الإنجليزي الأصلي أسفل الترجمة"
-                        Margin="0,10,0,0" Checked="IslandSettings_Changed" Unchecked="IslandSettings_Changed"/>
-              <TextBlock Text="وقت انكماش الجزيرة بعد ظهور الترجمة" Style="{StaticResource L}" Margin="0,16,0,4"/>
-              <ComboBox x:Name="IslandCollapseBox" SelectedIndex="1" SelectionChanged="IslandSettings_Changed">
-                <ComboBoxItem Content="سريع — 2.5 ثانية"/>
-                <ComboBoxItem Content="متوازن — 4.5 ثانية"/>
-                <ComboBoxItem Content="مريح — 7 ثوانٍ"/>
-              </ComboBox>
-              <Border Background="#191B23" BorderBrush="#303542" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,16,0,0">
-                <TextBlock Text="زر التحكم نافذته صغيرة ومستقلة؛ بقية الجزيرة تظل شفافة للنقرات حتى لا تعطل تحكم اللعبة. الزر لا يسحب تركيز اللعبة."
+          <TabItem Header="FLAFYO Island — قريبًا">
+            <Border Margin="14" Padding="28" Background="#191B23" BorderBrush="#303542"
+                    BorderThickness="1" CornerRadius="16" MaxWidth="680"
+                    HorizontalAlignment="Right" VerticalAlignment="Top">
+              <StackPanel>
+                <TextBlock Text="FLAFYO ISLAND" Foreground="#00D4FF" FontSize="11"
+                           FontWeight="Bold" FlowDirection="LeftToRight"/>
+                <TextBlock Text="قريبًا" Foreground="#F3F5F8" FontSize="30"
+                           FontWeight="Bold" Margin="0,12,0,8"/>
+                <TextBlock Text="تم إيقاف هذه الميزة مؤقتًا لحين استكمال تطويرها واختبارها. الترجمة الفورية الأساسية تعمل بشكل مستقل عنها."
                            Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
-              </Border>
-            </StackPanel>
+                <Border Background="#20232D" CornerRadius="10" Padding="12" Margin="0,18,0,0">
+                  <TextBlock Text="COMING SOON" Foreground="#00D4FF" FontWeight="Bold"
+                             FontSize="13" FlowDirection="LeftToRight"/>
+                </Border>
+              </StackPanel>
+            </Border>
           </TabItem>
 
           <TabItem Header="الألعاب والملفات">
@@ -375,6 +371,9 @@
         </TabItem>
         <TabItem Header="مكتبة التعريبات">
           <local:LocalizationLibraryWindow/>
+        </TabItem>
+        <TabItem Header="مكتبة المودات">
+          <local:ModsLibraryWindow/>
         </TabItem>
       </TabControl>
     </ScrollViewer>

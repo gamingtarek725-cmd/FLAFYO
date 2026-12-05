@@ -238,6 +238,38 @@ public class ScreenPipelineTests
     }
 
     [Fact]
+    public async Task Periodic_refresh_catches_small_dialogue_changes_without_pixel_motion()
+    {
+        var grabber = new FakeGrabber();
+        var ocr = new FakeLayoutOcr
+        {
+            Lines = new List<OcrTextLine> { L("Find the key", 100, 150, 200, 20) }
+        };
+        var translator = new FakeTranslator();
+        var overlay = new RecordingScreenOverlay();
+        var pipeline = new ScreenPipeline(grabber, ocr,
+            new TranslationResolver(translator, new TranslationCache()), overlay,
+            () => new Rectangle(0, 0, 1920, 1080),
+            new ScreenPipelineOptions
+            {
+                Interval = TimeSpan.FromMilliseconds(15),
+                Settle = TimeSpan.FromMilliseconds(20),
+                MaxWait = TimeSpan.FromMilliseconds(80),
+                RefreshInterval = TimeSpan.FromMilliseconds(120),
+                ClearDelay = TimeSpan.FromSeconds(2)
+            });
+        pipeline.Start();
+
+        Assert.True(await WaitUntil(() => overlay.Last?.Count == 1));
+        ocr.Lines = new List<OcrTextLine> { L("Open the golden door", 100, 150, 240, 20) };
+
+        Assert.True(await WaitUntil(() =>
+            overlay.Last?.Count == 1 &&
+            overlay.Last[0].Block.Text == "Open the golden door"));
+        await pipeline.DisposeAsync();
+    }
+
+    [Fact]
     public async Task An_unchanged_screen_is_not_scanned_again()
     {
         var (p, _, ocr, _, ov) = Make();

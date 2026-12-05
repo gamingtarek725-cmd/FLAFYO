@@ -18,6 +18,8 @@ public sealed class PipelineOptions
     public TimeSpan ClearDelay { get; init; } = TimeSpan.FromMilliseconds(1500);
     /// <summary>While the picture is still changing (camera movement) the translation is never removed; this long after the last change it may be.</summary>
     public TimeSpan MotionHold { get; init; } = TimeSpan.FromMilliseconds(2500);
+    /// <summary>Maximum OCR cadence in region mode. A fixed cadence prevents animated games from flooding the OCR queue.</summary>
+    public TimeSpan OcrRefreshInterval { get; init; } = TimeSpan.FromMilliseconds(450);
 }
 
 /// <summary>
@@ -37,6 +39,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
         public string? SentenceSoFar;
         public long SentenceTicks;
         public long LastChange;          // when the picture of this region last changed (camera motion keeps this fresh)
+        public long LastOcrTicks;         // last time OCR was scheduled for this region
         public long EmptySince;          // timestamp of the first empty/garbage read in the current "text is gone?" period (0 = none)
         public int ClearScheduled;
     }
@@ -112,10 +115,26 @@ public sealed class TranslationPipeline : IAsyncDisposable
         while (true)
         {
             var f = await _detectQ.TakeAsync(ct).ConfigureAwait(false);
-            if (!_detector.HasChanged(f)) continue;     // unchanged → no OCR, no translation
             var changed = _regions.GetOrAdd(f.RegionId, _ => new RegionState());
-            Interlocked.Exchange(ref changed.LastChange, Stopwatch.GetTimestamp());
-            _ocrQ.Offer(f);                              // latest frames win; OCR in progress is never aborted by video noise
+            long now = Stopwatch.GetTimestamp();
+            bool visualChange = _detector.HasChanged(f);
+            if (visualChange)
+                Interlocked.Exchange(ref changed.LastChange, now);
+
+            // Use a bounded, fixed OCR cadence instead of submitting every visually changing
+            // animation frame. This guarantees fresh-frame OCR even when the game is constantly
+            // animating, while preventing a busy scene from flooding the OCR queue.
+            long lastOcr = Interlocked.Read(ref changed.LastOcrTicks);
+            long refreshTicks = Math.Max(1, (long)(_opt.OcrRefreshInterval.TotalSeconds * Stopwatch.Frequency));
+            bool refreshDue = lastOcr == 0 || (now - lastOcr) >= refreshTicks;
+
+            // Never delay a real visual change: it may be a newly opened dialogue or menu.
+            // The bounded queue drops obsolete frames, so rapid animation cannot build an
+            // unbounded backlog. The timer is only the fallback for subtle changes that the
+            // pixel detector misses.
+            if (!visualChange && !refreshDue) continue;
+            Interlocked.Exchange(ref changed.LastOcrTicks, now);
+            _ocrQ.Offer(f);                              // latest captured frame wins; OCR stays off the game thread
         }
     }
 
