@@ -242,7 +242,6 @@ public sealed class ScreenPipeline : IAsyncDisposable
         var translated = new List<TranslatedBlock>();
         var translation = Stopwatch.StartNew();
         bool allTranslated = true;
-        long lastPublish = Stopwatch.GetTimestamp();
         foreach (var block in blocks)
         {
             ct.ThrowIfCancellationRequested();
@@ -262,12 +261,8 @@ public sealed class ScreenPipeline : IAsyncDisposable
                 _log?.Invoke("Translation failed: " + ex.Message);
             }
 
-            if (translated.Count > 0 && Seconds(lastPublish, Stopwatch.GetTimestamp()) > 1.0)
-            {
-                ct.ThrowIfCancellationRequested();
-                Publish(translated, area);
-                lastPublish = Stopwatch.GetTimestamp();
-            }
+            // Do not redraw the whole overlay while translations are still arriving.
+            // The final complete frame is partitioned into stable screen zones below.
         }
         ct.ThrowIfCancellationRequested();
         translation.Stop();
