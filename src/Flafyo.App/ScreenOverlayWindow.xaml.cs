@@ -14,7 +14,7 @@ public partial class ScreenOverlayWindow : Window
 {
     [DllImport("user32.dll")] private static extern int GetSystemMetrics(int index);
     private const int SM_XVIRTUALSCREEN = 76, SM_YVIRTUALSCREEN = 77, SM_CXVIRTUALSCREEN = 78, SM_CYVIRTUALSCREEN = 79;
-    private readonly List<Border> _cards = new();
+    private readonly Dictionary<int, List<Border>> _cards = new();
 
     public ScreenOverlayWindow()
     {
@@ -24,8 +24,13 @@ public partial class ScreenOverlayWindow : Window
         Opacity = 0; // Resolve the real monitor DPI after Show(), before placing cards in physical screen coordinates.
     }
 
-    public void ShowBlocks(IReadOnlyList<TranslatedBlock> blocks, System.Drawing.Rectangle area, OverlayStyle style)
+    public void ShowBlocks(IReadOnlyList<TranslatedBlock> blocks, System.Drawing.Rectangle area, OverlayStyle style) =>
+        ShowZoneBlocks(-1, blocks, area, style);
+
+    public void ShowZoneBlocks(int zoneId, IReadOnlyList<TranslatedBlock> blocks, System.Drawing.Rectangle area, OverlayStyle style)
     {
+        if (!_cards.TryGetValue(zoneId, out var cards))
+            _cards[zoneId] = cards = new List<Border>();
         if (!IsVisible)
         {
             Opacity = 0;
@@ -51,15 +56,15 @@ public partial class ScreenOverlayWindow : Window
         {
             var fresh = MakeCard(blocks[i], scale, style, vw);
             Border card;
-            if (i >= _cards.Count)
+            if (i >= cards.Count)
             {
                 card = fresh;
-                _cards.Add(card);
+                cards.Add(card);
                 Layer.Children.Add(card);
             }
             else
             {
-                card = _cards[i];
+                card = cards[i];
                 CopyCard(card, fresh);
             }
 
@@ -75,8 +80,8 @@ public partial class ScreenOverlayWindow : Window
         }
 
         // Keep existing card objects but hide those no longer present, avoiding needless visual-tree rebuilds.
-        for (int i = blocks.Count; i < _cards.Count; i++)
-            _cards[i].Visibility = Visibility.Collapsed;
+        for (int i = blocks.Count; i < cards.Count; i++)
+            cards[i].Visibility = Visibility.Collapsed;
 
         Opacity = 1;
     }
@@ -147,6 +152,13 @@ public partial class ScreenOverlayWindow : Window
         return card;
     }
 
+    public void ClearZone(int zoneId)
+    {
+        if (!_cards.Remove(zoneId, out var cards)) return;
+        foreach (var card in cards) Layer.Children.Remove(card);
+        if (Layer.Children.Count == 0) Hide();
+    }
+
     public void ClearAll()
     {
         Layer.Children.Clear();
@@ -159,18 +171,69 @@ public partial class ScreenOverlayWindow : Window
 
 public sealed class WpfScreenOverlay : IScreenOverlay
 {
+    // The screen is partitioned into a 3×3 layout. A changed dialogue only redraws
+    // its own zone; translations in all other zones remain visible and untouched.
+    private const int GridColumns = 3;
+    private const int GridRows = 3;
     private readonly ScreenOverlayWindow _window;
     private readonly Func<OverlayStyle> _style;
+    private readonly Dictionary<int, string> _zoneSignatures = new();
 
     public WpfScreenOverlay(ScreenOverlayWindow window, Func<OverlayStyle> style) { _window = window; _style = style; }
 
     public void Show(IReadOnlyList<TranslatedBlock> blocks, System.Drawing.Rectangle area) =>
         _window.Dispatcher.InvokeAsync(() =>
         {
-            try { _window.ShowBlocks(blocks, area, _style()); } catch (Exception ex) { AppLog.Write(ex); }
+            try
+            {
+                var zones = blocks
+                    .GroupBy(block => GetZone(block.Block.Box, area))
+                    .ToDictionary(group => group.Key, group => (IReadOnlyList<TranslatedBlock>)group.ToList());
+
+                // This is a complete frame snapshot (the pipeline publishes only after its scan is ready).
+                // Remove only zones whose text has genuinely disappeared.
+                foreach (var staleZone in _zoneSignatures.Keys.Except(zones.Keys).ToArray())
+                {
+                    _window.ClearZone(staleZone);
+                    _zoneSignatures.Remove(staleZone);
+                }
+
+                foreach (var zone in zones)
+                {
+                    var signature = Signature(zone.Value);
+                    if (_zoneSignatures.TryGetValue(zone.Key, out var previous) &&
+                        string.Equals(previous, signature, StringComparison.Ordinal))
+                        continue;
+
+                    _window.ShowZoneBlocks(zone.Key, zone.Value, area, _style());
+                    _zoneSignatures[zone.Key] = signature;
+                }
+            }
+            catch (Exception ex) { AppLog.Write(ex); }
         });
 
-    public void Clear() => _window.Dispatcher.InvokeAsync(() => _window.ClearAll());
+    public void Clear() => _window.Dispatcher.InvokeAsync(() =>
+    {
+        _zoneSignatures.Clear();
+        _window.ClearAll();
+    });
+
+    private static int GetZone(System.Drawing.Rectangle box, System.Drawing.Rectangle area)
+    {
+        int width = Math.Max(1, area.Width);
+        int height = Math.Max(1, area.Height);
+        int centerX = box.Left + box.Width / 2;
+        int centerY = box.Top + box.Height / 2;
+        int column = Math.Clamp(centerX * GridColumns / width, 0, GridColumns - 1);
+        int row = Math.Clamp(centerY * GridRows / height, 0, GridRows - 1);
+        return row * GridColumns + column;
+    }
+
+    private static string Signature(IReadOnlyList<TranslatedBlock> blocks) =>
+        string.Join("\n", blocks.Select(block =>
+            $"{TextNormalizer.Normalize(block.Block.Text)}|{block.Arabic}|" +
+            $"{block.Block.Box.X / 24},{block.Block.Box.Y / 24}," +
+            $"{block.Block.Box.Width / 24},{block.Block.Box.Height / 12}"));
 }
 
 /// <summary>
