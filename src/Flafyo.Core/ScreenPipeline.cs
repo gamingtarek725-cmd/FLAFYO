@@ -367,11 +367,11 @@ public sealed class ScreenPipeline : IAsyncDisposable
     {
         var a = previous.Box;
         var b = current.Box;
-        return Math.Abs(a.X - b.X) > 5 ||
-               Math.Abs(a.Y - b.Y) > 5 ||
-               Math.Abs(a.Width - b.Width) > 8 ||
-               Math.Abs(a.Height - b.Height) > 5 ||
-               Math.Abs(previous.LineHeight - current.LineHeight) > 2;
+        return Math.Abs(a.X - b.X) > 18 ||
+               Math.Abs(a.Y - b.Y) > 18 ||
+               Math.Abs(a.Width - b.Width) > 24 ||
+               Math.Abs(a.Height - b.Height) > 10 ||
+               Math.Abs(previous.LineHeight - current.LineHeight) > 4;
     }
 
     private void Publish(List<TranslatedBlock> blocks, Rectangle area)
