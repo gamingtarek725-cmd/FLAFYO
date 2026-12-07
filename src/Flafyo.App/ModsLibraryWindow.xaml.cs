@@ -208,11 +208,12 @@ public partial class ModsLibraryWindow : UserControl
         !string.IsNullOrWhiteSpace(value) && value.Contains(query, StringComparison.OrdinalIgnoreCase);
 
     private static bool HasPlatform(ModEntry entry, params string[] platforms) =>
-        platforms.Any(platform => entry.Platform.Contains(platform, StringComparison.OrdinalIgnoreCase));
+        platforms.Any(platform => (entry.Platform ?? "").Contains(platform, StringComparison.OrdinalIgnoreCase));
 
     private static bool IsMultiPlatform(ModEntry entry)
     {
-        var value = entry.Platform;
+        // Older or third-party catalog entries may omit platform metadata.
+        var value = entry.Platform ?? "";
         var hasPc = value.Contains("PC", StringComparison.OrdinalIgnoreCase) ||
                     value.Contains("Windows", StringComparison.OrdinalIgnoreCase);
         var hasAndroid = value.Contains("Android", StringComparison.OrdinalIgnoreCase);

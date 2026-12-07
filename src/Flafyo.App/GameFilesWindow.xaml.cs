@@ -338,6 +338,10 @@ public partial class GameFilesWindow : Window
             ExtractedFolderBox.Text = dir; ContainerFileBox.Text = path;
             Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
         }
+        catch (InvalidDataException ex) when (ex.Message.Contains("مش أرشيف ARC أو ZIP معروف", StringComparison.Ordinal))
+        {
+            ProbeStatus.Text = "الملف المحدد ليس أرشيف ARC أو ZIP مدعومًا. اختار ملف الحاوية الأصلي؛ بعض ملفات PAK تكون ZIP وبعضها صيغ أخرى غير مدعومة.";
+        }
         catch (Exception ex) { ProbeStatus.Text = "فشل الاستخراج: " + ex.Message; AppLog.Write(ex); }
     }
 
