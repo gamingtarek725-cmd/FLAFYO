@@ -159,7 +159,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
                 // Pixel-difference detection can miss subtle subtitle changes. Re-scan the
                 // most recent captured frame periodically, even if the sampled pixels look stable.
                 long lastOffer = Interlocked.Read(ref _lastScanOfferTicks);
-                if (pending == null && _lastFrame != null &&
+                if (lastOffer != 0 && pending == null && _lastFrame != null &&
                     Seconds(lastOffer, now) >= _opt.RefreshInterval.TotalSeconds)
                 {
                     OfferLatest(latest, _lastFrame);
@@ -348,7 +348,9 @@ public sealed class ScreenPipeline : IAsyncDisposable
             // Match by screen location, not by text. This lets a dialogue zone update
             // when the speaker's line changes while preserving unrelated HUD zones.
             double maxX = Math.Max(64, Math.Min(240, width * 0.65));
-            double maxY = Math.Max(42, Math.Min(120, height * 1.8));
+            // Keep adjacent lines in a quest list/dialogue box as separate zones.
+            // The tolerance still allows small OCR jitter, but must stay below typical line spacing.
+            double maxY = Math.Max(12, Math.Min(22, height * 0.65));
             if (dx > maxX || dy > maxY) continue;
 
             double distance = (dx / maxX) + (dy / maxY);
