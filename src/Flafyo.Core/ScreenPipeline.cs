@@ -241,11 +241,11 @@ public sealed class ScreenPipeline : IAsyncDisposable
             return;
         }
         Interlocked.Exchange(ref _emptySince, 0);
-        Interlocked.Exchange(ref _emptySince, 0);
 
         var area = _area();
         var translation = Stopwatch.StartNew();
         bool overlayChanged = false;
+        var claimedZones = new HashSet<ZoneTranslation>();
         long nowTicks = Stopwatch.GetTimestamp();
 
         // OCR blocks are assigned to stable spatial zones. A new line in one zone only
@@ -253,9 +253,10 @@ public sealed class ScreenPipeline : IAsyncDisposable
         foreach (var block in blocks)
         {
             ct.ThrowIfCancellationRequested();
-            var zone = FindZone(block);
+            var zone = FindZone(block, claimedZones);
             if (zone != null)
             {
+                claimedZones.Add(zone);
                 zone.LastSeenTicks = nowTicks;
                 if (string.Equals(
                     TextNormalizer.Normalize(zone.Block.Text),
@@ -329,12 +330,13 @@ public sealed class ScreenPipeline : IAsyncDisposable
         ReportPerformance(lines.Count, blocks.Count, ocrMs, total, translation);
     }
 
-    private ZoneTranslation? FindZone(ScreenBlock block)
+    private ZoneTranslation? FindZone(ScreenBlock block, HashSet<ZoneTranslation> claimedZones)
     {
         ZoneTranslation? best = null;
         double bestDistance = double.MaxValue;
         foreach (var candidate in _zones)
         {
+            if (claimedZones.Contains(candidate)) continue;
             if (candidate.Block.Kind != block.Kind) continue;
             var a = candidate.Block.Box;
             var b = block.Box;
