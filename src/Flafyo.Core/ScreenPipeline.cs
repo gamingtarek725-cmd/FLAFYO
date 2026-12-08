@@ -377,13 +377,13 @@ public sealed class ScreenPipeline : IAsyncDisposable
             }
 
             var (arabic, _) = await _resolver.ResolveAsync(block.Text, ct).ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(arabic)) return;
+            if (string.IsNullOrWhiteSpace(arabic)) return false;
 
             lock (_zoneGate)
             {
                 // Only the newest text for this screen zone is allowed to update the overlay.
                 if (!_zones.Contains(zone) || !string.Equals(zone.PendingText, text, StringComparison.OrdinalIgnoreCase))
-                    return;
+                    return false;
 
                 zone.Block = block;
                 zone.Arabic = arabic;
