@@ -48,7 +48,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
     {
         public required ScreenBlock Block { get; set; }
         public required string Arabic { get; set; }
-        public long LastSeenTicks { get; set; }
+        public long LastChangedTicks { get; set; }
     }
 
     public long DroppedFrames { get; private set; }
@@ -257,7 +257,6 @@ public sealed class ScreenPipeline : IAsyncDisposable
             if (zone != null)
             {
                 claimedZones.Add(zone);
-                zone.LastSeenTicks = nowTicks;
                 if (string.Equals(
                     TextNormalizer.Normalize(zone.Block.Text),
                     TextNormalizer.Normalize(block.Text),
@@ -283,14 +282,14 @@ public sealed class ScreenPipeline : IAsyncDisposable
                     {
                         Block = block,
                         Arabic = ar,
-                        LastSeenTicks = nowTicks
+                        LastChangedTicks = nowTicks
                     });
                 }
                 else
                 {
                     zone.Block = block;
                     zone.Arabic = ar;
-                    zone.LastSeenTicks = nowTicks;
+                    zone.LastChangedTicks = nowTicks;
                 }
                 overlayChanged = true;
             }
@@ -303,10 +302,11 @@ public sealed class ScreenPipeline : IAsyncDisposable
             }
         }
 
-        // A zone may disappear briefly because of animation or a missed OCR frame.
-        // Retain it for ClearDelay, then remove only that stale zone.
+        // Keep a translation until a different text is detected in its zone. Re-reading
+        // the same unchanged text must NOT restart the six-second inactivity timer.
+        // This makes a persistent subtitle disappear six seconds after its last text change.
         double staleAfter = _opt.ClearDelay.TotalSeconds;
-        int removed = _zones.RemoveAll(z => Seconds(z.LastSeenTicks, nowTicks) >= staleAfter);
+        int removed = _zones.RemoveAll(z => Seconds(z.LastChangedTicks, nowTicks) >= staleAfter);
         if (removed > 0) overlayChanged = true;
 
         translation.Stop();
