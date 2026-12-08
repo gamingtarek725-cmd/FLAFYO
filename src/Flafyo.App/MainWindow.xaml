@@ -113,7 +113,7 @@
                     <Button Content="ابدأ الترجمة الفورية  ←" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="0,22,0,0" Click="NavigateLive_Click"/>
                   </StackPanel>
                   <Border Grid.Column="1" Width="118" Height="118" CornerRadius="28" Background="#1A2945" BorderBrush="#4B5E91" BorderThickness="1" Padding="18" VerticalAlignment="Center">
-                    <Image Source="Assets/logo.png" Stretch="Uniform"/>
+                    <Image Source="Assets/flafyo-brand.jpg" Stretch="Uniform"/>
                   </Border>
                 </Grid>
               </Border>
