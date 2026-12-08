@@ -176,7 +176,7 @@
         <TextBox x:Name="LogBox" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="12" Padding="7"/>
       </DockPanel>
     </Border>
-    <Grid IsHitTestVisible="True" Background="#D90B1020">
+    <Grid Grid.RowSpan="4" IsHitTestVisible="True" Background="#D90B1020">
     <Border Background="#191B23" BorderBrush="#795CFF" BorderThickness="1" CornerRadius="22"
             Padding="34" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center">
       <StackPanel>
