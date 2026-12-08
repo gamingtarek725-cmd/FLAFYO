@@ -314,31 +314,11 @@ public partial class MainWindow : Window
     {
         error = "ميزة الذكاء الاصطناعي ستتوفر في إصدار قادم.";
         return null;
-#pragma warning disable CS0162
-        error = null;
-        var key = AiKeyBox.Password.Trim(); var model = AiModelBox.Text.Trim();
-        if (key.Length == 0) { error = "حط مفتاح API الأول."; return null; }
-        if (model.Length == 0) { error = "حط اسم النموذج اللي عايز تستخدمه."; return null; }
-        var provider = AiProviderBox.SelectedIndex == 1 ? AiProvider.Anthropic : AiProvider.OpenAiCompatible;
-        return new AiApiTranslator(provider, key, model, AiUrlBox.Text.Trim());
     }
 
-    private async void AiTest_Click(object sender, RoutedEventArgs e)
+    private void AiTest_Click(object sender, RoutedEventArgs e)
     {
         AiStatusText.Text = "COMING SOON — اختبار الاتصال غير متاح حاليًا.";
-        return;
-#pragma warning disable CS0162
-        SaveAiSettings();
-        using var tr = BuildAiTranslator(out var error);
-        if (tr == null) { AiStatusText.Text = "⚠️ " + error; return; }
-        AiStatusText.Text = "جاري الاختبار…";
-        try
-        {
-            var result = await tr.TranslateAsync("Hello, traveler.", CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(30));
-            _aiTested = !string.IsNullOrWhiteSpace(result);
-            AiStatusText.Text = _aiTested ? $"✅ الاتصال شغّال. مثال: «{result}»" : "⚠️ الخدمة رجّعت رد فاضي.";
-        }
-        catch (Exception ex) { _aiTested = false; AiStatusText.Text = "⚠️ فشل الاتصال: " + ex.Message; }
     }
 
     private void UseAi_Changed(object sender, RoutedEventArgs e)
