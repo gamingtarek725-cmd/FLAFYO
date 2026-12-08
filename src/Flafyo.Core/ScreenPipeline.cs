@@ -373,7 +373,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
             {
                 // A newer subtitle replaced this request while it waited for a translation slot.
                 if (!_zones.Contains(zone) || !string.Equals(zone.PendingText, text, StringComparison.OrdinalIgnoreCase))
-                    return;
+                    return false;
             }
 
             var (arabic, _) = await _resolver.ResolveAsync(block.Text, ct).ConfigureAwait(false);
