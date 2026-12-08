@@ -1,5 +1,9 @@
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFile
+
+# The supplied JPEG may have an incomplete trailing segment; Pillow can still
+# decode the complete visible image data and re-encode clean output assets.
+ImageFile.LOAD_TRUNCATED_IMAGES = True, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "src" / "Flafyo.App" / "Assets"
