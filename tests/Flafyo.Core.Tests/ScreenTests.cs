@@ -134,7 +134,7 @@ public class ScreenPipelineTests
         return cond();
     }
 
-    private static (ScreenPipeline p, FakeGrabber g, FakeLayoutOcr ocr, FakeTranslator tr, RecordingScreenOverlay ov) Make(bool continuous = true)
+    private static (ScreenPipeline p, FakeGrabber g, FakeLayoutOcr ocr, FakeTranslator tr, RecordingScreenOverlay ov) Make(bool continuous = true, TimeSpan? clearDelay = null)
     {
         var g = new FakeGrabber(); var ocr = new FakeLayoutOcr(); var tr = new FakeTranslator(); var ov = new RecordingScreenOverlay();
         ocr.Lines = new List<OcrTextLine>
@@ -145,7 +145,7 @@ public class ScreenPipelineTests
             new ScreenPipelineOptions
             {
                 Interval = TimeSpan.FromMilliseconds(20), Settle = TimeSpan.FromMilliseconds(80), MaxWait = TimeSpan.FromSeconds(1),
-                ClearDelay = TimeSpan.FromMilliseconds(250), Continuous = continuous,
+                ClearDelay = clearDelay ?? TimeSpan.FromMilliseconds(250), Continuous = continuous,
             });
         p.Start();
         return (p, g, ocr, tr, ov);
@@ -188,7 +188,7 @@ public class ScreenPipelineTests
     [Fact]
     public async Task Brief_ocr_miss_does_not_immediately_clear_the_last_translation()
     {
-        var (pipeline, grabber, ocr, _, overlay) = Make();
+        var (pipeline, grabber, ocr, _, overlay) = Make(clearDelay: TimeSpan.FromSeconds(2));
         Assert.True(await WaitUntil(() => overlay.Last?.Count == 3));
 
         ocr.Lines = new List<OcrTextLine>();
