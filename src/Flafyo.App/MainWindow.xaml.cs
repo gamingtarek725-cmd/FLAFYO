@@ -129,6 +129,11 @@ public partial class MainWindow : Window
         Width = Math.Min(Width, work.Width - 20);
         Height = Math.Min(Height, work.Height - 20);
         LoadAiSettingsIntoUi();
+        // AI integration is intentionally disabled until its Coming Soon release.
+        _settings.UseAiApi = false;
+        UseAiBox.IsChecked = false;
+        _settings.Save();
+        AiStatusText.Text = "COMING SOON — ربط الذكاء الاصطناعي غير متاح في هذا الإصدار.";
         _ready = true;
         ApplyModeControls();
         UpdatePackStatus();
@@ -307,6 +312,9 @@ public partial class MainWindow : Window
 
     private AiApiTranslator? BuildAiTranslator(out string? error)
     {
+        error = "ميزة الذكاء الاصطناعي ستتوفر في إصدار قادم.";
+        return null;
+#pragma warning disable CS0162
         error = null;
         var key = AiKeyBox.Password.Trim(); var model = AiModelBox.Text.Trim();
         if (key.Length == 0) { error = "حط مفتاح API الأول."; return null; }
@@ -317,6 +325,9 @@ public partial class MainWindow : Window
 
     private async void AiTest_Click(object sender, RoutedEventArgs e)
     {
+        AiStatusText.Text = "COMING SOON — اختبار الاتصال غير متاح حاليًا.";
+        return;
+#pragma warning disable CS0162
         SaveAiSettings();
         using var tr = BuildAiTranslator(out var error);
         if (tr == null) { AiStatusText.Text = "⚠️ " + error; return; }
@@ -333,7 +344,10 @@ public partial class MainWindow : Window
     private void UseAi_Changed(object sender, RoutedEventArgs e)
     {
         if (!_ready) return;
-        _settings.UseAiApi = UseAiBox.IsChecked == true; _settings.Save();
+        _settings.UseAiApi = false;
+        UseAiBox.IsChecked = false;
+        _settings.Save();
+        AiStatusText.Text = "COMING SOON — استخدام AI غير متاح حاليًا.";
         if (_settings.UseAiApi && !_aiTested) AiStatusText.Text = "اضغط «اربط الحساب واختبر الاتصال» الأول عشان تتأكد إنه شغال.";
     }
 
