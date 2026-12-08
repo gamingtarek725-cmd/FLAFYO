@@ -53,6 +53,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
         public required string Arabic { get; set; }
         public long LastChangedTicks { get; set; }
         public string? PendingText { get; set; }
+        public string? TranslatedSourceText { get; set; }
     }
 
     public long DroppedFrames { get; private set; }
@@ -265,20 +266,17 @@ public sealed class ScreenPipeline : IAsyncDisposable
                 {
                     claimedZones.Add(zone);
                     var currentText = TextNormalizer.Normalize(block.Text);
-                    if (string.Equals(
-                        TextNormalizer.Normalize(zone.Block.Text),
-                        currentText,
-                        StringComparison.OrdinalIgnoreCase))
+                    // Do not enqueue the same changed text repeatedly while it is translating.
+                    if (string.Equals(zone.PendingText, currentText, StringComparison.OrdinalIgnoreCase))
                     {
-                        if (HasMeaningfulGeometryChange(zone.Block, block))
-                            overlayChanged = true;
                         zone.Block = block;
                         continue;
                     }
 
-                    // Do not enqueue the same changed text repeatedly while it is translating.
-                    if (string.Equals(zone.PendingText, currentText, StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(zone.TranslatedSourceText, currentText, StringComparison.OrdinalIgnoreCase))
                     {
+                        if (HasMeaningfulGeometryChange(zone.Block, block))
+                            overlayChanged = true;
                         zone.Block = block;
                         continue;
                     }
@@ -362,6 +360,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
 
                 zone.Block = block;
                 zone.Arabic = arabic;
+                zone.TranslatedSourceText = text;
                 zone.PendingText = null;
                 zone.LastChangedTicks = detectedTicks;
                 visible = _zones
