@@ -329,11 +329,39 @@ public sealed class ScreenPipeline : IAsyncDisposable
         translation.Stop();
         ReportPerformance(lines.Count, blocks.Count, ocrMs, total, translation);
 
-        foreach (var item in pending)
-            _ = ResolveZoneAsync(item.Zone, item.Block, item.Text, item.DetectedTicks, area, ct);
+        if (pending.Count > 0)
+            _ = ResolveZonesAsync(pending, area, ct);
     }
 
-    private async Task ResolveZoneAsync(ZoneTranslation zone, ScreenBlock block, string text, long detectedTicks, Rectangle area, CancellationToken ct)
+    private async Task ResolveZonesAsync(
+        List<(ZoneTranslation Zone, ScreenBlock Block, string Text, long DetectedTicks)> pending,
+        Rectangle area,
+        CancellationToken ct)
+    {
+        // Resolve every changed block from this OCR frame independently, but publish one
+        // coherent overlay snapshot when the frame's currently-relevant translations finish.
+        var results = await Task.WhenAll(pending.Select(item =>
+            ResolveZoneAsync(item.Zone, item.Block, item.Text, item.DetectedTicks, ct))).ConfigureAwait(false);
+
+        if (!results.Any(changed => changed))
+            return;
+
+        List<TranslatedBlock> visible;
+        lock (_zoneGate)
+        {
+            visible = _zones
+                .Where(z => !string.IsNullOrWhiteSpace(z.Arabic))
+                .OrderBy(z => z.Block.Box.Y)
+                .ThenBy(z => z.Block.Box.X)
+                .Select(z => new TranslatedBlock(z.Block, z.Arabic))
+                .ToList();
+        }
+
+        if (visible.Count > 0)
+            Publish(visible, area);
+    }
+
+    private async Task<bool> ResolveZoneAsync(ZoneTranslation zone, ScreenBlock block, string text, long detectedTicks, CancellationToken ct)
     {
         bool entered = false;
         try
@@ -351,7 +379,6 @@ public sealed class ScreenPipeline : IAsyncDisposable
             var (arabic, _) = await _resolver.ResolveAsync(block.Text, ct).ConfigureAwait(false);
             if (string.IsNullOrWhiteSpace(arabic)) return;
 
-            List<TranslatedBlock>? visible = null;
             lock (_zoneGate)
             {
                 // Only the newest text for this screen zone is allowed to update the overlay.
@@ -363,18 +390,11 @@ public sealed class ScreenPipeline : IAsyncDisposable
                 zone.TranslatedSourceText = text;
                 zone.PendingText = null;
                 zone.LastChangedTicks = detectedTicks;
-                visible = _zones
-                    .Where(z => !string.IsNullOrWhiteSpace(z.Arabic))
-                    .OrderBy(z => z.Block.Box.Y)
-                    .ThenBy(z => z.Block.Box.X)
-                    .Select(z => new TranslatedBlock(z.Block, z.Arabic))
-                    .ToList();
             }
 
-            if (visible.Count > 0)
-                Publish(visible, area);
+            return true;
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { return false; }
         catch (Exception ex)
         {
             _log?.Invoke("Translation failed: " + ex.Message);
@@ -387,6 +407,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
                         _zones.Remove(zone);
                 }
             }
+            return false;
         }
         finally
         {
