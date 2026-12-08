@@ -38,10 +38,19 @@ public sealed class ScreenPipeline : IAsyncDisposable
     private readonly CancellationTokenSource _stop = new();
     private Task? _worker;
     private int _force;
-    private List<ScreenBlock>? _lastBlocks;
+    // Each stable screen area is tracked independently. Unchanged zones keep their existing translation.
+    private readonly List<ZoneTranslation> _zones = new();
     private long _emptySince;
     private Frame? _lastFrame;
     private long _lastScanOfferTicks;
+
+    private sealed class ZoneTranslation
+    {
+        public required ScreenBlock Block { get; set; }
+        public required string Arabic { get; set; }
+        public long LastChangedTicks { get; set; }
+    }
+
     public long DroppedFrames { get; private set; }
 
     public event Action<IReadOnlyList<TranslatedBlock>>? Updated;
@@ -150,7 +159,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
                 // Pixel-difference detection can miss subtle subtitle changes. Re-scan the
                 // most recent captured frame periodically, even if the sampled pixels look stable.
                 long lastOffer = Interlocked.Read(ref _lastScanOfferTicks);
-                if (pending == null && _lastFrame != null &&
+                if (lastOffer != 0 && pending == null && _lastFrame != null &&
                     Seconds(lastOffer, now) >= _opt.RefreshInterval.TotalSeconds)
                 {
                     OfferLatest(latest, _lastFrame);
@@ -162,7 +171,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
             if (since != 0 && Seconds(since, Stopwatch.GetTimestamp()) >= _opt.ClearDelay.TotalSeconds)
             {
                 Interlocked.Exchange(ref _emptySince, 0);
-                _lastBlocks = null;
+                _zones.Clear();
                 try { _overlay.Clear(); } catch (Exception ex) { _log?.Invoke("Overlay clear failed: " + ex.Message); }
                 Updated?.Invoke(Array.Empty<TranslatedBlock>());
             }
@@ -232,58 +241,137 @@ public sealed class ScreenPipeline : IAsyncDisposable
             return;
         }
         Interlocked.Exchange(ref _emptySince, 0);
-        if (SameLayout(blocks, _lastBlocks))
-        {
-            ReportPerformance(lines.Count, blocks.Count, ocrMs, total, null);
-            return;               // nothing really changed → keep what is shown (no flicker)
-        }
 
         var area = _area();
-        var translated = new List<TranslatedBlock>();
         var translation = Stopwatch.StartNew();
-        bool allTranslated = true;
-        long lastPublish = Stopwatch.GetTimestamp();
+        bool overlayChanged = false;
+        var claimedZones = new HashSet<ZoneTranslation>();
+        long nowTicks = Stopwatch.GetTimestamp();
+
+        // OCR blocks are assigned to stable spatial zones. A new line in one zone only
+        // invalidates that zone; translations in every other zone remain visible.
         foreach (var block in blocks)
         {
             ct.ThrowIfCancellationRequested();
+            var zone = FindZone(block, claimedZones);
+            if (zone != null)
+            {
+                claimedZones.Add(zone);
+                if (string.Equals(
+                    TextNormalizer.Normalize(zone.Block.Text),
+                    TextNormalizer.Normalize(block.Text),
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    if (HasMeaningfulGeometryChange(zone.Block, block))
+                        overlayChanged = true;
+                    zone.Block = block;
+                    continue;
+                }
+            }
+
             try
             {
                 var (ar, _) = await _resolver.ResolveAsync(block.Text, ct).ConfigureAwait(false);
                 ct.ThrowIfCancellationRequested();
-                if (!string.IsNullOrWhiteSpace(ar))
-                    translated.Add(new TranslatedBlock(block, ar));
+                if (string.IsNullOrWhiteSpace(ar))
+                    continue;
+
+                if (zone == null)
+                {
+                    _zones.Add(new ZoneTranslation
+                    {
+                        Block = block,
+                        Arabic = ar,
+                        LastChangedTicks = nowTicks
+                    });
+                }
                 else
-                    allTranslated = false;
+                {
+                    zone.Block = block;
+                    zone.Arabic = ar;
+                    zone.LastChangedTicks = nowTicks;
+                }
+                overlayChanged = true;
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex)
             {
-                allTranslated = false;
                 _log?.Invoke("Translation failed: " + ex.Message);
-            }
-
-            if (translated.Count > 0 && Seconds(lastPublish, Stopwatch.GetTimestamp()) > 1.0)
-            {
-                ct.ThrowIfCancellationRequested();
-                Publish(translated, area);
-                lastPublish = Stopwatch.GetTimestamp();
+                // Keep the previous translation for this location. A later scan retries
+                // only this changed zone instead of clearing the entire screen.
             }
         }
-        ct.ThrowIfCancellationRequested();
+
+        // Keep a translation until a different text is detected in its zone. Re-reading
+        // the same unchanged text must NOT restart the six-second inactivity timer.
+        // This makes a persistent subtitle disappear six seconds after its last text change.
+        double staleAfter = _opt.ClearDelay.TotalSeconds;
+        int removed = _zones.RemoveAll(z => Seconds(z.LastChangedTicks, nowTicks) >= staleAfter);
+        if (removed > 0) overlayChanged = true;
+
         translation.Stop();
-
-        // Publish only translations completed for this frame. A failed block must not keep stale
-        // text from the previous page on screen, nor mark the current page as fully processed.
-        if (translated.Count > 0) Publish(translated, area);
-        else
+        if (overlayChanged)
         {
-            try { _overlay.Clear(); } catch (Exception ex) { _log?.Invoke("Overlay clear failed: " + ex.Message); }
-            try { Updated?.Invoke(Array.Empty<TranslatedBlock>()); } catch { }
+            var visible = _zones
+                .OrderBy(z => z.Block.Box.Y)
+                .ThenBy(z => z.Block.Box.X)
+                .Select(z => new TranslatedBlock(z.Block, z.Arabic))
+                .ToList();
+
+            if (visible.Count > 0)
+                Publish(visible, area);
+            else
+            {
+                try { _overlay.Clear(); } catch (Exception ex) { _log?.Invoke("Overlay clear failed: " + ex.Message); }
+                try { Updated?.Invoke(Array.Empty<TranslatedBlock>()); } catch { }
+            }
         }
 
-        // If one block failed, a later changed frame retries this layout; successful blocks are cached.
-        _lastBlocks = allTranslated ? blocks : null;
         ReportPerformance(lines.Count, blocks.Count, ocrMs, total, translation);
+    }
+
+    private ZoneTranslation? FindZone(ScreenBlock block, HashSet<ZoneTranslation> claimedZones)
+    {
+        ZoneTranslation? best = null;
+        double bestDistance = double.MaxValue;
+        foreach (var candidate in _zones)
+        {
+            if (claimedZones.Contains(candidate)) continue;
+            if (candidate.Block.Kind != block.Kind) continue;
+            var a = candidate.Block.Box;
+            var b = block.Box;
+            double dx = Math.Abs((a.X + a.Width / 2d) - (b.X + b.Width / 2d));
+            double dy = Math.Abs((a.Y + a.Height / 2d) - (b.Y + b.Height / 2d));
+            double width = Math.Max(a.Width, b.Width);
+            double height = Math.Max(a.Height, b.Height);
+
+            // Match by screen location, not by text. This lets a dialogue zone update
+            // when the speaker's line changes while preserving unrelated HUD zones.
+            double maxX = Math.Max(64, Math.Min(240, width * 0.65));
+            // Keep adjacent lines in a quest list/dialogue box as separate zones.
+            // The tolerance still allows small OCR jitter, but must stay below typical line spacing.
+            double maxY = Math.Max(12, Math.Min(22, height * 0.65));
+            if (dx > maxX || dy > maxY) continue;
+
+            double distance = (dx / maxX) + (dy / maxY);
+            if (distance < bestDistance)
+            {
+                best = candidate;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    private static bool HasMeaningfulGeometryChange(ScreenBlock previous, ScreenBlock current)
+    {
+        var a = previous.Box;
+        var b = current.Box;
+        return Math.Abs(a.X - b.X) > 18 ||
+               Math.Abs(a.Y - b.Y) > 18 ||
+               Math.Abs(a.Width - b.Width) > 24 ||
+               Math.Abs(a.Height - b.Height) > 10 ||
+               Math.Abs(previous.LineHeight - current.LineHeight) > 4;
     }
 
     private void Publish(List<TranslatedBlock> blocks, Rectangle area)
@@ -291,32 +379,6 @@ public sealed class ScreenPipeline : IAsyncDisposable
         var copy = blocks.ToList();
         try { _overlay.Show(copy, area); } catch (Exception ex) { _log?.Invoke("Overlay failed: " + ex.Message); }
         Updated?.Invoke(copy);
-    }
-
-    private static bool SameLayout(List<ScreenBlock> a, List<ScreenBlock>? b)
-    {
-        if (b == null || a.Count != b.Count) return false;
-        for (int i = 0; i < a.Count; i++)
-        {
-            var current = a[i];
-            var previous = b[i];
-
-            // Fuzzy OCR similarity is useful for noise filtering, but unsafe for scene identity:
-            // a one-character quest/dialog change can be a genuinely new line and must be translated.
-            var currentText = TextNormalizer.Normalize(current.Text);
-            var previousText = TextNormalizer.Normalize(previous.Text);
-            if (!string.Equals(currentText, previousText, StringComparison.OrdinalIgnoreCase)) return false;
-            if (current.Kind != previous.Kind) return false;
-
-            // Position and dimensions may drift slightly because of animation/antialiasing.
-            if (Math.Abs(current.Box.X - previous.Box.X) > 18 ||
-                Math.Abs(current.Box.Y - previous.Box.Y) > 18 ||
-                Math.Abs(current.Box.Width - previous.Box.Width) > 24 ||
-                Math.Abs(current.Box.Height - previous.Box.Height) > 10 ||
-                Math.Abs(current.LineHeight - previous.LineHeight) > 4)
-                return false;
-        }
-        return true;
     }
 
     public async ValueTask DisposeAsync()

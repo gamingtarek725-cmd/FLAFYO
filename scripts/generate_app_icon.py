@@ -6,7 +6,8 @@ ASSETS = ROOT / "src" / "Flafyo.App" / "Assets"
 ASSETS.mkdir(parents=True, exist_ok=True)
 S = 512
 
-# Deep navy rounded-square base with a subtle cyan-to-violet rim.
+# FLAFYO Gaming Tech mark: instant translation + gaming controls.
+# Deep navy rounded-square base with a cyan-to-violet neon rim.
 base = Image.new("RGBA", (S, S), (0, 0, 0, 0))
 mask = Image.new("L", (S, S), 0)
 md = ImageDraw.Draw(mask)
@@ -17,52 +18,62 @@ px = bg.load()
 for y in range(S):
     for x in range(S):
         t = max(0.0, min(1.0, (x * 0.55 + y * 0.45) / (S - 1)))
-        px[x, y] = (int(8 + 24 * t), int(13 + 4 * t), int(31 + 50 * t), 255)
+        px[x, y] = (int(7 + 20 * t), int(12 + 5 * t), int(30 + 48 * t), 255)
 base.paste(bg, (0, 0), mask)
 
-# Soft neon halo behind the mark.
+# Neon glow behind the translation symbol.
 glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
 gd = ImageDraw.Draw(glow)
-gd.polygon([(118, 106), (390, 106), (354, 178), (211, 178),
-            (191, 231), (330, 231), (296, 301), (166, 301),
-            (126, 397), (55, 397)], fill=(48, 178, 255, 210))
-glow = glow.filter(ImageFilter.GaussianBlur(28))
+gd.rounded_rectangle((82, 74, 430, 300), radius=76, fill=(40, 166, 255, 175))
+gd.rounded_rectangle((154, 150, 430, 330), radius=66, fill=(145, 70, 255, 165))
+glow = glow.filter(ImageFilter.GaussianBlur(32))
 base.alpha_composite(glow)
 
-# Stylized FLAFYO F mark with a cyan-purple gradient.
-mark = Image.new("L", (S, S), 0)
-d = ImageDraw.Draw(mark)
-points = [(118, 92), (405, 92), (369, 166), (218, 166),
-          (197, 224), (337, 224), (302, 294), (171, 294),
-          (128, 408), (48, 408), (92, 284), (139, 160)]
-d.polygon(points, fill=255)
-grad = Image.new("RGBA", (S, S))
-gp = grad.load()
-for y in range(S):
-    for x in range(S):
-        t = max(0.0, min(1.0, (x + y * 0.5) / (S * 1.5)))
-        gp[x, y] = (int(28 + 112 * t), int(210 - 180 * t), int(255 - 12 * t), 255)
-base.paste(grad, (0, 0), mark)
+# Two overlapping speech panels represent live text recognition and translation.
+bubbles = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+bd = ImageDraw.Draw(bubbles)
+bd.rounded_rectangle((66, 70, 360, 258), radius=58,
+                     fill=(17, 31, 65, 255), outline=(55, 205, 255, 255), width=13)
+bd.polygon([(116, 235), (105, 298), (190, 250)], fill=(55, 205, 255, 255))
+bd.rounded_rectangle((166, 128, 448, 306), radius=54,
+                     fill=(28, 24, 69, 255), outline=(164, 104, 255, 255), width=13)
+bd.polygon([(358, 286), (412, 338), (411, 278)], fill=(164, 104, 255, 255))
 
-# Minimal controller silhouette integrated into the lower-right of the F.
+# Crisp text strokes inside both bubbles (language-neutral, no tiny lettering).
+bd.rounded_rectangle((112, 126, 292, 145), radius=9, fill=(218, 247, 255, 255))
+bd.rounded_rectangle((112, 168, 260, 187), radius=9, fill=(102, 202, 255, 255))
+bd.rounded_rectangle((218, 183, 396, 202), radius=9, fill=(245, 236, 255, 255))
+bd.rounded_rectangle((218, 224, 370, 243), radius=9, fill=(190, 151, 255, 255))
+
+# Small opposing arrows between the panels communicate instant translation.
+bd.line([(294, 156), (342, 156), (330, 143)], fill=(104, 224, 255, 255), width=10)
+bd.line([(342, 156), (330, 169)], fill=(104, 224, 255, 255), width=10)
+bd.line([(220, 270), (174, 270), (186, 257)], fill=(198, 150, 255, 255), width=10)
+bd.line([(174, 270), (186, 283)], fill=(198, 150, 255, 255), width=10)
+base.alpha_composite(bubbles)
+
+# Compact game controller at the bottom, kept clear of the translation mark.
 controller = Image.new("RGBA", (S, S), (0, 0, 0, 0))
 cd = ImageDraw.Draw(controller)
-cd.rounded_rectangle((220, 314, 458, 430), radius=55, fill=(232, 240, 255, 255),
-                     outline=(112, 147, 255, 255), width=8)
-cd.ellipse((236, 368, 281, 413), fill=(21, 31, 61, 255))
-cd.rectangle((251, 376, 266, 405), fill=(232, 240, 255, 255))
-cd.rectangle((243, 383, 274, 398), fill=(232, 240, 255, 255))
-cd.ellipse((365, 345, 397, 377), fill=(117, 73, 255, 255))
-cd.ellipse((404, 376, 436, 408), fill=(34, 190, 255, 255))
+cd.rounded_rectangle((126, 340, 390, 452), radius=54,
+                     fill=(229, 239, 255, 255), outline=(123, 151, 255, 255), width=9)
+# D-pad
+cd.rounded_rectangle((170, 369, 194, 426), radius=7, fill=(23, 32, 64, 255))
+cd.rounded_rectangle((153, 386, 211, 410), radius=7, fill=(23, 32, 64, 255))
+# Action buttons
+cd.ellipse((304, 365, 342, 403), fill=(135, 76, 255, 255))
+cd.ellipse((346, 397, 384, 435), fill=(35, 177, 255, 255))
 base.alpha_composite(controller)
 
-# Add a crisp rim and save both the taskbar icon and the in-app brand mark.
+# Neon rim and consistent outputs used by the window, taskbar, and installer.
 rim = Image.new("RGBA", (S, S), (0, 0, 0, 0))
 rd = ImageDraw.Draw(rim)
 rd.rounded_rectangle((20, 20, S - 20, S - 20), radius=112,
-                     outline=(92, 145, 255, 230), width=5)
+                     outline=(105, 139, 255, 235), width=5)
 base.alpha_composite(rim)
+
 base.save(ASSETS / "flafyo-brand.png", optimize=True)
+base.save(ASSETS / "logo.png", optimize=True)
 base.save(ASSETS / "flafyo.ico", format="ICO",
           sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)])
-print("Generated Assets/flafyo.ico and Assets/flafyo-brand.png")
+print("Generated Assets/flafyo.ico, Assets/flafyo-brand.png, and Assets/logo.png")
