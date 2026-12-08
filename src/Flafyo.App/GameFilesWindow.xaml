@@ -4,7 +4,7 @@
         Title="ترجمة ملفات اللعبة" Icon="Assets/flafyo.ico" Width="1120" Height="940" MinWidth="860" MinHeight="720"
         Background="{StaticResource Page}" FlowDirection="RightToLeft" FontFamily="Segoe UI, Tahoma" FontSize="13"
         WindowStartupLocation="CenterOwner">
-  <Grid Margin="20" IsEnabled="False">
+  <Grid Margin="20">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="140"/></Grid.RowDefinitions>
     <StackPanel Grid.Row="0" Margin="0,0,0,14">
       <TextBlock Text="تعريب ملفات اللعبة" Foreground="{StaticResource Accent}" FontSize="24" FontWeight="Bold"/>
@@ -176,10 +176,9 @@
         <TextBox x:Name="LogBox" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="12" Padding="7"/>
       </DockPanel>
     </Border>
-  </Grid>
-  <Grid IsHitTestVisible="True" Background="#D90B1020">
+    <Grid IsHitTestVisible="True" Background="#D90B1020">
     <Border Background="#191B23" BorderBrush="#795CFF" BorderThickness="1" CornerRadius="22"
-            Padding="34" Width="520" MaxWidth="90%" HorizontalAlignment="Center" VerticalAlignment="Center">
+            Padding="34" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center">
       <StackPanel>
         <TextBlock Text="FLAFYO GAME TRANSLATOR" Foreground="#00D4FF" FontSize="11" FontWeight="Bold" FlowDirection="LeftToRight"/>
         <TextBlock Text="تعريب ملفات الألعاب" Foreground="#F3F5F8" FontSize="26" FontWeight="Bold" Margin="0,14,0,6"/>
