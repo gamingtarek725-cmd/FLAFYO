@@ -80,6 +80,75 @@ public static class BlockBuilder
         return blocks;
     }
 
+    /// <summary>
+    /// Whole-screen OCR may return a subtitle as several same-row fragments. Join those fragments
+    /// before text-quality filtering so short words are not discarded and the sentence is translated once.
+    /// The default Build() path remains unchanged for region mode.
+    /// </summary>
+    public static List<ScreenBlock> BuildForWholeScreen(IReadOnlyList<OcrTextLine> lines, BlockOptions? options = null)
+    {
+        return Build(MergeHorizontalFragments(lines), options);
+    }
+
+    private static IReadOnlyList<OcrTextLine> MergeHorizontalFragments(IReadOnlyList<OcrTextLine> lines)
+    {
+        var ordered = lines
+            .Where(line => !string.IsNullOrWhiteSpace(line.Text) && line.Box.Width > 0 && line.Box.Height > 0)
+            .OrderBy(line => line.Box.Top + line.Box.Height / 2.0)
+            .ThenBy(line => line.Box.Left)
+            .ToList();
+
+        var rows = new List<List<OcrTextLine>>();
+        foreach (var line in ordered)
+        {
+            List<OcrTextLine>? bestRow = null;
+            double bestCenterDelta = double.MaxValue;
+
+            foreach (var row in rows)
+            {
+                var last = row[^1];
+                double height = Math.Max(last.Box.Height, line.Box.Height);
+                double heightRatio = line.Box.Height / (double)Math.Max(1, last.Box.Height);
+                double centerDelta = Math.Abs(
+                    (line.Box.Top + line.Box.Height / 2.0) -
+                    (last.Box.Top + last.Box.Height / 2.0));
+                double horizontalGap = line.Box.Left - last.Box.Right;
+
+                if (heightRatio < 0.72 || heightRatio > 1.38) continue;
+                if (centerDelta > height * 0.38) continue;
+                // Join fragments on the same subtitle row, but leave distant HUD labels/columns separate.
+                if (horizontalGap < -height * 0.35 || horizontalGap > height * 4.5) continue;
+                if (EndsCompleteSentence(last.Text)) continue;
+
+                if (centerDelta < bestCenterDelta)
+                {
+                    bestCenterDelta = centerDelta;
+                    bestRow = row;
+                }
+            }
+
+            if (bestRow == null) rows.Add(new List<OcrTextLine> { line });
+            else bestRow.Add(line);
+        }
+
+        var merged = new List<OcrTextLine>(rows.Count);
+        foreach (var row in rows)
+        {
+            string text = TextNormalizer.Normalize(string.Join(" ", row.Select(part => part.Text)));
+            var box = row[0].Box;
+            foreach (var part in row.Skip(1)) box = Rectangle.Union(box, part.Box);
+            merged.Add(new OcrTextLine(text, box));
+        }
+        return merged;
+    }
+
+    private static bool EndsCompleteSentence(string text)
+    {
+        var trimmed = text.TrimEnd(' ', '"', '\\'', '”', '’', ')', ']');
+        return trimmed.EndsWith('.') || trimmed.EndsWith('!') ||
+               trimmed.EndsWith('?') || trimmed.EndsWith('…');
+    }
+
     /// <summary>The next line continues the previous one only if the previous line is unfinished and the next starts in lower case.</summary>
     private static bool ContinuesSentence(string prev, string next)
     {
