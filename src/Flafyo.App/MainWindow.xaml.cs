@@ -791,7 +791,8 @@ public partial class MainWindow : Window
 
     private void StartTranslation()
     {
-        if (_pipeline != null || _screen != null) return;
+        if (_closeRequested || _windowClosed || _stopTask is { IsCompleted: false } ||
+            _pipeline != null || _screen != null) return;
         bool screen = ScreenMode;
         if (!screen && (Region.Width < 20 || Region.Height < 10)) { StatusText.Text = "اختر منطقة النص أولًا (الزر الأول)"; return; }
 
@@ -964,7 +965,9 @@ public partial class MainWindow : Window
         }
 
         _closeRequested = true;
+        IsEnabled = false; // Prevent a new Start/Stop action while the close sequence drains.
         _watcher.Stop();
+        StatusText.Text = "جاري إيقاف الترجمة وإغلاق FLAFYO...";
         AppLog.Write("CloseFlow: stopping capture and translation workers before closing.");
         _ = CloseAfterStopAsync();
     }
