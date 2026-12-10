@@ -12,11 +12,11 @@ public sealed record SpeakerText(string Name, string Body);
 public static class SpeakerTextParser
 {
     private static readonly Regex Prefix = new(
-        @"^\\s*(?<name>[\\p{Lu}][\\p{L}\\p{M}0-9'’.-]*(?:\\s+[\\p{Lu}][\\p{L}\\p{M}0-9'’.-]*){0,2})\\s*:\\s*(?<body>.*)$",
+        @"^\s*(?<name>[\p{Lu}][\p{L}\p{M}0-9'’.-]*(?:\s+[\p{Lu}][\p{L}\p{M}0-9'’.-]*){0,2})\s*:\s*(?<body>.*)$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex TranslatedPrefix = new(
-        @"^\\s*(?<name>[^:\\r\\n]{1,36})\\s*:\\s*",
+        @"^\s*(?<name>[^:\r\n]{1,36})\s*:\s*",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly HashSet<string> NonSpeakerLabels = new(StringComparer.OrdinalIgnoreCase)
@@ -49,8 +49,13 @@ public static class SpeakerTextParser
 
     public static SpeakerText? Parse(ScreenBlock block, string translated)
     {
-        if (block.Kind == BlockKind.Heading || !TryGetSpeakerName(block.Text, out var name))
-            return null;
+        if (block.Kind == BlockKind.Heading) return null;
+        return Parse(block.Text, translated);
+    }
+
+    public static SpeakerText? Parse(string source, string translated)
+    {
+        if (!TryGetSpeakerName(source, out var name)) return null;
 
         var body = translated?.Trim() ?? "";
         var translatedPrefix = TranslatedPrefix.Match(body);
