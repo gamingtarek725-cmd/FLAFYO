@@ -340,8 +340,9 @@ public class ScreenPipelineTests
 
             translator.Release();
             Assert.True(await WaitUntil(() => overlay.Last?.Count == 1));
-            Assert.Equal(132, overlay.Last![0].Block.Box.X);
-            Assert.Equal(156, overlay.Last[0].Block.Box.Y);
+            // BlockBuilder inflates each OCR box by 3 px horizontally and 2 px vertically.
+            Assert.Equal(129, overlay.Last![0].Block.Box.X);
+            Assert.Equal(154, overlay.Last[0].Block.Box.Y);
         }
         finally
         {
