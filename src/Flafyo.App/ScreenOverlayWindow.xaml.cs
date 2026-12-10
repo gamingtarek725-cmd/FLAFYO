@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -87,13 +88,26 @@ public partial class ScreenOverlayWindow : Window
         // created WPF child between Border instances causes logical-parent/visual-tree errors.
         if (target.Child is TextBlock existing && source.Child is TextBlock incoming)
         {
-            existing.Text = incoming.Text;
+            // Retain the existing TextBlock in the visual tree, but refresh its rich text runs.
+            existing.Inlines.Clear();
+            foreach (var inline in incoming.Inlines)
+            {
+                if (inline is not Run run) continue;
+                existing.Inlines.Add(new Run(run.Text)
+                {
+                    Foreground = run.Foreground,
+                    FontWeight = run.FontWeight,
+                    FontSize = run.FontSize,
+                    FontFamily = run.FontFamily
+                });
+            }
             existing.TextWrapping = incoming.TextWrapping;
             existing.FontFamily = incoming.FontFamily;
             existing.FontSize = incoming.FontSize;
             existing.FontWeight = incoming.FontWeight;
             existing.Foreground = incoming.Foreground;
             existing.TextAlignment = incoming.TextAlignment;
+            existing.FlowDirection = incoming.FlowDirection;
             existing.Effect = incoming.Effect;
         }
 
@@ -119,17 +133,32 @@ public partial class ScreenOverlayWindow : Window
         FontFamily family;
         try { family = new FontFamily(s.FontFamily); } catch { family = new FontFamily("Segoe UI"); }
 
+        var bodyBrush = OverlayWindow.MakeBrush(heading ? s.HeadingTextColor : s.TextColor);
         var text = new TextBlock
         {
-            Text = tb.Arabic,
             TextWrapping = TextWrapping.Wrap,
             FontFamily = family,
             FontSize = font,
             FontWeight = (heading ? s.HeadingBold : s.Bold) ? FontWeights.Bold : FontWeights.Normal,
-            Foreground = OverlayWindow.MakeBrush(heading ? s.HeadingTextColor : s.TextColor),
+            Foreground = bodyBrush,
             TextAlignment = s.Align switch { 1 => TextAlignment.Center, 2 => TextAlignment.Right, _ => TextAlignment.Left },
             Effect = s.Shadow ? new DropShadowEffect { Color = Colors.Black, BlurRadius = 4, ShadowDepth = 1.2, Opacity = 0.9 } : null,
         };
+
+        var speaker = SpeakerTextParser.Parse(tb.Block, tb.Arabic);
+        if (speaker != null)
+        {
+            text.Inlines.Add(new Run(speaker.Name + ": ")
+            {
+                Foreground = OverlayWindow.MakeBrush(s.SpeakerTextColor),
+                FontWeight = FontWeights.Bold
+            });
+            text.Inlines.Add(new Run(speaker.Body) { Foreground = bodyBrush });
+        }
+        else
+        {
+            text.Inlines.Add(new Run(tb.Arabic) { Foreground = bodyBrush });
+        }
         double width = Math.Min(Math.Max(tb.Block.Box.Width / scale + 14, 70), maxWidth);
         var card = new Border
         {
