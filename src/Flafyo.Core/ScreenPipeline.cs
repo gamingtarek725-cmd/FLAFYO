@@ -60,6 +60,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
         public required ScreenBlock Block { get; set; }
         public required string Arabic { get; set; }
         public long LastChangedTicks { get; set; }
+        public long MissingSinceTicks { get; set; }
         public string? PendingText { get; set; }
         public string? TranslatedSourceText { get; set; }
         public bool IsQueued { get; set; }
@@ -288,6 +289,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
                 if (zone != null)
                 {
                     claimedZones.Add(zone);
+                    zone.MissingSinceTicks = 0;
                     var currentText = TextNormalizer.Normalize(block.Text);
                     // Do not enqueue the same changed text repeatedly while it is translating.
                     if (string.Equals(zone.PendingText, currentText, StringComparison.OrdinalIgnoreCase))
@@ -330,8 +332,18 @@ public sealed class ScreenPipeline : IAsyncDisposable
             // was not found in this pass, even if other text remains elsewhere on screen.
             // This also prevents an old translation from lingering after its source text disappears.
             var missingZones = _zones.Where(zone => !claimedZones.Contains(zone)).ToList();
+            // A single imperfect OCR frame must not make a subtitle flicker off.
+            // Keep its last good translation briefly; remove it only after a sustained miss.
+            long missingGraceTicks = (long)(1.2 * Stopwatch.Frequency);
             foreach (var missingZone in missingZones)
             {
+                if (missingZone.MissingSinceTicks == 0)
+                {
+                    missingZone.MissingSinceTicks = nowTicks;
+                    continue;
+                }
+                if (Seconds(missingZone.MissingSinceTicks, nowTicks) < 1.2)
+                    continue;
                 if (!string.IsNullOrWhiteSpace(missingZone.Arabic))
                     overlayChanged = true;
                 _zones.Remove(missingZone);
