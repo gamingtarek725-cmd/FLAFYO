@@ -11,13 +11,16 @@ public static class GameTitleGuard
     private static readonly string[] Names =
     {
         "Red Dead Redemption", "Grand Theft Auto", "Assassin's Creed", "The Last of Us",
+        "The Walking Dead", "PC Building Simulator", "Need for Speed Most Wanted Black Edition",
+        "Need for Speed Most Wanted", "Ravenfield", "Raven Field", "iRacing Arcade", "Dying Light",
         "Resident Evil Village", "Resident Evil", "Far Cry", "Call of Duty", "God of War",
         "Tomb Raider", "Cyberpunk 2077", "Need for Speed", "Forza Horizon", "Mortal Kombat",
         "Street Fighter", "Metal Gear Solid", "Silent Hill", "Final Fantasy", "The Witcher",
         "Dark Souls", "Elden Ring", "Counter-Strike", "League of Legends", "Gears of War",
         "BioShock", "Borderlands", "Watch Dogs", "Splinter Cell", "Apex Legends",
         "PUBG Mobile", "PUBG", "Minecraft", "Fortnite", "Valorant", "Overwatch", "Battlefield",
-        "Halo", "Tommy", "Ellie", "Joel", "Lara Croft", "Leon Kennedy", "Jill Valentine",
+        "Halo", "Audacity", "Tommy", "Ellie", "Joel", "Lara Croft", "Leon Kennedy", "Jill Valentine",
+        "Kyle Crane", "Rais", "Zere", "Harran",
         "Kratos", "Atreus", "Arthur Morgan", "John Marston", "Nathan Drake", "Master Chief",
         "Geralt", "Ciri", "Ezio", "Altair", "Aloy"
     };
