@@ -26,7 +26,7 @@ public static class BlockBuilder
         foreach (var l in lines)
         {
             var t = TextNormalizer.Normalize(l.Text);
-            if (!TextQuality.LooksLikeText(t) || HasArabic(t) || IsOverlayBrandText(t) || l.Box.Height < o.MinLineHeight) continue;
+            if ((!TextQuality.LooksLikeText(t) && !SpeakerTextParser.IsSpeakerCue(t)) || HasArabic(t) || IsOverlayBrandText(t) || l.Box.Height < o.MinLineHeight) continue;
             kept.Add((t, l.Box));
         }
         if (kept.Count == 0) return new List<ScreenBlock>();
@@ -50,7 +50,7 @@ public static class BlockBuilder
                 int overlap = Math.Min(line.Box.Right, last.Box.Right) - Math.Max(line.Box.Left, last.Box.Left);
                 bool overlapping = overlap >= 0.5 * Math.Min(line.Box.Width, last.Box.Width);
                 if (!leftAligned && !overlapping) continue;
-                if (!ContinuesSentence(last.Text, line.Text)) continue;                   // list items / new sentences stay separate
+                if (!SpeakerTextParser.IsSpeakerCue(last.Text) && !ContinuesSentence(last.Text, line.Text)) continue; // speaker cue may precede an uppercase dialogue line
                 if (gap < bestGap) { bestGap = gap; best = g; }
             }
             if (best != null) best.Add(line); else groups.Add(new() { line });
@@ -70,9 +70,10 @@ public static class BlockBuilder
             double avgH = g.Average(l => (double)l.Box.Height);
             int words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
 
-            bool heading = avgH >= median * o.HeadingFactor
+            bool hasSpeaker = SpeakerTextParser.HasSpeakerPrefix(text);
+            bool heading = !hasSpeaker && (avgH >= median * o.HeadingFactor
                 || (g.Count == 1 && words <= 5 && IsAllCaps(text) && avgH >= median * 0.95)
-                || (g.Count == 1 && words <= 4 && text.EndsWith(':'));
+                || (g.Count == 1 && words <= 4 && text.EndsWith(':')));
             blocks.Add(new ScreenBlock(text, box, heading ? BlockKind.Heading : BlockKind.Body, avgH));
         }
         return blocks;
