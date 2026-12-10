@@ -1,5 +1,14 @@
 # FLAFYO GAME TRANSLATOR — Changelog
 
+## v0.3.13 — Development candidate
+
+### Whole-screen sentence grouping
+- Join same-row OCR fragments into a sentence before text-quality filtering, so isolated short words are not discarded or translated as separate overlay cards.
+- Keep distant HUD columns separate with a bounded horizontal-gap and baseline-alignment check.
+- Route only whole-screen mode through the new grouping path. The default block builder and region-mode pipeline are unchanged.
+- Add unit and pipeline regression tests proving that a fragmented sentence is translated once and distant columns remain separate.
+- Exact-commit CI and real-game acceptance are required before distributing this candidate.
+
 ## v0.3.12 — Development candidate
 
 ### OCR stability and noise filtering
