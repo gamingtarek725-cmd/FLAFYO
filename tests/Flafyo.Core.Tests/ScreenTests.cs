@@ -185,6 +185,61 @@ public class ScreenPipelineTests
         await pipeline.DisposeAsync();
     }
 
+    private sealed class RecordingScreenTranslator : ITranslator
+    {
+        public readonly ConcurrentQueue<string> Inputs = new();
+
+        public Task<string> TranslateAsync(string text, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            Inputs.Enqueue(text);
+            return Task.FromResult("AR:" + text);
+        }
+    }
+
+    [Fact]
+    public async Task Full_screen_mode_translates_only_the_latest_stabilized_ocr_text()
+    {
+        var grabber = new FakeGrabber();
+        var ocr = new FakeLayoutOcr
+        {
+            Lines = new List<OcrTextLine> { L("Tommy: Okay we're at", 100, 150, 240, 20) }
+        };
+        var translator = new RecordingScreenTranslator();
+        var overlay = new RecordingScreenOverlay();
+        var pipeline = new ScreenPipeline(grabber, ocr,
+            new TranslationResolver(translator, new TranslationCache()), overlay,
+            () => new Rectangle(0, 0, 1920, 1080),
+            new ScreenPipelineOptions
+            {
+                Interval = TimeSpan.FromMilliseconds(15),
+                Settle = TimeSpan.FromMilliseconds(15),
+                MaxWait = TimeSpan.FromMilliseconds(80),
+                RefreshInterval = TimeSpan.FromMilliseconds(100),
+                TextSettleDelay = TimeSpan.FromMilliseconds(300),
+                ClearDelay = TimeSpan.FromSeconds(3)
+            });
+        pipeline.Start();
+
+        try
+        {
+            Assert.True(await WaitUntil(() => ocr.Calls >= 1));
+            await Task.Delay(60); // the first OCR result is a transient, incomplete dialogue fragment
+            const string finalText = "Tommy: Okay we're at the river";
+            ocr.Lines = new List<OcrTextLine> { L(finalText, 100, 150, 300, 20) };
+            grabber.Fill = 190; // trigger a fresh frame and OCR pass
+
+            Assert.True(await WaitUntil(() => overlay.Last?.Count == 1 &&
+                overlay.Last[0].Block.Text == finalText, 5000));
+            Assert.Equal(new[] { finalText }, translator.Inputs.ToArray());
+            Assert.Equal("AR:" + finalText, overlay.Last![0].Arabic);
+        }
+        finally
+        {
+            await pipeline.DisposeAsync();
+        }
+    }
+
     [Fact]
     public async Task Brief_ocr_miss_does_not_immediately_clear_the_last_translation()
     {
