@@ -277,6 +277,49 @@ public class ScreenPipelineTests
     }
 
     [Fact]
+    public async Task A_single_ocr_miss_does_not_make_a_fullscreen_translation_flicker()
+    {
+        var grabber = new FakeGrabber();
+        var ocr = new FakeLayoutOcr
+        {
+            Lines = new List<OcrTextLine> { L("Ali: All we have asked is protection", 100, 150, 360, 20) }
+        };
+        var overlay = new RecordingScreenOverlay();
+        var pipeline = new ScreenPipeline(grabber, ocr,
+            new TranslationResolver(new FakeTranslator(), new TranslationCache()), overlay,
+            () => new Rectangle(0, 0, 1920, 1080),
+            new ScreenPipelineOptions
+            {
+                Interval = TimeSpan.FromMilliseconds(15),
+                Settle = TimeSpan.FromMilliseconds(15),
+                MaxWait = TimeSpan.FromMilliseconds(60),
+                RefreshInterval = TimeSpan.FromMilliseconds(100),
+                ClearDelay = TimeSpan.FromSeconds(3)
+            });
+        pipeline.Start();
+
+        try
+        {
+            Assert.True(await WaitUntil(() => overlay.Last?.Count == 1));
+            ocr.Lines = new List<OcrTextLine>();
+            grabber.Fill = 190;
+            Assert.True(await WaitUntil(() => ocr.Calls >= 2));
+            await Task.Delay(250);
+            Assert.Equal(0, overlay.Clears);
+            Assert.Equal(1, overlay.Last?.Count);
+
+            // The subtitle returns before the miss grace period expires.
+            ocr.Lines = new List<OcrTextLine> { L("Ali: All we have asked is protection", 100, 150, 360, 20) };
+            grabber.Fill = 220;
+            Assert.True(await WaitUntil(() => ocr.Calls >= 3));
+            await Task.Delay(150);
+            Assert.Equal(0, overlay.Clears);
+            Assert.Equal(1, overlay.Last?.Count);
+        }
+        finally { await pipeline.DisposeAsync(); }
+    }
+
+    [Fact]
     public async Task Every_block_is_translated_and_shown_with_its_kind()
     {
         var (p, _, _, _, ov) = Make();
