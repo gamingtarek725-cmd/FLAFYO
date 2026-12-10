@@ -16,7 +16,7 @@
     <EmbeddedResource Include="..\..\data\mods-library.json" LogicalName="Flafyo.Desktop.mods-library.json" />
     <Resource Include="Assets\flafyo.ico" />
     <Resource Include="Assets\logo.png" />
-    <Resource Include="Assets\flafyo-brand.jpg" />
+    <Resource Include="Assets\flafyo-brand.png" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Flafyo.Windows/Flafyo.Windows.csproj" />
