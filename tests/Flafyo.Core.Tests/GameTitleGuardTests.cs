@@ -44,7 +44,7 @@ public class GameTitleGuardTests
         var result = await resolver.ResolveAsync("Far Cry 3 is here.", CancellationToken.None);
 
         Assert.Equal("AR [Far Cry 3]", result.Text);
-        Assert.Equal(" [1] is here.", translator.Input);
+        Assert.Equal("[1] is here.", translator.Input);
     }
 
     private sealed class PlaceholderTranslator : ITranslator
