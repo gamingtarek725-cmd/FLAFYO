@@ -43,6 +43,8 @@ public sealed class ScreenPipeline : IAsyncDisposable
     private readonly object _zoneGate = new();
     // Translation work must never hold up capture/OCR. Keep a small concurrency bound for local engines.
     private readonly SemaphoreSlim _translationSlots = new(2, 2);
+    // Track every detached resolver operation so shutdown can cancel and await them.
+    private readonly HashSet<Task> _resolverTasks = new();
     private long _emptySince;
     private Frame? _lastFrame;
     private long _lastScanOfferTicks;
@@ -330,7 +332,18 @@ public sealed class ScreenPipeline : IAsyncDisposable
         ReportPerformance(lines.Count, blocks.Count, ocrMs, total, translation);
 
         if (pending.Count > 0)
-            _ = ResolveZonesAsync(pending, area, ct);
+            TrackResolverTask(ResolveZonesAsync(pending, area, ct));
+    }
+
+    private void TrackResolverTask(Task task)
+    {
+        lock (_zoneGate) _resolverTasks.Add(task);
+        _ = task.ContinueWith(completed =>
+        {
+            lock (_zoneGate) _resolverTasks.Remove(completed);
+            if (completed.IsFaulted && completed.Exception != null)
+                _log?.Invoke("Background translation failed: " + completed.Exception.GetBaseException().Message);
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
     }
 
     private async Task ResolveZonesAsync(
@@ -366,7 +379,17 @@ public sealed class ScreenPipeline : IAsyncDisposable
         bool entered = false;
         try
         {
-            await _translationSlots.WaitAsync(ct).ConfigureAwait(false);
+            // Never accumulate an unbounded number of waiting translations. If both
+            // workers are busy, release this zone for retry on the next OCR refresh.
+            if (!_translationSlots.Wait(0))
+            {
+                lock (_zoneGate)
+                {
+                    if (_zones.Contains(zone) && string.Equals(zone.PendingText, text, StringComparison.OrdinalIgnoreCase))
+                        zone.PendingText = null;
+                }
+                return false;
+            }
             entered = true;
 
             lock (_zoneGate)
@@ -470,6 +493,19 @@ public sealed class ScreenPipeline : IAsyncDisposable
     {
         _stop.Cancel();
         if (_worker != null) { try { await _worker.ConfigureAwait(false); } catch { } }
+
+        // The capture/consumer worker has stopped, so no new resolver tasks can be added.
+        while (true)
+        {
+            Task[] pending;
+            lock (_zoneGate) pending = _resolverTasks.ToArray();
+            if (pending.Length == 0) break;
+            try { await Task.WhenAll(pending).ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) { _log?.Invoke("Waiting for translation shutdown: " + ex.GetBaseException().Message); }
+        }
+
+        _translationSlots.Dispose();
         _stop.Dispose();
     }
 }
