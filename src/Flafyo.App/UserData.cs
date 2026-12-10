@@ -146,6 +146,7 @@ public sealed class OverlayStyle
     public double IslandCollapseSeconds { get; set; } = 4.5;
     // whole-screen mode: titles/headings get their own look
     public string HeadingTextColor { get; set; } = "#FFC857";
+    public string SpeakerTextColor { get; set; } = "#4DE1FF"; // speaker names are visually distinct from Arabic dialogue
     public int HeadingScalePercent { get; set; } = 130;
     public bool HeadingBold { get; set; } = true;
     public bool AutoFit { get; set; } = true;              // font size follows the size of the original text
@@ -156,6 +157,6 @@ public sealed class OverlayStyle
         BackOpacity = o.BackOpacity; Border = o.Border; BorderColor = o.BorderColor; Align = o.Align; Shadow = o.Shadow;
         OverlayMode = o.OverlayMode; AreaX = o.AreaX; AreaY = o.AreaY; AreaW = o.AreaW; AreaH = o.AreaH;
         AutoWidthPx = o.AutoWidthPx; AutoHideSeconds = o.AutoHideSeconds; ShowOriginal = o.ShowOriginal;
-        HeadingTextColor = o.HeadingTextColor; HeadingScalePercent = o.HeadingScalePercent; HeadingBold = o.HeadingBold; AutoFit = o.AutoFit;
+        HeadingTextColor = o.HeadingTextColor; SpeakerTextColor = o.SpeakerTextColor; HeadingScalePercent = o.HeadingScalePercent; HeadingBold = o.HeadingBold; AutoFit = o.AutoFit;
     }
 }
