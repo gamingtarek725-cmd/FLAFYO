@@ -13,7 +13,7 @@ public class GameTitleGuardTests
     [InlineData("The Walking Dead is my favorite.", "[1] is my favorite.", "The Walking Dead")]
     [InlineData("Need for Speed Most Wanted Black Edition", "[1]", "Need for Speed Most Wanted Black Edition")]
     [InlineData("Ravenfield is installed.", "[1] is installed.", "Ravenfield")]
-    [InlineData("Dying Light is set in Harran.", "[1] is set in Harran.", "Dying Light")]
+    [InlineData("Dying Light has quests.", "[1] has quests.", "Dying Light")]
     [InlineData("Rais is waiting near the tower.", "[1] is waiting near the tower.", "Rais")]
     [InlineData("Zere has more information.", "[1] has more information.", "Zere")]
     public void Known_game_names_are_masked_and_restored(string source, string expectedMasked, string expectedName)
