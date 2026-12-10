@@ -334,7 +334,6 @@ public sealed class ScreenPipeline : IAsyncDisposable
             var missingZones = _zones.Where(zone => !claimedZones.Contains(zone)).ToList();
             // A single imperfect OCR frame must not make a subtitle flicker off.
             // Keep its last good translation briefly; remove it only after a sustained miss.
-            long missingGraceTicks = (long)(1.2 * Stopwatch.Frequency);
             foreach (var missingZone in missingZones)
             {
                 if (missingZone.MissingSinceTicks == 0)
