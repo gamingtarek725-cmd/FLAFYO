@@ -90,7 +90,7 @@ public static class BlockBuilder
     // The overlay is now intentionally visible to OBS/display capture. Ignore its own English brand label
     // so whole-screen OCR does not translate FLAFYO's UI back onto itself.
     private static readonly Regex OverlayMetricPattern = new(
-        @"(?:LIVE\\s+)?I?\\s*OCR\\s+\\d{1,4}\\s*MS",
+        @"(?:LIVE\s+)?I?\s*OCR\s+\d{1,4}\s*MS",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static bool IsOverlayBrandText(string s) =>
