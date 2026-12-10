@@ -1,5 +1,23 @@
 # FLAFYO GAME TRANSLATOR — Changelog
 
+## v0.3.8 — Development candidate
+
+### Speaker-aware game dialogue
+- Detect standalone subtitle speaker labels such as `Tommy:` and retain them even when the OCR line is too short to pass normal text-quality filtering.
+- Join a speaker label to the following dialogue line when the layout indicates they belong together.
+- Render the original speaker name in a separate configurable color while keeping the Arabic dialogue in the main text color.
+- Apply the speaker color in both region and whole-screen translation overlays, and include it in saved per-game appearance profiles.
+
+### Appearance customization preview
+- Add an always-visible preview card inside the appearance settings window.
+- Update preview font family, size behavior, text color, speaker color, background, transparency, border, alignment, shadow, and original-text visibility as settings change.
+- Show a speaker-colored name in the whole-screen preview sample.
+
+### Verification gate
+- CI test/build and real-model checks must pass on the exact candidate commit.
+- Fullscreen-mode issue reported after v0.3.7 is pending the user's diagnostic log; do not claim fixed until the file is reviewed.
+- Real-game acceptance and input passthrough remain required before a stable release.
+
 ## v0.3.7 — Development candidate
 
 ### Translation reliability
