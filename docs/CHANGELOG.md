@@ -1,5 +1,18 @@
 # FLAFYO GAME TRANSLATOR — Changelog
 
+## v0.3.9 — Development candidate
+
+### OCR and game-name preservation
+- Preserve additional titles and proper names observed in user testing, including PC Building Simulator, The Walking Dead, Need for Speed Most Wanted, Ravenfield, Dying Light, Rais, Zere, and Harran.
+- Ignore FLAFYO's own live OCR timing indicator so it is not fed back into translation as game text.
+
+### UI initialization hardening
+- Guard Mods Library list refresh and selection handlers until XAML component initialization has completed, preventing early SelectionChanged events from touching controls that are not ready.
+
+### Verification gate
+- Exact-commit Windows tests, real-model integration checks, and Setup/portable builds must pass.
+- The fixes still require testing on the user's PC with a real game, including whole-screen and region modes. This is a development candidate, not a stable release.
+
 ## v0.3.8 — Development candidate
 
 ### Speaker-aware game dialogue
