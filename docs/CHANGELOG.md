@@ -9,9 +9,14 @@
 ### UI initialization hardening
 - Guard Mods Library list refresh and selection handlers until XAML component initialization has completed, preventing early SelectionChanged events from touching controls that are not ready.
 
-### Verification gate
-- Exact-commit Windows tests, real-model integration checks, and Setup/portable builds must pass.
-- The fixes still require testing on the user's PC with a real game, including whole-screen and region modes. This is a development candidate, not a stable release.
+### Verification
+- Exact-commit CI run 48636178806 completed successfully.
+- Windows suite: 266 passed, 0 failed, 1 skipped (267 total).
+- Real Marian light-model integration passed; mean similarity 0.457 (greedy) and 0.442 (beam search 3).
+- Real NLLB heavy-model integration: 2 passed; mean similarity 0.434.
+- MADLAD archive/ONNX contract check passed.
+- Windows x64 Portable EXE and Setup installer built; both SHA-256 sidecar checks passed.
+- Real-game compatibility, input passthrough, and target-PC performance still require user acceptance testing. This is a development candidate, not a stable release.
 
 ## v0.3.8 — Development candidate
 
