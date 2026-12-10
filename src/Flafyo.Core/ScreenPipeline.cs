@@ -399,8 +399,19 @@ public sealed class ScreenPipeline : IAsyncDisposable
                     return false;
             }
 
-            var (arabic, _) = await _resolver.ResolveAsync(block.Text, ct).ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(arabic)) return false;
+            var (arabic, _) = await _resolver.ResolveAsync(text, ct).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(arabic))
+            {
+                // An empty provider/model response is not a completed translation.
+                // Release the pending marker so a later OCR refresh can retry this text.
+                lock (_zoneGate)
+                {
+                    if (_zones.Contains(zone) &&
+                        string.Equals(zone.PendingText, text, StringComparison.OrdinalIgnoreCase))
+                        zone.PendingText = null;
+                }
+                return false;
+            }
 
             lock (_zoneGate)
             {

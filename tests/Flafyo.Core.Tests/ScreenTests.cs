@@ -350,6 +350,53 @@ public class ScreenPipelineTests
         }
     }
 
+    private sealed class EmptyOnceScreenTranslator : ITranslator
+    {
+        public int Calls;
+
+        public Task<string> TranslateAsync(string text, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            var call = Interlocked.Increment(ref Calls);
+            return Task.FromResult(call == 1 ? "" : "AR:" + text);
+        }
+    }
+
+    [Fact]
+    public async Task Empty_translation_response_is_retried_on_a_later_ocr_refresh()
+    {
+        var grabber = new FakeGrabber();
+        var ocr = new FakeLayoutOcr
+        {
+            Lines = new List<OcrTextLine> { L("Find the key", 100, 150, 200, 20) }
+        };
+        var translator = new EmptyOnceScreenTranslator();
+        var overlay = new RecordingScreenOverlay();
+        var pipeline = new ScreenPipeline(grabber, ocr,
+            new TranslationResolver(translator, new TranslationCache()), overlay,
+            () => new Rectangle(0, 0, 1920, 1080),
+            new ScreenPipelineOptions
+            {
+                Interval = TimeSpan.FromMilliseconds(15),
+                Settle = TimeSpan.FromMilliseconds(15),
+                MaxWait = TimeSpan.FromMilliseconds(60),
+                RefreshInterval = TimeSpan.FromMilliseconds(100),
+                ClearDelay = TimeSpan.FromSeconds(3)
+            });
+        pipeline.Start();
+
+        try
+        {
+            Assert.True(await WaitUntil(() => overlay.Last?.Count == 1 &&
+                overlay.Last[0].Arabic == "AR:Find the key", 5000));
+            Assert.True(translator.Calls >= 2);
+        }
+        finally
+        {
+            await pipeline.DisposeAsync();
+        }
+    }
+
     private sealed class SelectiveFailTranslator : ITranslator
     {
         public volatile bool FailSecond = true;
