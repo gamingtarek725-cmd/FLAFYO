@@ -408,7 +408,8 @@ public sealed class ScreenPipeline : IAsyncDisposable
                 if (!_zones.Contains(zone) || !string.Equals(zone.PendingText, text, StringComparison.OrdinalIgnoreCase))
                     return false;
 
-                zone.Block = block;
+                // OCR may have refreshed the zone's geometry while this translation was in flight.
+                // Keep the newest observed block position instead of restoring the older queued frame.
                 zone.Arabic = arabic;
                 zone.TranslatedSourceText = text;
                 zone.PendingText = null;

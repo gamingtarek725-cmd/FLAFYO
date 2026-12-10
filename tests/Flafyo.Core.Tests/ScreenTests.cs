@@ -291,6 +291,65 @@ public class ScreenPipelineTests
         await p.DisposeAsync();
     }
 
+    private sealed class BlockingScreenTranslator : ITranslator
+    {
+        public readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public async Task<string> TranslateAsync(string text, CancellationToken ct)
+        {
+            Started.TrySetResult();
+            await _release.Task.WaitAsync(ct);
+            return "AR:" + text;
+        }
+
+        public void Release() => _release.TrySetResult();
+    }
+
+    [Fact]
+    public async Task Translation_completion_keeps_the_latest_ocr_geometry_for_the_same_pending_text()
+    {
+        var grabber = new FakeGrabber();
+        var ocr = new FakeLayoutOcr
+        {
+            Lines = new List<OcrTextLine> { L("Find the key", 100, 150, 200, 20) }
+        };
+        var translator = new BlockingScreenTranslator();
+        var overlay = new RecordingScreenOverlay();
+        var pipeline = new ScreenPipeline(grabber, ocr,
+            new TranslationResolver(translator, new TranslationCache()), overlay,
+            () => new Rectangle(0, 0, 1920, 1080),
+            new ScreenPipelineOptions
+            {
+                Interval = TimeSpan.FromMilliseconds(15),
+                Settle = TimeSpan.FromMilliseconds(15),
+                MaxWait = TimeSpan.FromMilliseconds(60),
+                RefreshInterval = TimeSpan.FromMilliseconds(100),
+                ClearDelay = TimeSpan.FromSeconds(3)
+            });
+        pipeline.Start();
+
+        try
+        {
+            await translator.Started.Task.WaitAsync(TimeSpan.FromSeconds(3));
+
+            // The same pending text is seen again, but its position has moved on screen.
+            ocr.Lines = new List<OcrTextLine> { L("Find the key", 132, 156, 200, 20) };
+            grabber.Fill = 190;
+            Assert.True(await WaitUntil(() => ocr.Calls >= 2));
+
+            translator.Release();
+            Assert.True(await WaitUntil(() => overlay.Last?.Count == 1));
+            Assert.Equal(132, overlay.Last![0].Block.Box.X);
+            Assert.Equal(156, overlay.Last[0].Block.Box.Y);
+        }
+        finally
+        {
+            translator.Release();
+            await pipeline.DisposeAsync();
+        }
+    }
+
     private sealed class SelectiveFailTranslator : ITranslator
     {
         public volatile bool FailSecond = true;
