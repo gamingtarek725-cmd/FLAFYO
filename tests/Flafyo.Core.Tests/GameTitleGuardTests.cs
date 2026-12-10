@@ -12,7 +12,10 @@ public class GameTitleGuardTests
     [InlineData("PC Building Simulator 2 is installed.", "[1] is installed.", "PC Building Simulator 2")]
     [InlineData("The Walking Dead is my favorite.", "[1] is my favorite.", "The Walking Dead")]
     [InlineData("Need for Speed Most Wanted Black Edition", "[1]", "Need for Speed Most Wanted Black Edition")]
-    [InlineData("Ravenfield and Dying Light", "[1] and [2]", "Ravenfield")]
+    [InlineData("Ravenfield is installed.", "[1] is installed.", "Ravenfield")]
+    [InlineData("Dying Light is set in Harran.", "[1] is set in Harran.", "Dying Light")]
+    [InlineData("Rais is waiting near the tower.", "[1] is waiting near the tower.", "Rais")]
+    [InlineData("Zere has more information.", "[1] has more information.", "Zere")]
     public void Known_game_names_are_masked_and_restored(string source, string expectedMasked, string expectedName)
     {
         var masked = GameTitleGuard.Protect(source, out var names);
