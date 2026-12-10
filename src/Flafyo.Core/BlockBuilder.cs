@@ -144,7 +144,7 @@ public static class BlockBuilder
 
     private static bool EndsCompleteSentence(string text)
     {
-        var trimmed = text.TrimEnd(' ', '"', '\\'', '”', '’', ')', ']');
+        var trimmed = text.TrimEnd(" \"'”’)]".ToCharArray());
         return trimmed.EndsWith('.') || trimmed.EndsWith('!') ||
                trimmed.EndsWith('?') || trimmed.EndsWith('…');
     }
