@@ -1,5 +1,15 @@
 # FLAFYO GAME TRANSLATOR — Changelog
 
+## v0.3.12 — Development candidate
+
+### OCR stability and noise filtering
+- Keep the last valid whole-screen translation through a brief OCR miss; remove it only after the source remains undetected for 1.2 seconds.
+- Reset the miss timer immediately when the text is detected again, preventing flicker from a single unstable OCR frame.
+- Filter short isolated OCR tokens, acronym-only HUD labels, timestamps/counters and number-heavy UI strings in both capture modes.
+- Add regression coverage for transient fullscreen OCR misses and noisy examples such as Yai, RTX VSR, PS5 PRO, and FIRST LIGHT 007.
+- Exact-commit CI and real-game testing are required before distributing this candidate.
+
+
 ## v0.3.11 — Development candidate
 
 ### Whole-screen overlay visibility
