@@ -637,13 +637,13 @@ public partial class MainWindow : Window
     {
         int w = GetSystemMetrics(0), h = GetSystemMetrics(1);
         var heading = new ScreenBlock(" ", new System.Drawing.Rectangle(w / 2 - 300, h / 3, 360, 40), BlockKind.Heading, 34);
-        var body1 = new ScreenBlock(" ", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 56, 420, 26), BlockKind.Body, 22);
-        var body2 = new ScreenBlock(" ", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 90, 420, 26), BlockKind.Body, 22);
+        var body1 = new ScreenBlock("Tommy: We need to move now.", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 56, 420, 26), BlockKind.Body, 22);
+        var body2 = new ScreenBlock("Find the exit before they return.", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 90, 420, 26), BlockKind.Body, 22);
         var sample = new List<TranslatedBlock>
         {
             new(heading, "المهام المطلوبة"),
-            new(body1, "اعثر على المفتاح الذهبي"),
-            new(body2, "تحدث مع الحارس عند البوابة"),
+            new(body1, "لازم نتحرك دلوقتي."),
+            new(body2, "اعثر على المخرج قبل عودتهم."),
         };
         var win = EnsureScreenWindow();
         win.ShowBlocks(sample, new System.Drawing.Rectangle(0, 0, w, h), _settings.Style);
