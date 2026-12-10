@@ -24,7 +24,7 @@ public class GameTitleGuardTests
         var source = "Resident Evil 6";
         GameTitleGuard.Protect(source, out var names);
 
-        Assert.Equal(source, GameTitleGuard.Restore("عنوان [١]", names));
+        Assert.Equal("عنوان " + source, GameTitleGuard.Restore("عنوان [١]", names));
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public class GameTitleGuardTests
 
         var result = await resolver.ResolveAsync("Far Cry 3 is here.", CancellationToken.None);
 
-        Assert.Equal("AR [Far Cry 3]", result.Text);
+        Assert.Equal("AR Far Cry 3", result.Text);
         Assert.Equal("[1] is here.", translator.Input);
     }
 
