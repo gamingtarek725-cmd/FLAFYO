@@ -1,5 +1,23 @@
 # FLAFYO GAME TRANSLATOR — Changelog
 
+## v0.3.10 — Development candidate
+
+### Closing lifecycle hardening
+- Make concurrent Stop button and window-close requests share the same in-flight worker-shutdown task, so the close path cannot return while an earlier stop is still disposing capture or translation workers.
+- Stop the background watcher when the first close request is received and ignore duplicate close requests while shutdown is in progress.
+- Replace the awaited Background-priority dispatcher close with a non-awaited ApplicationIdle callback, after the original WPF Closing/InternalClose stack has unwound.
+- Add one SystemIdle retry if WPF still reports the window as closing, and record each close-flow stage in the application error log.
+
+### Diagnostic review
+- The latest supplied exception is raised by `MainWindow.OnClosing` / `Window.InternalClose`. It identifies a re-entrant close lifecycle problem, not an OCR recognition exception or a failure specific to the full-screen capture API.
+- The supplied region-mode history includes clean speaker cues such as `Tommy:`, `Sam:`, `Paulie:`, `Greenway:`, and `Bond:`. The history records translated text only, so it cannot verify the on-screen color itself.
+- Some OCR entries combine subtitle text with timestamps or video/window overlays; those remain candidates for further capture-quality tuning.
+
+### Verification gate
+- Exact-commit Windows CI, real-model checks, and Setup/portable builds must pass.
+- Real-device testing must specifically exercise repeated close requests, closing while a manual Stop is already running, and closing after both region and whole-screen translation.
+- This is a development candidate, not a stable release.
+
 ## v0.3.9 — Development candidate
 
 ### OCR and game-name preservation
