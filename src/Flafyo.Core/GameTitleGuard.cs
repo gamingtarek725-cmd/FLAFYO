@@ -23,13 +23,13 @@ public static class GameTitleGuard
     };
 
     private static readonly Regex NamePattern = new(
-        @"(?<![\\p{L}\\p{N}])(?:" +
+        @"(?<![\p{L}\p{N}])(?:" +
         string.Join("|", Names.OrderByDescending(x => x.Length).Select(Regex.Escape)) +
-        @")(?:\\s+(?:[0-9]{1,3}|[IVX]{1,4}))?(?![\\p{L}\\p{N}])",
+        @")(?:\s+(?:[0-9]{1,3}|[IVX]{1,4}))?(?![\p{L}\p{N}])",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static readonly Regex MarkerPattern = new(
-        @"\\[\\s*([0-9\\u0660-\\u0669]{1,3})\\s*\\]",
+        @"\[\s*([0-9\u0660-\u0669]{1,3})\s*\]",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     public static string Protect(string text, out IReadOnlyList<string> protectedNames)
@@ -63,7 +63,7 @@ public static class GameTitleGuard
     {
         int result = 0;
         foreach (char c in value)
-            result = result * 10 + (c >= '\\u0660' && c <= '\\u0669' ? c - '\\u0660' : c - '0');
+            result = result * 10 + (c >= '\u0660' && c <= '\u0669' ? c - '\u0660' : c - '0');
         return result;
     }
 }
