@@ -922,20 +922,35 @@ public partial class MainWindow : Window
         UpdatePackStatus();
     }
 
-    private bool _closeAfterStop;
+    private bool _closeRequested;
+    private bool _allowClose;
 
-    protected override async void OnClosing(CancelEventArgs e)
+    protected override void OnClosing(CancelEventArgs e)
     {
-        if (!_closeAfterStop)
+        if (!_allowClose)
         {
             e.Cancel = true;
-            _closeAfterStop = true;
-            try { await StopAsync(); }
-            catch (Exception ex) { AppLog.Write(ex); }
-            Close();
+            if (!_closeRequested)
+            {
+                _closeRequested = true;
+                _ = CloseAfterStopAsync();
+            }
             return;
         }
         base.OnClosing(e);
+    }
+
+    private async Task CloseAfterStopAsync()
+    {
+        try { await StopAsync(); }
+        catch (Exception ex) { AppLog.Write(ex); }
+
+        // Always queue the final Close after the current Closing event has unwound.
+        await Dispatcher.InvokeAsync(() =>
+        {
+            _allowClose = true;
+            Close();
+        }, DispatcherPriority.Background);
     }
 
     protected override void OnClosed(EventArgs e)
