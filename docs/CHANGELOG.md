@@ -1,5 +1,18 @@
 # FLAFYO GAME TRANSLATOR — Changelog
 
+## v0.3.11 — Development candidate
+
+### Whole-screen overlay visibility
+- Treat each successful whole-screen OCR pass as a fresh view of the screen.
+- Remove a translated text block from the overlay as soon as its source text is no longer detected, even while other text remains visible.
+- Cancel stale queued or in-flight translation results by removing their source zone from the active set before they can republish an old overlay card.
+
+### Verification gate
+- A regression test covers a disappearing text block while another block remains visible.
+- Exact-commit Windows CI and real-model checks must pass.
+- Real-game acceptance is still required to verify OCR behavior and avoid intermittent-recognition flicker on the target PC. This is a development candidate, not a stable release.
+
+
 ## v0.3.10 — Development candidate
 
 ### Closing lifecycle hardening
