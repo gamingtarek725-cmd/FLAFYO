@@ -10,6 +10,10 @@ public static class TextQuality
     };
 
     private static readonly char[] Punctuation = { '.', ',', '!', '?', ':', ';', '"', '\'', '(', ')', '-', '“', '”', '…' };
+    private static readonly HashSet<string> ShortDialogueWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "help", "wait", "stop", "look", "yes", "yeah", "okay", "open", "run", "go", "no"
+    };
 
     /// <summary>True when the text looks like real words and not OCR noise.</summary>
     public static bool LooksLikeText(string? s)
@@ -35,12 +39,19 @@ public static class TextQuality
             var single = words[0].Trim(Punctuation);
             // A short isolated OCR token (Yai, RTX, VSR, Oot...) is rarely dialogue.
             // Preserve common spoken commands and acknowledgements.
-            if (single.Length < 5 && !new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-                { "help", "wait", "stop", "look", "yes", "yeah", "okay", "open", "run", "go", "no" }
-                .Contains(single))
+            if (single.Length < 5 && !ShortDialogueWords.Contains(single))
                 return false;
             if (single.Length <= 5 && single.All(char.IsUpper)) return false;
         }
+
+        // Ignore acronym-only HUD labels such as "RTX VSR" while preserving normal
+        // all-caps headings with longer words (for example, "ACTIVE OBJECTIVES").
+        if (words.Length > 1 && words.All(w =>
+        {
+            var core = w.Trim(Punctuation);
+            return core.Length is >= 2 and <= 4 && core.All(ch => !char.IsLetter(ch) || char.IsUpper(ch));
+        }))
+            return false;
 
         int valid = 0;
         foreach (var w in words)
