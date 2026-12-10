@@ -88,6 +88,39 @@ public class BlockBuilderTests
     }
 
     [Fact]
+    public void Whole_screen_mode_joins_same_row_word_fragments_before_quality_filtering()
+    {
+        var fragments = new[]
+        {
+            L("We", 100, 100, 24, 20),
+            L("need", 135, 100, 40, 20),
+            L("to", 183, 100, 18, 20),
+            L("get", 207, 100, 30, 20),
+            L("out", 243, 100, 28, 20),
+            L("safely.", 277, 100, 52, 20),
+        };
+
+        // Region/default grouping is deliberately unchanged and still filters isolated short fragments.
+        Assert.Equal("safely.", Assert.Single(BlockBuilder.Build(fragments)).Text);
+
+        var fullscreen = BlockBuilder.BuildForWholeScreen(fragments);
+        var sentence = Assert.Single(fullscreen);
+        Assert.Equal("We need to get out safely.", sentence.Text);
+    }
+
+    [Fact]
+    public void Whole_screen_mode_does_not_join_distant_hud_columns()
+    {
+        var blocks = BlockBuilder.BuildForWholeScreen(new[]
+        {
+            L("Health potion", 100, 300, 150, 20),
+            L("Mana potion", 700, 300, 140, 20),
+        });
+
+        Assert.Equal(2, blocks.Count);
+    }
+
+    [Fact]
     public void Short_tokens_acronyms_and_numeric_hud_text_are_filtered()
     {
         var blocks = BlockBuilder.Build(new[]
@@ -262,6 +295,50 @@ public class ScreenPipelineTests
                 overlay.Last[0].Block.Text == finalText, 5000));
             Assert.Equal(new[] { "[1]: Okay we're at the river" }, translator.Inputs.ToArray());
             Assert.Equal("AR:" + finalText, overlay.Last![0].Arabic);
+        }
+        finally
+        {
+            await pipeline.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Fullscreen_mode_translates_a_sentence_split_into_word_fragments_as_one_block()
+    {
+        var grabber = new FakeGrabber();
+        var ocr = new FakeLayoutOcr
+        {
+            Lines = new List<OcrTextLine>
+            {
+                L("We", 100, 150, 24, 20),
+                L("need", 135, 150, 40, 20),
+                L("to", 183, 150, 18, 20),
+                L("get", 207, 150, 30, 20),
+                L("out", 243, 150, 28, 20),
+                L("safely.", 277, 150, 52, 20),
+            }
+        };
+        var translator = new RecordingScreenTranslator();
+        var overlay = new RecordingScreenOverlay();
+        var pipeline = new ScreenPipeline(grabber, ocr,
+            new TranslationResolver(translator, new TranslationCache()), overlay,
+            () => new Rectangle(0, 0, 1920, 1080),
+            new ScreenPipelineOptions
+            {
+                Interval = TimeSpan.FromMilliseconds(15),
+                Settle = TimeSpan.FromMilliseconds(15),
+                MaxWait = TimeSpan.FromMilliseconds(60),
+                RefreshInterval = TimeSpan.FromMilliseconds(100),
+                TextSettleDelay = TimeSpan.FromMilliseconds(30),
+                ClearDelay = TimeSpan.FromSeconds(3)
+            });
+        pipeline.Start();
+
+        try
+        {
+            Assert.True(await WaitUntil(() => overlay.Last?.Count == 1 && translator.Inputs.Count == 1));
+            Assert.Equal(new[] { "We need to get out safely." }, translator.Inputs.ToArray());
+            Assert.Equal("AR:We need to get out safely.", overlay.Last![0].Arabic);
         }
         finally
         {
