@@ -15,6 +15,8 @@ public sealed class ScreenPipelineOptions
     public TimeSpan ClearDelay { get; init; } = TimeSpan.FromSeconds(6);
     /// <summary>Periodic OCR safety scan to catch small text changes missed by pixel-difference detection.</summary>
     public TimeSpan RefreshInterval { get; init; } = TimeSpan.FromMilliseconds(1500);
+    /// <summary>Wait for OCR text to stop changing before sending it to the translator.</summary>
+    public TimeSpan TextSettleDelay { get; init; } = TimeSpan.FromMilliseconds(250);
     /// <summary>false = scan only when <see cref="ScreenPipeline.ScanNow"/> is called (hotkey).</summary>
     public bool Continuous { get; init; } = true;
     public double ChangeThreshold { get; init; } = 2.0;
@@ -424,6 +426,33 @@ public sealed class ScreenPipeline : IAsyncDisposable
             }
 
             if (zone == null || text == null) continue;
+
+            // Debounce OCR text independently of frame settling. A frame can be visually
+            // stable while Windows OCR is still returning a partial dialogue line.
+            if (_opt.TextSettleDelay > TimeSpan.Zero)
+            {
+                try { await Task.Delay(_opt.TextSettleDelay, ct).ConfigureAwait(false); }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
+            }
+
+            bool stillCurrent;
+            lock (_zoneGate)
+            {
+                stillCurrent = _zones.Contains(zone) &&
+                    string.Equals(zone.PendingText, text, StringComparison.OrdinalIgnoreCase);
+                if (!stillCurrent)
+                {
+                    zone.IsTranslating = false;
+                    if (_zones.Contains(zone) && !string.IsNullOrWhiteSpace(zone.PendingText))
+                        EnqueueTranslationLocked(zone);
+                }
+            }
+            if (!stillCurrent)
+            {
+                ReportQueueMetrics();
+                continue;
+            }
+
             ReportQueueMetrics();
 
             string? arabic = null;
