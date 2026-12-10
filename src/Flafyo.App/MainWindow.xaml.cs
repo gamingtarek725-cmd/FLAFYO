@@ -903,7 +903,24 @@ public partial class MainWindow : Window
 
     private async void Stop_Click(object sender, RoutedEventArgs e) => await StopAsync();
 
-    private async Task StopAsync()
+    // Concurrent Stop button / window-close requests must await the same shutdown operation.
+    // The previous implementation nulled worker fields before awaiting disposal, so a second
+    // caller could return early while the first stop was still draining its workers.
+    private Task? _stopTask;
+
+    private Task StopAsync()
+    {
+        if (_stopTask is { IsCompleted: false })
+        {
+            AppLog.Write("StopFlow: joining an existing stop operation.");
+            return _stopTask;
+        }
+
+        _stopTask = StopCoreAsync();
+        return _stopTask;
+    }
+
+    private async Task StopCoreAsync()
     {
         var c = _capture; var p = _pipeline; var s = _screen; var g = _grabber;
         _capture = null; _pipeline = null; _screen = null; _grabber = null;
@@ -925,37 +942,91 @@ public partial class MainWindow : Window
 
     private bool _closeRequested;
     private bool _allowClose;
+    private bool _closeFinalizerQueued;
+    private bool _windowClosed;
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (!_allowClose)
+        AppLog.Write($"CloseFlow: OnClosing allow={_allowClose}, requested={_closeRequested}, finalizerQueued={_closeFinalizerQueued}.");
+        if (_allowClose)
         {
-            e.Cancel = true;
-            if (!_closeRequested)
-            {
-                _closeRequested = true;
-                _ = CloseAfterStopAsync();
-            }
+            base.OnClosing(e);
             return;
         }
-        base.OnClosing(e);
+
+        // Cancel the current WPF close cycle. Worker shutdown is asynchronous and a second
+        // Close() must only be issued from a later dispatcher turn, after this event unwinds.
+        e.Cancel = true;
+        if (_closeRequested)
+        {
+            AppLog.Write("CloseFlow: duplicate close request ignored; shutdown is already running.");
+            return;
+        }
+
+        _closeRequested = true;
+        _watcher.Stop();
+        AppLog.Write("CloseFlow: stopping capture and translation workers before closing.");
+        _ = CloseAfterStopAsync();
     }
 
     private async Task CloseAfterStopAsync()
     {
-        try { await StopAsync(); }
-        catch (Exception ex) { AppLog.Write(ex); }
-
-        // Always queue the final Close after the current Closing event has unwound.
-        await Dispatcher.InvokeAsync(() =>
+        try
         {
+            await StopAsync();
+            AppLog.Write("CloseFlow: worker shutdown completed.");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("CloseFlow: worker shutdown failed; continuing with final close. " + ex);
+        }
+
+        QueueFinalClose(DispatcherPriority.ApplicationIdle, retry: false);
+    }
+
+    private void QueueFinalClose(DispatcherPriority priority, bool retry)
+    {
+        if (_windowClosed) return;
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+        {
+            AppLog.Write("CloseFlow: dispatcher is shutting down; final close callback was not queued.");
+            return;
+        }
+        if (_closeFinalizerQueued) return;
+
+        _closeFinalizerQueued = true;
+        // Do not await an InvokeAsync continuation here. BeginInvoke at ApplicationIdle ensures
+        // the first Closing/InternalClose stack has fully returned before Close() is attempted.
+        Dispatcher.BeginInvoke(priority, new Action(() =>
+        {
+            _closeFinalizerQueued = false;
+            if (_windowClosed) return;
+
             _allowClose = true;
-            Close();
-        }, DispatcherPriority.Background);
+            AppLog.Write($"CloseFlow: invoking final Close at dispatcher priority {priority}.");
+            try
+            {
+                Close();
+                if (!_windowClosed)
+                {
+                    _allowClose = false;
+                    AppLog.Write("CloseFlow: Close returned without OnClosed; scheduling one SystemIdle retry.");
+                    if (!retry) QueueFinalClose(DispatcherPriority.SystemIdle, retry: true);
+                }
+            }
+            catch (Exception ex)
+            {
+                _allowClose = false;
+                AppLog.Write("CloseFlow: final Close threw an exception. " + ex);
+                if (!retry) QueueFinalClose(DispatcherPriority.SystemIdle, retry: true);
+                else AppLog.Write("CloseFlow: final SystemIdle retry also failed.");
+            }
+        }));
     }
 
     protected override void OnClosed(EventArgs e)
     {
+        _windowClosed = true;
         _watcher.Stop();
         if (WindowState == WindowState.Normal && ActualWidth > 0)
         {
