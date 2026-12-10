@@ -17,7 +17,7 @@ with Image.open(source_logo) as image:
     logo = image.convert("RGBA").resize((S, S), Image.Resampling.LANCZOS)
 
 logo.save(ASSETS / "flafyo-brand.png", optimize=True)
-logo.save(ASSETS / "flafyo-brand.jpg", format="JPEG", quality=95, optimize=True)
+logo.convert("RGB").save(ASSETS / "flafyo-brand.jpg", format="JPEG", quality=95, optimize=True)
 logo.save(ASSETS / "logo.png", optimize=True)
 logo.save(ASSETS / "flafyo.ico", format="ICO",
           sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)])
