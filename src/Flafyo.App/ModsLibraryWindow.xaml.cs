@@ -155,6 +155,10 @@ public partial class ModsLibraryWindow : UserControl
 
     private void RefreshList()
     {
+        // XAML may raise SelectionChanged while InitializeComponent is still building named controls.
+        // Never access the list/detail controls until the constructor has completed component initialization.
+        if (!_uiReady) return;
+
         var query = SearchBox?.Text?.Trim() ?? "";
         var filtered = _remoteCatalog.Where(x =>
             (_platformFilter == "all" ||
@@ -264,7 +268,7 @@ public partial class ModsLibraryWindow : UserControl
 
     private void EntriesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (EntriesList.SelectedItem is not ModEntry item) return;
+        if (!_uiReady || EntriesList.SelectedItem is not ModEntry item) return;
         DetailTitle.Text = item.Title;
         DetailSubtitle.Text = item.SourceName + " · " + item.Category;
         DetailMetadata.Text = string.Join(Environment.NewLine, new[]
