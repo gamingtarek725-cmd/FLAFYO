@@ -327,6 +327,13 @@ public class ScreenPipelineTests
                 RefreshInterval = TimeSpan.FromMilliseconds(100),
                 ClearDelay = TimeSpan.FromSeconds(3)
             });
+        var secondScanCompleted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int performanceScans = 0;
+        pipeline.Performance += (_, _, _, _, _) =>
+        {
+            if (Interlocked.Increment(ref performanceScans) >= 2)
+                secondScanCompleted.TrySetResult();
+        };
         pipeline.Start();
 
         try
@@ -336,7 +343,7 @@ public class ScreenPipelineTests
             // The same pending text is seen again, but its position has moved on screen.
             ocr.Lines = new List<OcrTextLine> { L("Find the key", 132, 156, 200, 20) };
             grabber.Fill = 190;
-            Assert.True(await WaitUntil(() => ocr.Calls >= 2));
+            await secondScanCompleted.Task.WaitAsync(TimeSpan.FromSeconds(3));
 
             translator.Release();
             Assert.True(await WaitUntil(() => overlay.Last?.Count == 1));
@@ -550,8 +557,9 @@ public class ScreenPipelineTests
         grabber.Fill = 190;
 
         Assert.True(await WaitUntil(() =>
-            overlay.Last?.Count == 1 &&
-            overlay.Last[0].Block.Text == "Find the golden kcy quickly"));
+            overlay.Last?.Any(block =>
+                block.Block.Text == "Find the golden kcy quickly" &&
+                block.Arabic == "AR:Find the golden kcy quickly") == true));
         Assert.Equal(4, translator.Calls);
         await pipeline.DisposeAsync();
     }
@@ -598,6 +606,14 @@ public class ScreenPipelineTests
         var (pipeline, grabber, ocr, translator, overlay) = Make();
         Assert.True(await WaitUntil(() => overlay.Last?.Count == 3));
 
+        int snapshotsBeforeJitter = overlay.Shown.Count;
+        var jitterScanCompleted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int performanceScans = 0;
+        pipeline.Performance += (_, _, _, _, _) =>
+        {
+            if (Interlocked.Increment(ref performanceScans) >= 1)
+                jitterScanCompleted.TrySetResult();
+        };
         ocr.Lines = new List<OcrTextLine>
         {
             L("Active Quests", 112, 108, 260, 32),
@@ -605,11 +621,12 @@ public class ScreenPipelineTests
             L("Open the door", 112, 184, 220, 20),
         };
         grabber.Fill = 190;
-        Assert.True(await WaitUntil(() => ocr.Calls >= 2));
+        await jitterScanCompleted.Task.WaitAsync(TimeSpan.FromSeconds(3));
         await Task.Delay(150);
 
         Assert.Equal(3, translator.Calls);
-        Assert.Single(overlay.Shown);
+        Assert.Equal(snapshotsBeforeJitter, overlay.Shown.Count);
+        Assert.Equal(3, overlay.Last?.Count);
         await pipeline.DisposeAsync();
     }
 

@@ -300,6 +300,8 @@ public sealed class ScreenPipeline : IAsyncDisposable
 
                     if (string.Equals(zone.TranslatedSourceText, currentText, StringComparison.OrdinalIgnoreCase))
                     {
+                        // If the scene returns to a previously translated value, cancel obsolete queued text.
+                        zone.PendingText = null;
                         if (HasMeaningfulGeometryChange(zone.Block, block))
                             overlayChanged = true;
                         zone.Block = block;
