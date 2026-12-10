@@ -265,12 +265,8 @@ public sealed class ScreenPipeline : IAsyncDisposable
         var ocrMs = sw.Elapsed.TotalMilliseconds;
         var blocks = BlockBuilder.Build(lines).Take(_opt.MaxBlocks).ToList();
         try { Scanned?.Invoke(lines.Count, blocks.Count, ocrMs); } catch { }
-        if (blocks.Count == 0)
-        {
-            if (Interlocked.Read(ref _emptySince) == 0) Interlocked.Exchange(ref _emptySince, Stopwatch.GetTimestamp());
-            ReportPerformance(lines.Count, 0, ocrMs, total, null);
-            return;
-        }
+        // A successful OCR pass is a trustworthy snapshot, including when it finds no text.
+        // Black/failed captures are handled separately and retain their short grace period.
         Interlocked.Exchange(ref _emptySince, 0);
 
         var area = _area();
@@ -330,8 +326,17 @@ public sealed class ScreenPipeline : IAsyncDisposable
                 }
             }
 
-            // Expire translations six seconds after the last genuinely different text,
-            // not after repeated OCR reads of the same subtitle.
+            // A successful OCR pass is a fresh view of the screen. Remove any zone that
+            // was not found in this pass, even if other text remains elsewhere on screen.
+            // This also prevents an old translation from lingering after its source text disappears.
+            var missingZones = _zones.Where(zone => !claimedZones.Contains(zone)).ToList();
+            foreach (var missingZone in missingZones)
+            {
+                if (!string.IsNullOrWhiteSpace(missingZone.Arabic))
+                    overlayChanged = true;
+                _zones.Remove(missingZone);
+            }
+
             // Bound the number of tracked screen zones as well as queued work.
             // Oldest zones are evicted first; active workers safely discard stale results.
             int maxZones = Math.Max(1, _opt.MaxBlocks) * 2;
