@@ -24,6 +24,19 @@ public class BlockBuilderTests
     }
 
     [Fact]
+    public void The_live_ocr_latency_indicator_is_not_treated_as_game_text()
+    {
+        var blocks = BlockBuilder.Build(new[]
+        {
+            L("1 LIVE I OCR 63 ms", 700, 10, 180, 20),
+            L("Find the key", 100, 180, 200, 20),
+        });
+
+        Assert.Single(blocks);
+        Assert.Equal("Find the key", blocks[0].Text);
+    }
+
+    [Fact]
     public void A_wrapped_sentence_becomes_one_block()
     {
         var blocks = BlockBuilder.Build(new[]
