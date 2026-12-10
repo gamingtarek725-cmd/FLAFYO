@@ -864,6 +864,7 @@ public partial class MainWindow : Window
             Settle = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 350, 2 => 180, _ => 250 }),
             MaxWait = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 1600, 2 => 800, _ => 1100 }),
             ClearDelay = TimeSpan.FromSeconds(6),
+            TextSettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 450, 2 => 180, _ => 280 }),
         };
         var sp = new ScreenPipeline(_grabber!, ocr, resolver, overlay, () => area, options, s => SetStatus(s));
         sp.Updated += blocks =>
