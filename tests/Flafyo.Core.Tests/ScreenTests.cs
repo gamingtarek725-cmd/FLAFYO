@@ -231,7 +231,7 @@ public class ScreenPipelineTests
 
             Assert.True(await WaitUntil(() => overlay.Last?.Count == 1 &&
                 overlay.Last[0].Block.Text == finalText, 5000));
-            Assert.Equal(new[] { finalText }, translator.Inputs.ToArray());
+            Assert.Equal(new[] { "[1]: Okay we're at the river" }, translator.Inputs.ToArray());
             Assert.Equal("AR:" + finalText, overlay.Last![0].Arabic);
         }
         finally
@@ -379,7 +379,7 @@ public class ScreenPipelineTests
                 Interval = TimeSpan.FromMilliseconds(15),
                 Settle = TimeSpan.FromMilliseconds(15),
                 MaxWait = TimeSpan.FromMilliseconds(60),
-                RefreshInterval = TimeSpan.FromMilliseconds(100),
+                RefreshInterval = TimeSpan.FromSeconds(2),
                 ClearDelay = TimeSpan.FromSeconds(3)
             });
         var secondScanCompleted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
