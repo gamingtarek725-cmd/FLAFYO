@@ -15,11 +15,33 @@ public static class TextQuality
     public static bool LooksLikeText(string? s)
     {
         if (string.IsNullOrWhiteSpace(s)) return false;
-        int letters = 0, nonSpace = 0;
-        foreach (var ch in s) if (!char.IsWhiteSpace(ch)) { nonSpace++; if (char.IsLetter(ch)) letters++; }
+        int letters = 0, digits = 0, nonSpace = 0;
+        foreach (var ch in s)
+        {
+            if (char.IsWhiteSpace(ch)) continue;
+            nonSpace++;
+            if (char.IsLetter(ch)) letters++;
+            else if (char.IsDigit(ch)) digits++;
+        }
         if (letters < 3 || letters < nonSpace * 0.6) return false;
 
+        // Game/video UI counters, timestamps, build labels and OCR-combined HUD values
+        // are frequent false positives in both capture modes.
+        if (digits >= 2 && digits > letters * 0.18) return false;
+
         var words = s.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 1)
+        {
+            var single = words[0].Trim(Punctuation);
+            // A short isolated OCR token (Yai, RTX, VSR, Oot...) is rarely dialogue.
+            // Preserve common spoken commands and acknowledgements.
+            if (single.Length < 5 && !new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                { "help", "wait", "stop", "look", "yes", "yeah", "okay", "open", "run", "go", "no" }
+                .Contains(single))
+                return false;
+            if (single.Length <= 5 && single.All(char.IsUpper)) return false;
+        }
+
         int valid = 0;
         foreach (var w in words)
         {
