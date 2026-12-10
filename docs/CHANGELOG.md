@@ -1,5 +1,22 @@
 # FLAFYO GAME TRANSLATOR — Changelog
 
+## v0.3.7 — Development candidate
+
+### Translation reliability
+- Add per-zone OCR text stabilization in whole-screen mode so temporary partial dialogue fragments are superseded before translation.
+- Preserve common game franchise titles and selected character names with numbered placeholders, then restore their original Latin spelling after translation.
+- Keep the game translation queue asynchronous; stabilization delays translation only and does not block capture or game input.
+
+### Overlay and shutdown stability
+- Update existing overlay TextBlocks in place instead of moving WPF elements between parents.
+- Defer the final main-window close until asynchronous worker shutdown has completed and the current Closing event has unwound.
+
+### Verification
+- Windows test suite: 253 passed, 0 failed, 1 skipped.
+- Windows x64 EXE and Setup installer built; SHA-256 checksums generated.
+- Light Marian and heavy NLLB real-model integration tests passed in CI.
+- Real-game compatibility, input passthrough, and target-PC performance still require user acceptance testing; this remains a development candidate, not a stable release.
+
 ## v0.3.6 — Development candidate
 
 ### Live translation reliability
