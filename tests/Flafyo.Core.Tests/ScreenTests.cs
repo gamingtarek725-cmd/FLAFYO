@@ -398,6 +398,135 @@ public class ScreenPipelineTests
         }
     }
 
+    private sealed class DelayedCountingScreenTranslator : ITranslator
+    {
+        private int _active;
+        private int _maxConcurrent;
+        public int Calls;
+        public int MaxConcurrent => Volatile.Read(ref _maxConcurrent);
+        public readonly ConcurrentQueue<string> Inputs = new();
+
+        public async Task<string> TranslateAsync(string text, CancellationToken ct)
+        {
+            Inputs.Enqueue(text);
+            Interlocked.Increment(ref Calls);
+            int active = Interlocked.Increment(ref _active);
+            int observed;
+            while (active > (observed = Volatile.Read(ref _maxConcurrent)) &&
+                   Interlocked.CompareExchange(ref _maxConcurrent, active, observed) != observed) { }
+            try
+            {
+                await Task.Delay(80, ct);
+                return "AR:" + text;
+            }
+            finally { Interlocked.Decrement(ref _active); }
+        }
+    }
+
+    [Fact]
+    public async Task Fair_queue_eventually_translates_every_zone_without_exceeding_two_workers()
+    {
+        var grabber = new FakeGrabber();
+        var ocr = new FakeLayoutOcr
+        {
+            Lines = new List<OcrTextLine>
+            {
+                L("Find the first key", 100, 70, 250, 20),
+                L("Open the second gate", 100, 125, 260, 20),
+                L("Talk to the guard", 100, 180, 240, 20),
+                L("Collect three coins", 100, 235, 250, 20),
+                L("Return to the village", 100, 290, 270, 20),
+            }
+        };
+        var translator = new DelayedCountingScreenTranslator();
+        var overlay = new RecordingScreenOverlay();
+        var pipeline = new ScreenPipeline(grabber, ocr,
+            new TranslationResolver(translator, new TranslationCache()), overlay,
+            () => new Rectangle(0, 0, 1920, 1080),
+            new ScreenPipelineOptions
+            {
+                Interval = TimeSpan.FromMilliseconds(15),
+                Settle = TimeSpan.FromMilliseconds(15),
+                MaxWait = TimeSpan.FromMilliseconds(60),
+                RefreshInterval = TimeSpan.FromMilliseconds(100),
+                ClearDelay = TimeSpan.FromSeconds(4),
+                MaxBlocks = 40
+            });
+        pipeline.Start();
+
+        try
+        {
+            Assert.True(await WaitUntil(() => overlay.Last?.Count == 5, 5000));
+            Assert.Equal(5, translator.Calls);
+            Assert.Equal(5, translator.Inputs.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            Assert.InRange(translator.MaxConcurrent, 1, 2);
+        }
+        finally { await pipeline.DisposeAsync(); }
+    }
+
+    private sealed class FirstCallBlockingScreenTranslator : ITranslator
+    {
+        private int _calls;
+        public readonly TaskCompletionSource FirstStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _releaseFirst = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public readonly ConcurrentQueue<string> Inputs = new();
+
+        public async Task<string> TranslateAsync(string text, CancellationToken ct)
+        {
+            Inputs.Enqueue(text);
+            if (Interlocked.Increment(ref _calls) == 1)
+            {
+                FirstStarted.TrySetResult();
+                await _releaseFirst.Task.WaitAsync(ct);
+            }
+            return "AR:" + text;
+        }
+
+        public void ReleaseFirst() => _releaseFirst.TrySetResult();
+    }
+
+    [Fact]
+    public async Task New_text_replaces_stale_pending_value_while_a_zone_is_translating()
+    {
+        var grabber = new FakeGrabber();
+        var ocr = new FakeLayoutOcr
+        {
+            Lines = new List<OcrTextLine> { L("Find the key", 100, 150, 200, 20) }
+        };
+        var translator = new FirstCallBlockingScreenTranslator();
+        var overlay = new RecordingScreenOverlay();
+        var pipeline = new ScreenPipeline(grabber, ocr,
+            new TranslationResolver(translator, new TranslationCache()), overlay,
+            () => new Rectangle(0, 0, 1920, 1080),
+            new ScreenPipelineOptions
+            {
+                Interval = TimeSpan.FromMilliseconds(15),
+                Settle = TimeSpan.FromMilliseconds(15),
+                MaxWait = TimeSpan.FromMilliseconds(60),
+                RefreshInterval = TimeSpan.FromMilliseconds(100),
+                ClearDelay = TimeSpan.FromSeconds(3)
+            });
+        pipeline.Start();
+
+        try
+        {
+            await translator.FirstStarted.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            ocr.Lines = new List<OcrTextLine> { L("Open the door", 100, 150, 220, 20) };
+            grabber.Fill = 190;
+            Assert.True(await WaitUntil(() => ocr.Calls >= 2));
+            translator.ReleaseFirst();
+            Assert.True(await WaitUntil(() => overlay.Last?.Count == 1 &&
+                overlay.Last[0].Block.Text == "Open the door" &&
+                overlay.Last[0].Arabic == "AR:Open the door", 5000));
+            Assert.Equal(new[] { "Find the key", "Open the door" }, translator.Inputs.ToArray());
+        }
+        finally
+        {
+            translator.ReleaseFirst();
+            await pipeline.DisposeAsync();
+        }
+    }
+
     private sealed class SelectiveFailTranslator : ITranslator
     {
         public volatile bool FailSecond = true;

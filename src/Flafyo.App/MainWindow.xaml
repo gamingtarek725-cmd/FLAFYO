@@ -174,6 +174,7 @@
                   <TextBlock x:Name="StatusText" Text="جاهز. حدد مكان النص ثم ابدأ الترجمة." Foreground="#F3F5F8" FontSize="15" TextWrapping="Wrap"/>
                   <TextBlock x:Name="EngineText" Style="{StaticResource WarnText}" Margin="0,8,0,0"/>
                   <TextBlock x:Name="LatencyText" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
+                  <TextBlock x:Name="QueueText" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
                   <TextBlock x:Name="LastText" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
                   <Grid Margin="0,20,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

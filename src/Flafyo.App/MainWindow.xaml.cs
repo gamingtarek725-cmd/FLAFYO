@@ -880,6 +880,10 @@ public partial class MainWindow : Window
         {
             LatencyText.Text = $"LIVE | OCR {ocrMs:0} ms | ترجمة {translationMs:0} ms | الإجمالي {totalMs:0} ms | النصوص {blocks}";
         });
+        sp.QueueMetrics += (active, queued, dropped) => Dispatcher.InvokeAsync(() =>
+        {
+            QueueText.Text = $"طابور الترجمة: {active} نشطة | {queued} منتظرة | إطارات متجاوزة: {dropped}";
+        });
         sp.Start();
         _screen = sp;
         if (!options.Continuous) sp.ScanNow();
