@@ -88,6 +88,22 @@ public class BlockBuilderTests
     }
 
     [Fact]
+    public void Short_tokens_acronyms_and_numeric_hud_text_are_filtered()
+    {
+        var blocks = BlockBuilder.Build(new[]
+        {
+            L("Yai", 100, 100, 40, 20),
+            L("RTX VSR", 100, 130, 100, 20),
+            L("PS5 PRO [4K 60Fps]", 100, 160, 220, 20),
+            L("FIRST LIGHT 007", 100, 190, 180, 20),
+            L("Ali: All we have asked in exchange for your protection", 100, 230, 420, 20),
+        });
+
+        Assert.Single(blocks);
+        Assert.StartsWith("Ali:", blocks[0].Text);
+    }
+
+    [Fact]
     public void Arabic_and_noise_are_ignored()
     {
         var blocks = BlockBuilder.Build(new[]
