@@ -264,7 +264,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
         catch (Exception ex) { _log?.Invoke("OCR failed: " + ex.Message); return; }
 
         var ocrMs = sw.Elapsed.TotalMilliseconds;
-        var blocks = BlockBuilder.Build(lines).Take(_opt.MaxBlocks).ToList();
+        var blocks = BlockBuilder.BuildForWholeScreen(lines).Take(_opt.MaxBlocks).ToList();
         try { Scanned?.Invoke(lines.Count, blocks.Count, ocrMs); } catch { }
         // A successful OCR pass is a trustworthy snapshot, including when it finds no text.
         // Black/failed captures are handled separately and retain their short grace period.
