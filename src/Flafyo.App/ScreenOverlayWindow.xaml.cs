@@ -83,11 +83,20 @@ public partial class ScreenOverlayWindow : Window
 
     private static void CopyCard(Border target, Border source)
     {
-        // A WPF element can have only one logical parent. Detach the freshly-created
-        // card content before assigning it to the persistent on-screen card.
-        var child = source.Child;
-        source.Child = null;
-        target.Child = child;
+        // Keep the existing visual child attached to its current parent. Moving a freshly
+        // created WPF child between Border instances causes logical-parent/visual-tree errors.
+        if (target.Child is TextBlock existing && source.Child is TextBlock incoming)
+        {
+            existing.Text = incoming.Text;
+            existing.TextWrapping = incoming.TextWrapping;
+            existing.FontFamily = incoming.FontFamily;
+            existing.FontSize = incoming.FontSize;
+            existing.FontWeight = incoming.FontWeight;
+            existing.Foreground = incoming.Foreground;
+            existing.TextAlignment = incoming.TextAlignment;
+            existing.Effect = incoming.Effect;
+        }
+
         target.Width = source.Width;
         target.Padding = source.Padding;
         target.CornerRadius = source.CornerRadius;
