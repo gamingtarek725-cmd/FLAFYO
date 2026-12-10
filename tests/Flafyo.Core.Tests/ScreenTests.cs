@@ -722,6 +722,51 @@ public class ScreenPipelineTests
     }
 
     [Fact]
+    public async Task A_removed_text_is_cleared_while_other_screen_text_remains()
+    {
+        var grabber = new FakeGrabber();
+        var ocr = new FakeLayoutOcr
+        {
+            Lines = new List<OcrTextLine>
+            {
+                L("Find the key", 100, 150, 200, 20),
+                L("Open the door", 100, 210, 220, 20),
+            }
+        };
+        var overlay = new RecordingScreenOverlay();
+        var pipeline = new ScreenPipeline(grabber, ocr,
+            new TranslationResolver(new FakeTranslator(), new TranslationCache()), overlay,
+            () => new Rectangle(0, 0, 1920, 1080),
+            new ScreenPipelineOptions
+            {
+                Interval = TimeSpan.FromMilliseconds(15),
+                Settle = TimeSpan.FromMilliseconds(15),
+                MaxWait = TimeSpan.FromMilliseconds(60),
+                RefreshInterval = TimeSpan.FromMilliseconds(100),
+                ClearDelay = TimeSpan.FromSeconds(3),
+            });
+        pipeline.Start();
+
+        try
+        {
+            Assert.True(await WaitUntil(() => overlay.Last?.Count == 2));
+            ocr.Lines = new List<OcrTextLine>
+            {
+                L("Find the key", 100, 150, 200, 20),
+            };
+            grabber.Fill = 190;
+
+            Assert.True(await WaitUntil(() =>
+                overlay.Last?.Count == 1 &&
+                overlay.Last[0].Block.Text == "Find the key"));
+        }
+        finally
+        {
+            await pipeline.DisposeAsync();
+        }
+    }
+
+    [Fact]
     public async Task In_on_demand_mode_nothing_happens_until_the_hotkey()
     {
         var (p, _, ocr, _, ov) = Make(continuous: false);
