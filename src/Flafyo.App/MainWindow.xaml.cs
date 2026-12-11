@@ -828,6 +828,26 @@ public partial class MainWindow : Window
             SettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 500, 2 => 220, _ => 350 })
         };
         var p = new TranslationPipeline(ocr, resolver, sink, options, s => SetStatus(s));
+
+        string lastRawLines = "";
+        ocr.RawLinesRecognized += lines =>
+        {
+            var payload = string.Join(" | ", lines.Select(line => DiagnosticText(line, 220)));
+            if (string.Equals(payload, lastRawLines, StringComparison.Ordinal)) return;
+            lastRawLines = payload;
+            AppLog.WriteOcr($"MODE=REGION RAW_LINES={lines.Count} TEXT=[{payload}]");
+        };
+
+        string lastRegionObservation = "";
+        p.OcrObserved += (regionId, raw, normalized, source, translatorInput, decision) =>
+        {
+            var entry = $"MODE=REGION DECISION={decision} RAW=[{DiagnosticText(raw, 1200)}] NORMALIZED=[{DiagnosticText(normalized, 1200)}] SOURCE=[{DiagnosticText(source, 1200)}] TRANSLATOR_INPUT=[{DiagnosticText(translatorInput, 1200)}]";
+            if (string.Equals(entry, lastRegionObservation, StringComparison.Ordinal)) return;
+            lastRegionObservation = entry;
+            AppLog.WriteOcr(entry);
+        };
+
+        AppLog.WriteOcr("SESSION_START MODE=REGION");
         p.Latency += l => Dispatcher.InvokeAsync(() =>
             LatencyText.Text = $"OCR {l.OcrMs:0} ms | ترجمة {l.TranslationMs:0} ms | الإجمالي {l.TotalMs:0} ms");
         p.Translated += (regionId, src, ar) =>
@@ -869,6 +889,25 @@ public partial class MainWindow : Window
             TextSettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 450, 2 => 180, _ => 280 }),
         };
         var sp = new ScreenPipeline(_grabber!, ocr, resolver, overlay, () => area, options, s => SetStatus(s));
+
+        string lastScreenObservation = "";
+        sp.OcrDiagnosed += (lines, blocks) =>
+        {
+            var fingerprint = string.Join("|", lines.Select(line => line.Text)) + "||" +
+                              string.Join("|", blocks.Select(block => block.Text));
+            if (string.Equals(fingerprint, lastScreenObservation, StringComparison.Ordinal)) return;
+            lastScreenObservation = fingerprint;
+
+            var rawLines = lines.Take(40).Select(line =>
+                $"({line.Box.X},{line.Box.Y},{line.Box.Width},{line.Box.Height}) {DiagnosticText(line.Text, 220)}");
+            var groupedBlocks = blocks.Take(30).Select(block =>
+                $"({block.Box.X},{block.Box.Y},{block.Box.Width},{block.Box.Height}) {block.Kind}: {DiagnosticText(block.Text, 300)}");
+            AppLog.WriteOcr(
+                $"MODE=FULLSCREEN OCR_LINES={lines.Count} BLOCKS={blocks.Count}\n" +
+                "RAW_LINES:\n" + string.Join("\n", rawLines) + "\nGROUPED_BLOCKS:\n" + string.Join("\n", groupedBlocks));
+        };
+
+        AppLog.WriteOcr("SESSION_START MODE=FULLSCREEN");
         sp.Updated += blocks =>
         {
             foreach (var b in blocks)
@@ -890,6 +929,12 @@ public partial class MainWindow : Window
         sp.Start();
         _screen = sp;
         if (!options.Continuous) sp.ScanNow();
+    }
+
+    private static string DiagnosticText(string? value, int maxLength)
+    {
+        var text = TextNormalizer.Normalize(value);
+        return text.Length <= maxLength ? text : text[..maxLength] + "…";
     }
 
     private static void AppendHistory(string src, string ar) => Task.Run(() =>

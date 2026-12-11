@@ -60,6 +60,8 @@ public sealed class TranslationPipeline : IAsyncDisposable
     private long _submitted, _stale, _restarts, _shown;
 
     public event Action<LatencyReport>? Latency;
+    /// <summary>(regionId, raw OCR, normalized OCR, source text, translator input, decision).</summary>
+    public event Action<int, string, string, string, string, string>? OcrObserved;
     /// <summary>(regionId, recognized English text, Arabic result) — for the UI and the history file.</summary>
     public event Action<int, string, string>? Translated;
 
@@ -154,7 +156,10 @@ public sealed class TranslationPipeline : IAsyncDisposable
 
             var text = TextNormalizer.Normalize(raw);
             if (!TextQuality.LooksLikeText(text) || SpeakerTextParser.IsSpeakerCue(text))
+            {
+                try { OcrObserved?.Invoke(f.RegionId, raw, text, "", "", "rejected-quality"); } catch { }
                 text = "";       // garbage and standalone speaker labels are not dialogue
+            }
             if (text.Length == 0)
             {
                 // do NOT clear at once: the text is probably still there and only this read failed
@@ -164,12 +169,17 @@ public sealed class TranslationPipeline : IAsyncDisposable
                 continue;
             }
             Volatile.Write(ref st.EmptySince, 0);
-            if (st.LastOcrText != null && TextQuality.IsJitterOf(text, st.LastOcrText)) continue;   // same text, a letter misread
+            if (st.LastOcrText != null && TextQuality.IsJitterOf(text, st.LastOcrText))
+            {
+                try { OcrObserved?.Invoke(f.RegionId, raw, text, text, "", "ignored-jitter"); } catch { }
+                continue;   // same text, a letter misread
+            }
 
             st.LastOcrText = text;
             var (version, token) = NewVersion(st);
             var sourceText = BuildJobText(st, text);
             var translationText = SpeakerTextParser.GetTranslationBody(sourceText);
+            try { OcrObserved?.Invoke(f.RegionId, raw, text, sourceText, translationText, "queued"); } catch { }
             _ = SettleAndQueueAsync(st, version, f.RegionId, sourceText, translationText, f.CapturedTicks, ocrMs, token, ct);
         }
     }

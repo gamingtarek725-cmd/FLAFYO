@@ -30,12 +30,19 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
     public bool EnhancedRecognition { get; set; }
     public int Scale { get => _scale; set => _scale = Math.Clamp(value, 1, 4); }
 
+    /// <summary>Original line-level OCR output used to diagnose character names and OCR noise in region mode.</summary>
+    public event Action<IReadOnlyList<string>>? RawLinesRecognized;
+
     public async Task<string> RecognizeAsync(Frame f, CancellationToken ct)
     {
         var (result, _) = await RunAsync(f, ct).ConfigureAwait(false);
+        var rawLines = result.Lines.Select(line => line.Text).ToArray();
+        if (rawLines.Length == 0 && !string.IsNullOrWhiteSpace(result.Text))
+            rawLines = new[] { result.Text };
+        try { RawLinesRecognized?.Invoke(rawLines); } catch { }
         return result.Lines.Count == 0
             ? result.Text
-            : RegionOcrTextBuilder.Build(result.Lines.Select(line => line.Text));
+            : RegionOcrTextBuilder.Build(rawLines);
     }
 
     public async Task<IReadOnlyList<OcrTextLine>> RecognizeLayoutAsync(Frame f, CancellationToken ct)

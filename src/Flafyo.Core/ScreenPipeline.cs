@@ -75,6 +75,8 @@ public sealed class ScreenPipeline : IAsyncDisposable
     public event Action<IReadOnlyList<TranslatedBlock>>? Updated;
     /// <summary>(text lines read by OCR, blocks after grouping, OCR milliseconds) after every scan - shows what the program really saw.</summary>
     public event Action<int, int, double>? Scanned;
+    /// <summary>Recognized OCR lines and grouped text blocks for local diagnostics.</summary>
+    public event Action<IReadOnlyList<OcrTextLine>, IReadOnlyList<ScreenBlock>>? OcrDiagnosed;
     /// <summary>Per-scan timing: OCR, translation, and total elapsed milliseconds. Useful for measuring live-mode performance on real games.</summary>
     public event Action<int, int, double, double, double>? Performance;
     /// <summary>Active translation workers, queued screen zones, and dropped capture frames.</summary>
@@ -268,6 +270,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
 
         var ocrMs = sw.Elapsed.TotalMilliseconds;
         var blocks = BlockBuilder.BuildForWholeScreen(lines).Take(_opt.MaxBlocks).ToList();
+        try { OcrDiagnosed?.Invoke(lines, blocks); } catch { }
         try { Scanned?.Invoke(lines.Count, blocks.Count, ocrMs); } catch { }
         // A successful OCR pass is a trustworthy snapshot, including when it finds no text.
         // Black/failed captures are handled separately and retain their short grace period.

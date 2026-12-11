@@ -1,5 +1,13 @@
 # FLAFYO GAME TRANSLATOR — Changelog
 
+## 0.3.15 — OCR diagnostics
+
+- Added a separate, size-bounded local OCR diagnostics log at %LOCALAPPDATA%\FLAFYO\ocr-diagnostics.log.
+- Region mode records original OCR lines, normalized text, character-name separation, filtered text, and whether text was queued, rejected, or ignored as OCR jitter.
+- Full-screen mode records OCR line fragments, their screen coordinates, and the grouped blocks sent toward translation.
+- Diagnostics are written only when the recognized content changes; error.log and translation history remain separate.
+- No capture-area, region-selection, or overlay-position behavior changed.
+
 ## 0.3.14 — OCR stability and character-name handling
 
 - Full-screen mode now waits for the same OCR text to appear in two independent scans before translating it, reducing partial-word translations.

@@ -201,7 +201,13 @@ public class PipelineBehaviorTests
             new TranslationResolver(translator, new TranslationCache()), overlay,
             new PipelineOptions { SettleDelay = TimeSpan.FromMilliseconds(10) });
         (string Source, string Arabic)? translated = null;
+        (string Raw, string Normalized, string Source, string Input, string Decision)? observed = null;
         pipeline.Translated += (_, source, arabic) => translated = (source, arabic);
+        pipeline.OcrObserved += (_, raw, normalized, source, input, decision) =>
+        {
+            if (decision == "queued")
+                observed = (raw, normalized, source, input, decision);
+        };
         ocr.ByFrame[1] = ("Arthur: Get to the gate now!", 0);
         pipeline.Start();
         pipeline.Submit(F(1, 10));
@@ -210,6 +216,12 @@ public class PipelineBehaviorTests
         Assert.Equal(new[] { "Get to the gate now!" }, translator.Inputs.ToArray());
         Assert.Equal("Arthur: Get to the gate now!", translated!.Value.Source);
         Assert.Equal("AR:Get to the gate now!", translated.Value.Arabic);
+        Assert.NotNull(observed);
+        Assert.Equal("Arthur: Get to the gate now!", observed!.Value.Raw);
+        Assert.Equal("Arthur: Get to the gate now!", observed.Value.Normalized);
+        Assert.Equal("Arthur: Get to the gate now!", observed.Value.Source);
+        Assert.Equal("Get to the gate now!", observed.Value.Input);
+        Assert.Equal("queued", observed.Value.Decision);
     }
 }
 

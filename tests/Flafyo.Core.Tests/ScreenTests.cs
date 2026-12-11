@@ -404,6 +404,57 @@ public class ScreenPipelineTests
     }
 
     [Fact]
+    public async Task Fullscreen_pipeline_reports_raw_ocr_lines_and_grouped_blocks_for_diagnostics()
+    {
+        var grabber = new FakeGrabber();
+        var ocr = new FakeLayoutOcr
+        {
+            Lines = new List<OcrTextLine>
+            {
+                L("We", 100, 150, 24, 20),
+                L("need", 135, 150, 40, 20),
+                L("to", 183, 150, 18, 20),
+                L("get", 207, 150, 30, 20),
+                L("out", 243, 150, 28, 20),
+                L("safely.", 277, 150, 52, 20),
+            }
+        };
+        var overlay = new RecordingScreenOverlay();
+        var pipeline = new ScreenPipeline(grabber, ocr,
+            new TranslationResolver(new FakeTranslator(), new TranslationCache()), overlay,
+            () => new Rectangle(0, 0, 1920, 1080),
+            new ScreenPipelineOptions
+            {
+                Interval = TimeSpan.FromMilliseconds(15),
+                Settle = TimeSpan.FromMilliseconds(15),
+                MaxWait = TimeSpan.FromMilliseconds(60),
+                RefreshInterval = TimeSpan.FromMilliseconds(120),
+                TextSettleDelay = TimeSpan.FromMilliseconds(20),
+                ClearDelay = TimeSpan.FromSeconds(3)
+            });
+        var diagnosticReady = new TaskCompletionSource<(int Lines, string Block)>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        pipeline.OcrDiagnosed += (lines, blocks) =>
+        {
+            var sentence = blocks.FirstOrDefault(block => block.Text == "We need to get out safely.");
+            if (sentence != null)
+                diagnosticReady.TrySetResult((lines.Count, sentence.Text));
+        };
+        pipeline.Start();
+
+        try
+        {
+            var diagnostic = await diagnosticReady.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal(6, diagnostic.Lines);
+            Assert.Equal("We need to get out safely.", diagnostic.Block);
+        }
+        finally
+        {
+            await pipeline.DisposeAsync();
+        }
+    }
+
+    [Fact]
     public async Task Brief_ocr_miss_does_not_immediately_clear_the_last_translation()
     {
         var (pipeline, grabber, ocr, _, overlay) = Make(clearDelay: TimeSpan.FromSeconds(2));
