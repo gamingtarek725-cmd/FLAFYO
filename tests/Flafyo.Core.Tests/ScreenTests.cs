@@ -220,8 +220,6 @@ public class ScreenPipelineTests
             new ScreenPipelineOptions
             {
                 Interval = TimeSpan.FromMilliseconds(20), Settle = TimeSpan.FromMilliseconds(80), MaxWait = TimeSpan.FromSeconds(1),
-                // Keep this shared fixture independent of the production periodic safety scan.
-                RefreshInterval = TimeSpan.FromSeconds(5),
                 ClearDelay = clearDelay ?? TimeSpan.FromMilliseconds(250), Continuous = continuous,
             });
         p.Start();
@@ -533,12 +531,13 @@ public class ScreenPipelineTests
     }
 
     [Fact]
-    public async Task An_unchanged_screen_is_not_scanned_again()
+    public async Task An_unchanged_screen_is_not_scanned_beyond_the_two_stability_reads()
     {
         var (p, _, ocr, _, ov) = Make();
         Assert.True(await WaitUntil(() => ov.Last?.Count == 3));
+        // Continuous mode confirms text on two OCR reads, then waits for the periodic refresh.
         await Task.Delay(500);
-        Assert.Equal(1, ocr.Calls);
+        Assert.Equal(2, ocr.Calls);
         await p.DisposeAsync();
     }
 
