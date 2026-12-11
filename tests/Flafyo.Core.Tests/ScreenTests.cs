@@ -220,6 +220,8 @@ public class ScreenPipelineTests
             new ScreenPipelineOptions
             {
                 Interval = TimeSpan.FromMilliseconds(20), Settle = TimeSpan.FromMilliseconds(80), MaxWait = TimeSpan.FromSeconds(1),
+                // Keep this shared fixture independent of the production periodic safety scan.
+                RefreshInterval = TimeSpan.FromSeconds(5),
                 ClearDelay = clearDelay ?? TimeSpan.FromMilliseconds(250), Continuous = continuous,
             });
         p.Start();
