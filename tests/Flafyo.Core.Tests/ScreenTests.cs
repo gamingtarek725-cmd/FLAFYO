@@ -109,6 +109,19 @@ public class BlockBuilderTests
     }
 
     [Fact]
+    public void Whole_screen_mode_rejoins_wide_word_gaps_inside_a_subtitle_row()
+    {
+        var blocks = BlockBuilder.BuildForWholeScreen(new[]
+        {
+            L("We need", 100, 100, 95, 20),
+            L("to get out safely.", 295, 100, 170, 20),
+        });
+
+        Assert.Single(blocks);
+        Assert.Equal("We need to get out safely.", blocks[0].Text);
+    }
+
+    [Fact]
     public void Whole_screen_mode_does_not_join_distant_hud_columns()
     {
         var blocks = BlockBuilder.BuildForWholeScreen(new[]
@@ -339,6 +352,50 @@ public class ScreenPipelineTests
             Assert.True(await WaitUntil(() => overlay.Last?.Count == 1 && translator.Inputs.Count == 1));
             Assert.Equal(new[] { "We need to get out safely." }, translator.Inputs.ToArray());
             Assert.Equal("AR:We need to get out safely.", overlay.Last![0].Arabic);
+        }
+        finally
+        {
+            await pipeline.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Fullscreen_translates_only_after_the_same_text_is_seen_in_a_second_ocr_scan()
+    {
+        var grabber = new FakeGrabber();
+        var ocr = new FakeLayoutOcr
+        {
+            Lines = new List<OcrTextLine> { L("We need", 100, 150, 90, 20) }
+        };
+        var translator = new RecordingScreenTranslator();
+        var overlay = new RecordingScreenOverlay();
+        var pipeline = new ScreenPipeline(grabber, ocr,
+            new TranslationResolver(translator, new TranslationCache()), overlay,
+            () => new Rectangle(0, 0, 1920, 1080),
+            new ScreenPipelineOptions
+            {
+                Interval = TimeSpan.FromMilliseconds(15),
+                Settle = TimeSpan.FromMilliseconds(15),
+                MaxWait = TimeSpan.FromMilliseconds(80),
+                RefreshInterval = TimeSpan.FromMilliseconds(180),
+                TextSettleDelay = TimeSpan.FromMilliseconds(20),
+                ClearDelay = TimeSpan.FromSeconds(3)
+            });
+        var firstScan = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        pipeline.Scanned += (_, _, _) => firstScan.TrySetResult(true);
+        pipeline.Start();
+
+        try
+        {
+            await firstScan.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            await Task.Delay(40); // allow the first partial result to be recorded as a candidate
+            const string finalText = "We need to leave now.";
+            ocr.Lines = new List<OcrTextLine> { L(finalText, 100, 150, 250, 20) };
+            grabber.Fill = 190;
+
+            Assert.True(await WaitUntil(() => translator.Inputs.Count == 1, 5000));
+            Assert.Equal(new[] { finalText }, translator.Inputs.ToArray());
+            Assert.Equal("AR:" + finalText, overlay.Last!.Single().Arabic);
         }
         finally
         {

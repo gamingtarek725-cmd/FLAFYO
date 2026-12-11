@@ -1,7 +1,7 @@
 ; Inno Setup script — builds FLAFYO-GAME-TRANSLATOR-Setup.exe (Install / Uninstall; run it again over an install to repair)
 [Setup]
 AppName=FLAFYO GAME TRANSLATOR
-AppVersion=0.3.13
+AppVersion=0.3.14
 AppPublisher=FLAFYO
 DefaultDirName={autopf}\FLAFYO Game Translator
 DefaultGroupName=FLAFYO

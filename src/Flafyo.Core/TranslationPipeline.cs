@@ -44,7 +44,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
         public int ClearScheduled;
     }
 
-    private sealed record TextJob(long Version, int RegionId, string Text, long CapturedTicks, double OcrMs);
+    private sealed record TextJob(long Version, int RegionId, string SourceText, string TranslationText, long CapturedTicks, double OcrMs);
 
     private readonly IOcrEngine _ocr;
     private readonly TranslationResolver _resolver;
@@ -153,7 +153,8 @@ public sealed class TranslationPipeline : IAsyncDisposable
             var ocrMs = sw.Elapsed.TotalMilliseconds;
 
             var text = TextNormalizer.Normalize(raw);
-            if (!TextQuality.LooksLikeText(text)) text = "";       // garbage from motion/blur counts as "no text"
+            if (!TextQuality.LooksLikeText(text) || SpeakerTextParser.IsSpeakerCue(text))
+                text = "";       // garbage and standalone speaker labels are not dialogue
             if (text.Length == 0)
             {
                 // do NOT clear at once: the text is probably still there and only this read failed
@@ -167,8 +168,9 @@ public sealed class TranslationPipeline : IAsyncDisposable
 
             st.LastOcrText = text;
             var (version, token) = NewVersion(st);
-            var jobText = BuildJobText(st, text);
-            _ = SettleAndQueueAsync(st, version, f.RegionId, jobText, f.CapturedTicks, ocrMs, token, ct);
+            var sourceText = BuildJobText(st, text);
+            var translationText = SpeakerTextParser.GetTranslationBody(sourceText);
+            _ = SettleAndQueueAsync(st, version, f.RegionId, sourceText, translationText, f.CapturedTicks, ocrMs, token, ct);
         }
     }
 
@@ -224,7 +226,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
         return jobText;
     }
 
-    private async Task SettleAndQueueAsync(RegionState st, long version, int regionId, string jobText,
+    private async Task SettleAndQueueAsync(RegionState st, long version, int regionId, string sourceText, string translationText,
         long capturedTicks, double ocrMs, CancellationToken regionTok, CancellationToken stop)
     {
         try
@@ -233,7 +235,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
             if (_opt.SettleDelay > TimeSpan.Zero)
                 await Task.Delay(_opt.SettleDelay, linked.Token).ConfigureAwait(false);
             if (VersionOf(st) != version) { Interlocked.Increment(ref _stale); return; }
-            _translateQ.Offer(new TextJob(version, regionId, jobText, capturedTicks, ocrMs));
+            _translateQ.Offer(new TextJob(version, regionId, sourceText, translationText, capturedTicks, ocrMs));
         }
         catch (OperationCanceledException) { Interlocked.Increment(ref _stale); }  // text changed while settling
         catch (Exception ex) { _log?.Invoke("Settle failed: " + ex.Message); }
@@ -254,7 +256,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
             try
             {
                 using var linked = CancellationTokenSource.CreateLinkedTokenSource(regionTok, ct);
-                result = await _resolver.ResolveAsync(job.Text, linked.Token).ConfigureAwait(false);
+                result = await _resolver.ResolveAsync(job.TranslationText, linked.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested) { Interlocked.Increment(ref _stale); continue; }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -267,12 +269,12 @@ public sealed class TranslationPipeline : IAsyncDisposable
             if (string.IsNullOrWhiteSpace(result.Text) || result.Text == st.Shown) continue; // no redundant redraw
 
             st.Shown = result.Text;
-            try { _overlay.Show(job.RegionId, result.Text, job.Text); Interlocked.Increment(ref _shown); }
+            try { _overlay.Show(job.RegionId, result.Text, job.SourceText); Interlocked.Increment(ref _shown); }
             catch (Exception ex) { _log?.Invoke($"Overlay failed: {ex.Message}"); }
 
             var total = (Stopwatch.GetTimestamp() - job.CapturedTicks) * 1000.0 / Stopwatch.Frequency;
             Latency?.Invoke(new LatencyReport(job.RegionId, job.OcrMs, sw.Elapsed.TotalMilliseconds, total, result.Instant));
-            try { Translated?.Invoke(job.RegionId, job.Text, result.Text); } catch { /* a UI subscriber must never break the worker */ }
+            try { Translated?.Invoke(job.RegionId, job.SourceText, result.Text); } catch { /* a UI subscriber must never break the worker */ }
         }
     }
 

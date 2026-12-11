@@ -1,5 +1,13 @@
 # FLAFYO GAME TRANSLATOR — Changelog
 
+## 0.3.14 — OCR stability and character-name handling
+
+- Full-screen mode now waits for the same OCR text to appear in two independent scans before translating it, reducing partial-word translations.
+- Full-screen text blocks tolerate wider same-row OCR fragments while preserving distant HUD columns.
+- Existing full-screen translations are retained across multiple missed OCR scans to reduce overlay flicker.
+- Region OCR filters recognized lines individually and preserves a standalone character name as a speaker label; only dialogue is sent to translation.
+- Region capture geometry and selection behavior are unchanged.
+
 ## v0.3.13 — Development candidate
 
 ### Whole-screen sentence grouping

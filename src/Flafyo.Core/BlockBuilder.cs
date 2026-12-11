@@ -114,10 +114,12 @@ public static class BlockBuilder
                     (last.Box.Top + last.Box.Height / 2.0));
                 double horizontalGap = line.Box.Left - last.Box.Right;
 
-                if (heightRatio < 0.72 || heightRatio > 1.38) continue;
-                if (centerDelta > height * 0.38) continue;
-                // Join fragments on the same subtitle row, but leave distant HUD labels/columns separate.
-                if (horizontalGap < -height * 0.35 || horizontalGap > height * 4.5) continue;
+                if (heightRatio < 0.60 || heightRatio > 1.65) continue;
+                if (centerDelta > height * 0.55) continue;
+                // Join fragments on the same subtitle row, including OCR chunks separated by
+                // unusually wide word spacing. Keep distant or separately capitalized HUD labels apart.
+                if (horizontalGap < -height * 0.55 || horizontalGap > height * 6.5) continue;
+                if (horizontalGap > height * 4.5 && !StartsLowercase(line.Text)) continue;
                 if (EndsCompleteSentence(last.Text)) continue;
 
                 if (centerDelta < bestCenterDelta)
@@ -140,6 +142,12 @@ public static class BlockBuilder
             merged.Add(new OcrTextLine(text, box));
         }
         return merged;
+    }
+
+    private static bool StartsLowercase(string text)
+    {
+        var firstLetter = text.FirstOrDefault(char.IsLetter);
+        return firstLetter != default && char.IsLower(firstLetter);
     }
 
     private static bool EndsCompleteSentence(string text)

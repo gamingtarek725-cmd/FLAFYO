@@ -33,7 +33,9 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
     public async Task<string> RecognizeAsync(Frame f, CancellationToken ct)
     {
         var (result, _) = await RunAsync(f, ct).ConfigureAwait(false);
-        return result.Text;
+        return result.Lines.Count == 0
+            ? result.Text
+            : RegionOcrTextBuilder.Build(result.Lines.Select(line => line.Text));
     }
 
     public async Task<IReadOnlyList<OcrTextLine>> RecognizeLayoutAsync(Frame f, CancellationToken ct)
@@ -60,7 +62,7 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
             foreach (var w in words)
             {
                 // a big horizontal gap means another column / another UI element on the same row
-                if (seg.Count > 0 && w.X - (seg[^1].X + seg[^1].W) > lineH * 1.8) Flush();
+                if (seg.Count > 0 && w.X - (seg[^1].X + seg[^1].W) > lineH * 2.8) Flush();
                 seg.Add(w);
             }
             Flush();

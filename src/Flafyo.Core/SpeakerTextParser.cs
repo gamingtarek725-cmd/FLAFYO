@@ -33,6 +33,21 @@ public static class SpeakerTextParser
     public static bool HasSpeakerPrefix(string? sourceText) =>
         TryGetSpeakerName(sourceText, out _);
 
+    /// <summary>Returns only dialogue text when OCR recognized a "Speaker: dialogue" prefix.</summary>
+    public static string GetTranslationBody(string? sourceText)
+    {
+        if (string.IsNullOrWhiteSpace(sourceText)) return "";
+        var match = Prefix.Match(sourceText);
+        if (!match.Success) return sourceText.Trim();
+
+        var candidate = match.Groups["name"].Value.Trim();
+        if (candidate.Length is < 2 or > 36 || NonSpeakerLabels.Contains(candidate))
+            return sourceText.Trim();
+
+        var body = match.Groups["body"].Value.Trim();
+        return body.Length > 0 ? body : sourceText.Trim();
+    }
+
     public static bool TryGetSpeakerName(string? sourceText, out string speakerName)
     {
         speakerName = "";

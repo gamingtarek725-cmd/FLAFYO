@@ -14,7 +14,7 @@ public sealed class ScreenPipelineOptions
     /// <summary>Keep the last good translation through intermittent OCR misses caused by animation or blur.</summary>
     public TimeSpan ClearDelay { get; init; } = TimeSpan.FromSeconds(6);
     /// <summary>Periodic OCR safety scan to catch small text changes missed by pixel-difference detection.</summary>
-    public TimeSpan RefreshInterval { get; init; } = TimeSpan.FromMilliseconds(1500);
+    public TimeSpan RefreshInterval { get; init; } = TimeSpan.FromMilliseconds(650);
     /// <summary>Wait for OCR text to stop changing before sending it to the translator.</summary>
     public TimeSpan TextSettleDelay { get; init; } = TimeSpan.FromMilliseconds(250);
     /// <summary>false = scan only when <see cref="ScreenPipeline.ScanNow"/> is called (hotkey).</summary>
@@ -61,6 +61,9 @@ public sealed class ScreenPipeline : IAsyncDisposable
         public required string Arabic { get; set; }
         public long LastChangedTicks { get; set; }
         public long MissingSinceTicks { get; set; }
+        public string? CandidateText { get; set; }
+        public int StableReadCount { get; set; }
+        public int MissingReadCount { get; set; }
         public string? PendingText { get; set; }
         public string? TranslatedSourceText { get; set; }
         public bool IsQueued { get; set; }
@@ -290,15 +293,31 @@ public sealed class ScreenPipeline : IAsyncDisposable
                 {
                     claimedZones.Add(zone);
                     zone.MissingSinceTicks = 0;
+                    zone.MissingReadCount = 0;
                     var currentText = TextNormalizer.Normalize(block.Text);
-                    // Do not enqueue the same changed text repeatedly while it is translating.
-                    if (string.Equals(zone.PendingText, currentText, StringComparison.OrdinalIgnoreCase))
+                    bool sameCandidate = string.Equals(zone.CandidateText, currentText, StringComparison.OrdinalIgnoreCase)
+                        || (zone.CandidateText != null && TextQuality.IsJitterOf(zone.CandidateText, currentText));
+                    if (sameCandidate)
+                    {
+                        zone.StableReadCount++;
+                    }
+                    else
+                    {
+                        // A new or partial OCR string invalidates any older in-flight translation.
+                        zone.CandidateText = currentText;
+                        zone.StableReadCount = 1;
+                        zone.PendingText = null;
+                        zone.LastChangedTicks = nowTicks;
+                    }
+
+                    string stableText = zone.CandidateText ?? currentText;
+                    if (string.Equals(zone.PendingText, stableText, StringComparison.OrdinalIgnoreCase))
                     {
                         zone.Block = block;
                         continue;
                     }
 
-                    if (string.Equals(zone.TranslatedSourceText, currentText, StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(zone.TranslatedSourceText, stableText, StringComparison.OrdinalIgnoreCase))
                     {
                         // If the scene returns to a previously translated value, cancel obsolete queued text.
                         zone.PendingText = null;
@@ -307,8 +326,14 @@ public sealed class ScreenPipeline : IAsyncDisposable
                         zone.Block = block;
                         continue;
                     }
+
                     zone.Block = block;
-                    zone.PendingText = currentText;
+                    // Require the same OCR text in two independent scans. A short debounce alone
+                    // cannot prove stability when OCR refreshes much less often.
+                    if (zone.StableReadCount < 2)
+                        continue;
+
+                    zone.PendingText = stableText;
                     zone.LastChangedTicks = nowTicks;
                     EnqueueTranslationLocked(zone);
                 }
@@ -319,12 +344,13 @@ public sealed class ScreenPipeline : IAsyncDisposable
                     {
                         Block = block,
                         Arabic = "",
-                        PendingText = currentText,
+                        CandidateText = currentText,
+                        StableReadCount = 1,
                         LastChangedTicks = nowTicks
                     };
                     _zones.Add(zone);
                     claimedZones.Add(zone);
-                    EnqueueTranslationLocked(zone);
+                    // The first sighting is only a candidate; a second matching OCR scan confirms it.
                 }
             }
 
@@ -337,11 +363,11 @@ public sealed class ScreenPipeline : IAsyncDisposable
             foreach (var missingZone in missingZones)
             {
                 if (missingZone.MissingSinceTicks == 0)
-                {
                     missingZone.MissingSinceTicks = nowTicks;
-                    continue;
-                }
-                if (Seconds(missingZone.MissingSinceTicks, nowTicks) < 1.2)
+                missingZone.MissingReadCount++;
+                double missingGrace = Math.Max(2.0, _opt.RefreshInterval.TotalSeconds * 3.0);
+                if (missingZone.MissingReadCount < 3 ||
+                    Seconds(missingZone.MissingSinceTicks, nowTicks) < missingGrace)
                     continue;
                 if (!string.IsNullOrWhiteSpace(missingZone.Arabic))
                     overlayChanged = true;
