@@ -129,6 +129,11 @@ public partial class MainWindow : Window
         Width = Math.Min(Width, work.Width - 20);
         Height = Math.Min(Height, work.Height - 20);
         LoadAiSettingsIntoUi();
+        // AI integration is intentionally disabled until its Coming Soon release.
+        _settings.UseAiApi = false;
+        UseAiBox.IsChecked = false;
+        _settings.Save();
+        AiStatusText.Text = "COMING SOON — ربط الذكاء الاصطناعي غير متاح في هذا الإصدار.";
         _ready = true;
         ApplyModeControls();
         UpdatePackStatus();
@@ -307,33 +312,22 @@ public partial class MainWindow : Window
 
     private AiApiTranslator? BuildAiTranslator(out string? error)
     {
-        error = null;
-        var key = AiKeyBox.Password.Trim(); var model = AiModelBox.Text.Trim();
-        if (key.Length == 0) { error = "حط مفتاح API الأول."; return null; }
-        if (model.Length == 0) { error = "حط اسم النموذج اللي عايز تستخدمه."; return null; }
-        var provider = AiProviderBox.SelectedIndex == 1 ? AiProvider.Anthropic : AiProvider.OpenAiCompatible;
-        return new AiApiTranslator(provider, key, model, AiUrlBox.Text.Trim());
+        error = "ميزة الذكاء الاصطناعي ستتوفر في إصدار قادم.";
+        return null;
     }
 
-    private async void AiTest_Click(object sender, RoutedEventArgs e)
+    private void AiTest_Click(object sender, RoutedEventArgs e)
     {
-        SaveAiSettings();
-        using var tr = BuildAiTranslator(out var error);
-        if (tr == null) { AiStatusText.Text = "⚠️ " + error; return; }
-        AiStatusText.Text = "جاري الاختبار…";
-        try
-        {
-            var result = await tr.TranslateAsync("Hello, traveler.", CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(30));
-            _aiTested = !string.IsNullOrWhiteSpace(result);
-            AiStatusText.Text = _aiTested ? $"✅ الاتصال شغّال. مثال: «{result}»" : "⚠️ الخدمة رجّعت رد فاضي.";
-        }
-        catch (Exception ex) { _aiTested = false; AiStatusText.Text = "⚠️ فشل الاتصال: " + ex.Message; }
+        AiStatusText.Text = "COMING SOON — اختبار الاتصال غير متاح حاليًا.";
     }
 
     private void UseAi_Changed(object sender, RoutedEventArgs e)
     {
         if (!_ready) return;
-        _settings.UseAiApi = UseAiBox.IsChecked == true; _settings.Save();
+        _settings.UseAiApi = false;
+        UseAiBox.IsChecked = false;
+        _settings.Save();
+        AiStatusText.Text = "COMING SOON — استخدام AI غير متاح حاليًا.";
         if (_settings.UseAiApi && !_aiTested) AiStatusText.Text = "اضغط «اربط الحساب واختبر الاتصال» الأول عشان تتأكد إنه شغال.";
     }
 
@@ -643,13 +637,13 @@ public partial class MainWindow : Window
     {
         int w = GetSystemMetrics(0), h = GetSystemMetrics(1);
         var heading = new ScreenBlock(" ", new System.Drawing.Rectangle(w / 2 - 300, h / 3, 360, 40), BlockKind.Heading, 34);
-        var body1 = new ScreenBlock(" ", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 56, 420, 26), BlockKind.Body, 22);
-        var body2 = new ScreenBlock(" ", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 90, 420, 26), BlockKind.Body, 22);
+        var body1 = new ScreenBlock("Tommy: We need to move now.", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 56, 420, 26), BlockKind.Body, 22);
+        var body2 = new ScreenBlock("Find the exit before they return.", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 90, 420, 26), BlockKind.Body, 22);
         var sample = new List<TranslatedBlock>
         {
             new(heading, "المهام المطلوبة"),
-            new(body1, "اعثر على المفتاح الذهبي"),
-            new(body2, "تحدث مع الحارس عند البوابة"),
+            new(body1, "لازم نتحرك دلوقتي."),
+            new(body2, "اعثر على المخرج قبل عودتهم."),
         };
         var win = EnsureScreenWindow();
         win.ShowBlocks(sample, new System.Drawing.Rectangle(0, 0, w, h), _settings.Style);
@@ -797,7 +791,8 @@ public partial class MainWindow : Window
 
     private void StartTranslation()
     {
-        if (_pipeline != null || _screen != null) return;
+        if (_closeRequested || _windowClosed || _stopTask is { IsCompleted: false } ||
+            _pipeline != null || _screen != null) return;
         bool screen = ScreenMode;
         if (!screen && (Region.Width < 20 || Region.Height < 10)) { StatusText.Text = "اختر منطقة النص أولًا (الزر الأول)"; return; }
 
@@ -833,6 +828,26 @@ public partial class MainWindow : Window
             SettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 500, 2 => 220, _ => 350 })
         };
         var p = new TranslationPipeline(ocr, resolver, sink, options, s => SetStatus(s));
+
+        string lastRawLines = "";
+        ocr.RawLinesRecognized += lines =>
+        {
+            var payload = string.Join(" | ", lines.Select(line => DiagnosticText(line, 220)));
+            if (string.Equals(payload, lastRawLines, StringComparison.Ordinal)) return;
+            lastRawLines = payload;
+            AppLog.WriteOcr($"MODE=REGION RAW_LINES={lines.Count} TEXT=[{payload}]");
+        };
+
+        string lastRegionObservation = "";
+        p.OcrObserved += (regionId, raw, normalized, source, translatorInput, decision) =>
+        {
+            var entry = $"MODE=REGION DECISION={decision} RAW=[{DiagnosticText(raw, 1200)}] NORMALIZED=[{DiagnosticText(normalized, 1200)}] SOURCE=[{DiagnosticText(source, 1200)}] TRANSLATOR_INPUT=[{DiagnosticText(translatorInput, 1200)}]";
+            if (string.Equals(entry, lastRegionObservation, StringComparison.Ordinal)) return;
+            lastRegionObservation = entry;
+            AppLog.WriteOcr(entry);
+        };
+
+        AppLog.WriteOcr("SESSION_START MODE=REGION");
         p.Latency += l => Dispatcher.InvokeAsync(() =>
             LatencyText.Text = $"OCR {l.OcrMs:0} ms | ترجمة {l.TranslationMs:0} ms | الإجمالي {l.TotalMs:0} ms");
         p.Translated += (regionId, src, ar) =>
@@ -869,9 +884,30 @@ public partial class MainWindow : Window
             Interval = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 550, 2 => 250, _ => 350 }),
             Settle = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 350, 2 => 180, _ => 250 }),
             MaxWait = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 1600, 2 => 800, _ => 1100 }),
+            RefreshInterval = TimeSpan.FromMilliseconds(650),
             ClearDelay = TimeSpan.FromSeconds(6),
+            TextSettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 450, 2 => 180, _ => 280 }),
         };
         var sp = new ScreenPipeline(_grabber!, ocr, resolver, overlay, () => area, options, s => SetStatus(s));
+
+        string lastScreenObservation = "";
+        sp.OcrDiagnosed += (lines, blocks) =>
+        {
+            var fingerprint = string.Join("|", lines.Select(line => line.Text)) + "||" +
+                              string.Join("|", blocks.Select(block => block.Text));
+            if (string.Equals(fingerprint, lastScreenObservation, StringComparison.Ordinal)) return;
+            lastScreenObservation = fingerprint;
+
+            var rawLines = lines.Take(40).Select(line =>
+                $"({line.Box.X},{line.Box.Y},{line.Box.Width},{line.Box.Height}) {DiagnosticText(line.Text, 220)}");
+            var groupedBlocks = blocks.Take(30).Select(block =>
+                $"({block.Box.X},{block.Box.Y},{block.Box.Width},{block.Box.Height}) {block.Kind}: {DiagnosticText(block.Text, 300)}");
+            AppLog.WriteOcr(
+                $"MODE=FULLSCREEN OCR_LINES={lines.Count} BLOCKS={blocks.Count}\n" +
+                "RAW_LINES:\n" + string.Join("\n", rawLines) + "\nGROUPED_BLOCKS:\n" + string.Join("\n", groupedBlocks));
+        };
+
+        AppLog.WriteOcr("SESSION_START MODE=FULLSCREEN");
         sp.Updated += blocks =>
         {
             foreach (var b in blocks)
@@ -886,9 +922,19 @@ public partial class MainWindow : Window
         {
             LatencyText.Text = $"LIVE | OCR {ocrMs:0} ms | ترجمة {translationMs:0} ms | الإجمالي {totalMs:0} ms | النصوص {blocks}";
         });
+        sp.QueueMetrics += (active, queued, dropped) => Dispatcher.InvokeAsync(() =>
+        {
+            QueueText.Text = $"طابور الترجمة: {active} نشطة | {queued} منتظرة | إطارات متجاوزة: {dropped}";
+        });
         sp.Start();
         _screen = sp;
         if (!options.Continuous) sp.ScanNow();
+    }
+
+    private static string DiagnosticText(string? value, int maxLength)
+    {
+        var text = TextNormalizer.Normalize(value);
+        return text.Length <= maxLength ? text : text[..maxLength] + "…";
     }
 
     private static void AppendHistory(string src, string ar) => Task.Run(() =>
@@ -904,7 +950,24 @@ public partial class MainWindow : Window
 
     private async void Stop_Click(object sender, RoutedEventArgs e) => await StopAsync();
 
-    private async Task StopAsync()
+    // Concurrent Stop button / window-close requests must await the same shutdown operation.
+    // The previous implementation nulled worker fields before awaiting disposal, so a second
+    // caller could return early while the first stop was still draining its workers.
+    private Task? _stopTask;
+
+    private Task StopAsync()
+    {
+        if (_stopTask is { IsCompleted: false })
+        {
+            AppLog.Write("StopFlow: joining an existing stop operation.");
+            return _stopTask;
+        }
+
+        _stopTask = StopCoreAsync();
+        return _stopTask;
+    }
+
+    private async Task StopCoreAsync()
     {
         var c = _capture; var p = _pipeline; var s = _screen; var g = _grabber;
         _capture = null; _pipeline = null; _screen = null; _grabber = null;
@@ -924,24 +987,95 @@ public partial class MainWindow : Window
         UpdatePackStatus();
     }
 
-    private bool _closeAfterStop;
+    private bool _closeRequested;
+    private bool _allowClose;
+    private bool _closeFinalizerQueued;
+    private bool _windowClosed;
 
-    protected override async void OnClosing(CancelEventArgs e)
+    protected override void OnClosing(CancelEventArgs e)
     {
-        if (!_closeAfterStop)
+        AppLog.Write($"CloseFlow: OnClosing allow={_allowClose}, requested={_closeRequested}, finalizerQueued={_closeFinalizerQueued}.");
+        if (_allowClose)
         {
-            e.Cancel = true;
-            _closeAfterStop = true;
-            try { await StopAsync(); }
-            catch (Exception ex) { AppLog.Write(ex); }
-            Close();
+            base.OnClosing(e);
             return;
         }
-        base.OnClosing(e);
+
+        // Cancel the current WPF close cycle. Worker shutdown is asynchronous and a second
+        // Close() must only be issued from a later dispatcher turn, after this event unwinds.
+        e.Cancel = true;
+        if (_closeRequested)
+        {
+            AppLog.Write("CloseFlow: duplicate close request ignored; shutdown is already running.");
+            return;
+        }
+
+        _closeRequested = true;
+        IsEnabled = false; // Prevent a new Start/Stop action while the close sequence drains.
+        _watcher.Stop();
+        StatusText.Text = "جاري إيقاف الترجمة وإغلاق FLAFYO...";
+        AppLog.Write("CloseFlow: stopping capture and translation workers before closing.");
+        _ = CloseAfterStopAsync();
+    }
+
+    private async Task CloseAfterStopAsync()
+    {
+        try
+        {
+            await StopAsync();
+            AppLog.Write("CloseFlow: worker shutdown completed.");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("CloseFlow: worker shutdown failed; continuing with final close. " + ex);
+        }
+
+        QueueFinalClose(DispatcherPriority.ApplicationIdle, retry: false);
+    }
+
+    private void QueueFinalClose(DispatcherPriority priority, bool retry)
+    {
+        if (_windowClosed) return;
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+        {
+            AppLog.Write("CloseFlow: dispatcher is shutting down; final close callback was not queued.");
+            return;
+        }
+        if (_closeFinalizerQueued) return;
+
+        _closeFinalizerQueued = true;
+        // Do not await an InvokeAsync continuation here. BeginInvoke at ApplicationIdle ensures
+        // the first Closing/InternalClose stack has fully returned before Close() is attempted.
+        Dispatcher.BeginInvoke(priority, new Action(() =>
+        {
+            _closeFinalizerQueued = false;
+            if (_windowClosed) return;
+
+            _allowClose = true;
+            AppLog.Write($"CloseFlow: invoking final Close at dispatcher priority {priority}.");
+            try
+            {
+                Close();
+                if (!_windowClosed)
+                {
+                    _allowClose = false;
+                    AppLog.Write("CloseFlow: Close returned without OnClosed; scheduling one SystemIdle retry.");
+                    if (!retry) QueueFinalClose(DispatcherPriority.SystemIdle, retry: true);
+                }
+            }
+            catch (Exception ex)
+            {
+                _allowClose = false;
+                AppLog.Write("CloseFlow: final Close threw an exception. " + ex);
+                if (!retry) QueueFinalClose(DispatcherPriority.SystemIdle, retry: true);
+                else AppLog.Write("CloseFlow: final SystemIdle retry also failed.");
+            }
+        }));
     }
 
     protected override void OnClosed(EventArgs e)
     {
+        _windowClosed = true;
         _watcher.Stop();
         if (WindowState == WindowState.Normal && ActualWidth > 0)
         {

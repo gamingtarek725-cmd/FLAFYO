@@ -122,12 +122,18 @@ jobs:
           python scripts/generate_app_icon.py
       - name: Build EXE
         run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
-      - name: SHA256
-        run: Get-FileHash publish/FLAFYO.GameTranslator.exe -Algorithm SHA256 | Format-List
+      - name: SHA256 portable application
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash publish/FLAFYO.GameTranslator.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  FLAFYO.GameTranslator.exe" | Set-Content publish/FLAFYO.GameTranslator.exe.sha256 -Encoding ascii
+          Write-Host "Portable EXE SHA256: $hash"
       - uses: actions/upload-artifact@v4
         with:
           name: FLAFYO-GAME-TRANSLATOR
-          path: publish/FLAFYO.GameTranslator.exe
+          path: |
+            publish/FLAFYO.GameTranslator.exe
+            publish/FLAFYO.GameTranslator.exe.sha256
       - name: Build installer (Setup.exe)
         shell: pwsh
         run: |
@@ -174,3 +180,65 @@ jobs:
           "FLAFYO_HEAVY_MODEL_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Real heavy translation test (required)
         run: dotnet test tests/Flafyo.Core.Tests -c Release --filter "FullyQualifiedName~OnnxNllbHeavyIntegration" --logger "console;verbosity=detailed"
+
+  publish-preview:
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/feature/brand-and-coming-soon' &&
+      github.event.head_commit.message == 'chore(release): publish v0.3.6 preview'
+    needs:
+      - windows
+      - madlad-contract
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download validated application artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: FLAFYO-*
+          path: release-assets
+          merge-multiple: true
+      - name: Verify release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s release-assets/FLAFYO.GameTranslator.exe
+          test -s release-assets/FLAFYO.GameTranslator.exe.sha256
+          test -s release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe
+          test -s release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256
+      - name: Publish v0.3.6 public preview
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.6
+          target_commitish: ${{ github.sha }}
+          name: FLAFYO GAME TRANSLATOR v0.3.6 Preview
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          body: |
+            ## FLAFYO v0.3.6 — Public Preview
+
+            This is a development preview for public testing, not a stable release.
+
+            ### Improvements
+            - Persistent FIFO translation workers prevent screen zones from being starved when several translations are active.
+            - New OCR text replaces stale pending text for the same screen zone.
+            - Overlay updates reject outdated results so older translations cannot replace newer screen content.
+            - Empty or failed translation results can be retried.
+            - Queue diagnostics report active workers, waiting zones, and skipped capture frames.
+
+            ### Current limitations
+            - Compatibility with every game and fullscreen mode has not been verified on real gameplay systems.
+            - Keyboard, mouse, and controller input passthrough must still be checked in the target game.
+            - AI translation, game-file translation, and FLAFYO Island remain disabled / Coming Soon.
+            - The MADLAD 3B model is not enabled as a working translation engine.
+
+            The installer is the recommended download. The portable EXE is provided as an alternative.
+          files: |
+            release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe
+            release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256
+            release-assets/FLAFYO.GameTranslator.exe
+            release-assets/FLAFYO.GameTranslator.exe.sha256
+          fail_on_unmatched_files: true

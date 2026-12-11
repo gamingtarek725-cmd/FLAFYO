@@ -30,10 +30,19 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
     public bool EnhancedRecognition { get; set; }
     public int Scale { get => _scale; set => _scale = Math.Clamp(value, 1, 4); }
 
+    /// <summary>Original line-level OCR output used to diagnose character names and OCR noise in region mode.</summary>
+    public event Action<IReadOnlyList<string>>? RawLinesRecognized;
+
     public async Task<string> RecognizeAsync(Frame f, CancellationToken ct)
     {
         var (result, _) = await RunAsync(f, ct).ConfigureAwait(false);
-        return result.Text;
+        var rawLines = result.Lines.Select(line => line.Text).ToArray();
+        if (rawLines.Length == 0 && !string.IsNullOrWhiteSpace(result.Text))
+            rawLines = new[] { result.Text };
+        try { RawLinesRecognized?.Invoke(rawLines); } catch { }
+        return result.Lines.Count == 0
+            ? result.Text
+            : RegionOcrTextBuilder.Build(rawLines);
     }
 
     public async Task<IReadOnlyList<OcrTextLine>> RecognizeLayoutAsync(Frame f, CancellationToken ct)
@@ -60,7 +69,7 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
             foreach (var w in words)
             {
                 // a big horizontal gap means another column / another UI element on the same row
-                if (seg.Count > 0 && w.X - (seg[^1].X + seg[^1].W) > lineH * 1.8) Flush();
+                if (seg.Count > 0 && w.X - (seg[^1].X + seg[^1].W) > lineH * 2.8) Flush();
                 seg.Add(w);
             }
             Flush();

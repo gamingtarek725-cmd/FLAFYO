@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Text.RegularExpressions;
 
 namespace Flafyo.Core;
 
@@ -26,7 +27,7 @@ public static class BlockBuilder
         foreach (var l in lines)
         {
             var t = TextNormalizer.Normalize(l.Text);
-            if (!TextQuality.LooksLikeText(t) || HasArabic(t) || IsOverlayBrandText(t) || l.Box.Height < o.MinLineHeight) continue;
+            if ((!TextQuality.LooksLikeText(t) && !SpeakerTextParser.IsSpeakerCue(t)) || HasArabic(t) || IsOverlayBrandText(t) || l.Box.Height < o.MinLineHeight) continue;
             kept.Add((t, l.Box));
         }
         if (kept.Count == 0) return new List<ScreenBlock>();
@@ -50,7 +51,7 @@ public static class BlockBuilder
                 int overlap = Math.Min(line.Box.Right, last.Box.Right) - Math.Max(line.Box.Left, last.Box.Left);
                 bool overlapping = overlap >= 0.5 * Math.Min(line.Box.Width, last.Box.Width);
                 if (!leftAligned && !overlapping) continue;
-                if (!ContinuesSentence(last.Text, line.Text)) continue;                   // list items / new sentences stay separate
+                if (!SpeakerTextParser.IsSpeakerCue(last.Text) && !ContinuesSentence(last.Text, line.Text)) continue; // speaker cue may precede an uppercase dialogue line
                 if (gap < bestGap) { bestGap = gap; best = g; }
             }
             if (best != null) best.Add(line); else groups.Add(new() { line });
@@ -70,12 +71,90 @@ public static class BlockBuilder
             double avgH = g.Average(l => (double)l.Box.Height);
             int words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
 
-            bool heading = avgH >= median * o.HeadingFactor
+            bool hasSpeaker = SpeakerTextParser.HasSpeakerPrefix(text);
+            bool heading = !hasSpeaker && (avgH >= median * o.HeadingFactor
                 || (g.Count == 1 && words <= 5 && IsAllCaps(text) && avgH >= median * 0.95)
-                || (g.Count == 1 && words <= 4 && text.EndsWith(':'));
+                || (g.Count == 1 && words <= 4 && text.EndsWith(':')));
             blocks.Add(new ScreenBlock(text, box, heading ? BlockKind.Heading : BlockKind.Body, avgH));
         }
         return blocks;
+    }
+
+    /// <summary>
+    /// Whole-screen OCR may return a subtitle as several same-row fragments. Join those fragments
+    /// before text-quality filtering so short words are not discarded and the sentence is translated once.
+    /// The default Build() path remains unchanged for region mode.
+    /// </summary>
+    public static List<ScreenBlock> BuildForWholeScreen(IReadOnlyList<OcrTextLine> lines, BlockOptions? options = null)
+    {
+        return Build(MergeHorizontalFragments(lines), options);
+    }
+
+    private static IReadOnlyList<OcrTextLine> MergeHorizontalFragments(IReadOnlyList<OcrTextLine> lines)
+    {
+        var ordered = lines
+            .Where(line => !string.IsNullOrWhiteSpace(line.Text) && line.Box.Width > 0 && line.Box.Height > 0)
+            .OrderBy(line => line.Box.Top + line.Box.Height / 2.0)
+            .ThenBy(line => line.Box.Left)
+            .ToList();
+
+        var rows = new List<List<OcrTextLine>>();
+        foreach (var line in ordered)
+        {
+            List<OcrTextLine>? bestRow = null;
+            double bestCenterDelta = double.MaxValue;
+
+            foreach (var row in rows)
+            {
+                var last = row[^1];
+                double height = Math.Max(last.Box.Height, line.Box.Height);
+                double heightRatio = line.Box.Height / (double)Math.Max(1, last.Box.Height);
+                double centerDelta = Math.Abs(
+                    (line.Box.Top + line.Box.Height / 2.0) -
+                    (last.Box.Top + last.Box.Height / 2.0));
+                double horizontalGap = line.Box.Left - last.Box.Right;
+
+                if (heightRatio < 0.60 || heightRatio > 1.65) continue;
+                if (centerDelta > height * 0.55) continue;
+                // Join fragments on the same subtitle row, including OCR chunks separated by
+                // unusually wide word spacing. Keep distant or separately capitalized HUD labels apart.
+                if (horizontalGap < -height * 0.55 || horizontalGap > height * 6.5) continue;
+                if (horizontalGap > height * 4.5 && !StartsLowercase(line.Text)) continue;
+                if (EndsCompleteSentence(last.Text)) continue;
+
+                if (centerDelta < bestCenterDelta)
+                {
+                    bestCenterDelta = centerDelta;
+                    bestRow = row;
+                }
+            }
+
+            if (bestRow == null) rows.Add(new List<OcrTextLine> { line });
+            else bestRow.Add(line);
+        }
+
+        var merged = new List<OcrTextLine>(rows.Count);
+        foreach (var row in rows)
+        {
+            string text = TextNormalizer.Normalize(string.Join(" ", row.Select(part => part.Text)));
+            var box = row[0].Box;
+            foreach (var part in row.Skip(1)) box = Rectangle.Union(box, part.Box);
+            merged.Add(new OcrTextLine(text, box));
+        }
+        return merged;
+    }
+
+    private static bool StartsLowercase(string text)
+    {
+        var firstLetter = text.FirstOrDefault(char.IsLetter);
+        return firstLetter != default && char.IsLower(firstLetter);
+    }
+
+    private static bool EndsCompleteSentence(string text)
+    {
+        var trimmed = text.TrimEnd(" \"'”’)]".ToCharArray());
+        return trimmed.EndsWith('.') || trimmed.EndsWith('!') ||
+               trimmed.EndsWith('?') || trimmed.EndsWith('…');
     }
 
     /// <summary>The next line continues the previous one only if the previous line is unfinished and the next starts in lower case.</summary>
@@ -87,8 +166,12 @@ public static class BlockBuilder
 
     // The overlay is now intentionally visible to OBS/display capture. Ignore its own English brand label
     // so whole-screen OCR does not translate FLAFYO's UI back onto itself.
+    private static readonly Regex OverlayMetricPattern = new(
+        @"(?:LIVE\s+)?I?\s*OCR\s+\d{1,4}\s*MS",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     private static bool IsOverlayBrandText(string s) =>
-        s.Contains("FLAFYO", StringComparison.OrdinalIgnoreCase);
+        s.Contains("FLAFYO", StringComparison.OrdinalIgnoreCase) || OverlayMetricPattern.IsMatch(s);
 
     private static bool HasArabic(string s) => s.Count(c => c >= '\u0600' && c <= '\u06FF') > s.Length * 0.3;
 

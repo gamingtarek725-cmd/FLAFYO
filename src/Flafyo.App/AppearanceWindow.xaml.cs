@@ -34,9 +34,11 @@ public partial class AppearanceWindow : Window
         FillColors(BackColorBox, BackColors);
         FillColors(BorderColorBox, TextColors);
         FillColors(HeadingColorBox, TextColors);
+        FillColors(SpeakerColorBox, TextColors);
         LoadFromStyle();
         _loading = false;
-        Loaded += (_, _) => _preview();
+        UpdateLivePreview();
+        Loaded += (_, _) => { UpdateLivePreview(); _preview(); };
     }
 
     private static SolidColorBrush Brush(string hex)
@@ -101,6 +103,7 @@ public partial class AppearanceWindow : Window
         HideSlider.Value = _s.AutoHideSeconds;
         OriginalCheck.IsChecked = _s.ShowOriginal;
         SelectColor(HeadingColorBox, _s.HeadingTextColor);
+        SelectColor(SpeakerColorBox, _s.SpeakerTextColor);
         HeadingScaleSlider.Value = _s.HeadingScalePercent;
         HeadingBoldCheck.IsChecked = _s.HeadingBold;
         AutoFitCheck.IsChecked = _s.AutoFit;
@@ -124,6 +127,7 @@ public partial class AppearanceWindow : Window
         _s.AutoHideSeconds = (int)HideSlider.Value;
         _s.ShowOriginal = OriginalCheck.IsChecked == true;
         _s.HeadingTextColor = ColorOf(HeadingColorBox, _s.HeadingTextColor);
+        _s.SpeakerTextColor = ColorOf(SpeakerColorBox, _s.SpeakerTextColor);
         _s.HeadingScalePercent = (int)HeadingScaleSlider.Value;
         _s.HeadingBold = HeadingBoldCheck.IsChecked == true;
         _s.AutoFit = AutoFitCheck.IsChecked == true;
@@ -140,11 +144,73 @@ public partial class AppearanceWindow : Window
         AreaButton.IsEnabled = true;
     }
 
+    private static SolidColorBrush PreviewBrush(string hex, int opacity = 100)
+    {
+        try
+        {
+            var color = (Color)ColorConverter.ConvertFromString(hex);
+            color.A = (byte)(255 * Math.Clamp(opacity, 0, 100) / 100);
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+        catch { return Brushes.White; }
+    }
+
+    private void UpdateLivePreview()
+    {
+        try
+        {
+            FontFamily family;
+            try { family = new FontFamily(_s.FontFamily); }
+            catch { family = new FontFamily("Segoe UI"); }
+
+            PreviewCard.Background = PreviewBrush(_s.BackColor, _s.BackOpacity);
+            PreviewCard.BorderBrush = PreviewBrush(_s.BorderColor);
+            PreviewCard.BorderThickness = _s.Border ? new Thickness(1) : new Thickness(0);
+
+            PreviewText.Inlines.Clear();
+            PreviewText.FontFamily = family;
+            // With AutoFit enabled, the real overlay derives size from the source line height.
+            PreviewText.FontSize = _s.AutoFit ? 24 : Math.Clamp(_s.FontSize, 10, 64);
+            PreviewText.FontWeight = _s.Bold ? FontWeights.Bold : FontWeights.Normal;
+            PreviewText.TextAlignment = _s.Align switch
+            {
+                1 => TextAlignment.Center,
+                2 => TextAlignment.Right,
+                _ => TextAlignment.Left
+            };
+            PreviewText.Effect = _s.Shadow
+                ? new System.Windows.Media.Effects.DropShadowEffect
+                {
+                    Color = Colors.Black, BlurRadius = 4, ShadowDepth = 1.2, Opacity = 0.9
+                }
+                : null;
+            PreviewText.Inlines.Add(new System.Windows.Documents.Run("Tommy: ")
+            {
+                Foreground = PreviewBrush(_s.SpeakerTextColor),
+                FontWeight = FontWeights.Bold
+            });
+            PreviewText.Inlines.Add(new System.Windows.Documents.Run("لازم نتحرك دلوقتي قبل ما الطريق يتقفل.")
+            {
+                Foreground = PreviewBrush(_s.TextColor)
+            });
+
+            PreviewOriginal.FontFamily = family;
+            PreviewOriginal.FontSize = Math.Clamp(_s.FontSize * 0.55, 9, 16);
+            PreviewOriginal.Foreground = PreviewBrush(_s.TextColor, 72);
+            PreviewOriginal.Visibility = _s.ShowOriginal ? Visibility.Visible : Visibility.Collapsed;
+            PreviewOriginal.TextAlignment = TextAlignment.Left;
+        }
+        catch { /* A failed preview must never block applying the selected style. */ }
+    }
+
     private void Apply()
     {
         if (_loading) return;
         ReadToStyle();
         UpdateLabels();
+        UpdateLivePreview();
         _changed();
     }
 
@@ -161,8 +227,8 @@ public partial class AppearanceWindow : Window
         Apply();
     }
 
-    private void Preview_Click(object sender, RoutedEventArgs e) => _preview();
-    private void PreviewScreen_Click(object sender, RoutedEventArgs e) => _previewScreen();
+    private void Preview_Click(object sender, RoutedEventArgs e) { UpdateLivePreview(); _preview(); }
+    private void PreviewScreen_Click(object sender, RoutedEventArgs e) { UpdateLivePreview(); _previewScreen(); }
 
     private void Reset_Click(object sender, RoutedEventArgs e)
     {
@@ -170,6 +236,7 @@ public partial class AppearanceWindow : Window
         _s.CopyFrom(new OverlayStyle());
         LoadFromStyle();
         _loading = false;
+        UpdateLivePreview();
         _changed();
     }
 

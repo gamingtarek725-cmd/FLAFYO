@@ -10,16 +10,49 @@ public static class TextQuality
     };
 
     private static readonly char[] Punctuation = { '.', ',', '!', '?', ':', ';', '"', '\'', '(', ')', '-', '“', '”', '…' };
+    private static readonly HashSet<string> ShortDialogueWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "help", "wait", "stop", "look", "yes", "yeah", "okay", "open", "run", "go", "no"
+    };
 
     /// <summary>True when the text looks like real words and not OCR noise.</summary>
     public static bool LooksLikeText(string? s)
     {
         if (string.IsNullOrWhiteSpace(s)) return false;
-        int letters = 0, nonSpace = 0;
-        foreach (var ch in s) if (!char.IsWhiteSpace(ch)) { nonSpace++; if (char.IsLetter(ch)) letters++; }
+        int letters = 0, digits = 0, nonSpace = 0;
+        foreach (var ch in s)
+        {
+            if (char.IsWhiteSpace(ch)) continue;
+            nonSpace++;
+            if (char.IsLetter(ch)) letters++;
+            else if (char.IsDigit(ch)) digits++;
+        }
         if (letters < 3 || letters < nonSpace * 0.6) return false;
 
+        // Game/video UI counters, timestamps, build labels and OCR-combined HUD values
+        // are frequent false positives in both capture modes.
+        if (digits >= 2 && digits > letters * 0.18) return false;
+
         var words = s.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 1)
+        {
+            var single = words[0].Trim(Punctuation);
+            // A short isolated OCR token (Yai, RTX, VSR, Oot...) is rarely dialogue.
+            // Preserve common spoken commands and acknowledgements.
+            if (single.Length < 5 && !ShortDialogueWords.Contains(single))
+                return false;
+            if (single.Length <= 5 && single.All(char.IsUpper)) return false;
+        }
+
+        // Ignore acronym-only HUD labels such as "RTX VSR" while preserving normal
+        // all-caps headings with longer words (for example, "ACTIVE OBJECTIVES").
+        if (words.Length > 1 && words.All(w =>
+        {
+            var core = w.Trim(Punctuation);
+            return core.Length is >= 2 and <= 4 && core.All(ch => !char.IsLetter(ch) || char.IsUpper(ch));
+        }))
+            return false;
+
         int valid = 0;
         foreach (var w in words)
         {

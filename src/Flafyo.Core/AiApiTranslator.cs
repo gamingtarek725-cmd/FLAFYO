@@ -15,7 +15,7 @@ public sealed class AiApiTranslator : ITranslator, IDisposable
 {
     private const string SystemPrompt =
         "You translate video game text from English to Arabic. Reply with ONLY the Arabic translation, " +
-        "no quotes, no notes, no explanation. Keep any placeholders like {0}, %s, or [name] exactly as they are.";
+        "no quotes, no notes, no explanation. Keep any placeholders like {0}, %s, or [name] exactly as they are. Preserve game titles, franchise names, character names, and other proper nouns exactly as written in Latin characters.";
 
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(40) };
     private readonly AiProvider _provider;
