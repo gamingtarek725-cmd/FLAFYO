@@ -592,7 +592,7 @@ public class ScreenPipelineTests
         int performanceScans = 0;
         pipeline.Performance += (_, _, _, _, _) =>
         {
-            if (Interlocked.Increment(ref performanceScans) >= 2)
+            if (Interlocked.Increment(ref performanceScans) >= 3)
                 secondScanCompleted.TrySetResult();
         };
         pipeline.Start();

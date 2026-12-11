@@ -14,7 +14,7 @@ public sealed class ScreenPipelineOptions
     /// <summary>Keep the last good translation through intermittent OCR misses caused by animation or blur.</summary>
     public TimeSpan ClearDelay { get; init; } = TimeSpan.FromSeconds(6);
     /// <summary>Periodic OCR safety scan to catch small text changes missed by pixel-difference detection.</summary>
-    public TimeSpan RefreshInterval { get; init; } = TimeSpan.FromMilliseconds(650);
+    public TimeSpan RefreshInterval { get; init; } = TimeSpan.FromMilliseconds(1500);
     /// <summary>Wait for OCR text to stop changing before sending it to the translator.</summary>
     public TimeSpan TextSettleDelay { get; init; } = TimeSpan.FromMilliseconds(250);
     /// <summary>false = scan only when <see cref="ScreenPipeline.ScanNow"/> is called (hotkey).</summary>
@@ -330,7 +330,7 @@ public sealed class ScreenPipeline : IAsyncDisposable
                     zone.Block = block;
                     // Require the same OCR text in two independent scans. A short debounce alone
                     // cannot prove stability when OCR refreshes much less often.
-                    if (zone.StableReadCount < 2)
+                    if (zone.StableReadCount < (_opt.Continuous ? 2 : 1))
                         continue;
 
                     zone.PendingText = stableText;
@@ -345,12 +345,18 @@ public sealed class ScreenPipeline : IAsyncDisposable
                         Block = block,
                         Arabic = "",
                         CandidateText = currentText,
-                        StableReadCount = 1,
+                        StableReadCount = _opt.Continuous ? 1 : 2,
                         LastChangedTicks = nowTicks
                     };
                     _zones.Add(zone);
                     claimedZones.Add(zone);
-                    // The first sighting is only a candidate; a second matching OCR scan confirms it.
+                    if (!_opt.Continuous)
+                    {
+                        // On-demand mode is explicitly user-triggered; do not wait for a second scan.
+                        zone.PendingText = currentText;
+                        EnqueueTranslationLocked(zone);
+                    }
+                    // Continuous mode confirms the first candidate on a second independent OCR scan.
                 }
             }
 
