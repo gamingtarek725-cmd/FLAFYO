@@ -19,15 +19,15 @@ public static class TextQuality
     };
 
     private static readonly Regex Hashtag = new(
-        @"(?:^|\\s)#[\\p{L}\\p{N}_]+",
+        @"(?:^|\s)#[\p{L}\p{N}_]+",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex KeyboardShortcut = new(
-        @"^\\s*(?:(?:ctrl|control|alt|shift|win|windows|cmd|command)\\s*\\+\\s*)+(?:[a-z0-9]|f(?:[1-9]|1[0-2])|tab|esc|escape|enter|space|delete|home|end|insert|left|right|up|down)\\s*$",
+        @"^\s*(?:(?:ctrl|control|alt|shift|win|windows|cmd|command)\s*\+\s*)+(?:[a-z0-9]|f(?:[1-9]|1[0-2])|tab|esc|escape|enter|space|delete|home|end|insert|left|right|up|down)\s*$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static readonly Regex EmbeddedOcrPunctuation = new(
-        @"(?<=\\p{L})[!@#$%^&*_+=|~<>](?=\\p{L})",
+        @"(?<=\p{L})[!@#$%^&*_+=|~<>](?=\p{L})",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>True when the text looks like real words and not OCR noise.</summary>

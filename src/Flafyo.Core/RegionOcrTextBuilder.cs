@@ -9,7 +9,7 @@ namespace Flafyo.Core;
 public static class RegionOcrTextBuilder
 {
     private static readonly Regex InlineTitleSpeaker = new(
-        @"^\\s*(?<name>\\p{Lu}[\\p{Ll}\\p{M}'’\\-]{2,23}(?:\\s+\\p{Lu}[\\p{Ll}\\p{M}'’\\-]{1,23}){0,2})\\.\\s+(?<body>(?:Mrs|Mr|Ms|Dr)\\.\\s+\\S.*)$",
+        @"^\s*(?<name>\p{Lu}[\p{Ll}\p{M}'’\-]{2,23}(?:\s+\p{Lu}[\p{Ll}\p{M}'’\-]{1,23}){0,2})\.\s+(?<body>(?:Mrs|Mr|Ms|Dr)\.\s+\S.*)$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly HashSet<string> NonSpeakerLabels = new(StringComparer.OrdinalIgnoreCase)
