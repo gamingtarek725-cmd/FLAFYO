@@ -188,6 +188,13 @@ public sealed class GameAudioTranslator : IAsyncDisposable
 
                 lock (_audioGate)
                 {
+                    // Recheck after acquiring the lock so new speech cannot be flushed
+                    // by a silence timer that was scheduled for the previous phrase.
+                    long latestVoice = Interlocked.Read(ref _lastVoiceTicks);
+                    double latestQuiet = latestVoice == 0 ? 0 :
+                        (Stopwatch.GetTimestamp() - latestVoice) / (double)Stopwatch.Frequency;
+                    if (latestQuiet < SilenceSeconds) continue;
+
                     if (_currentSpeech.Count >= MinSegmentSamples)
                         FlushSpeechLocked();
                     else if (_currentSpeech.Count > 0)
@@ -218,7 +225,7 @@ public sealed class GameAudioTranslator : IAsyncDisposable
     {
         try
         {
-            await foreach (var samples in _segments.Reader.ReadAllAsync(_shutdown.Token).ConfigureAwait(false))
+            await foreach (var samples in _segments.Reader.ReadAllAsync().ConfigureAwait(false))
             {
                 try
                 {
@@ -347,7 +354,7 @@ public sealed class GameAudioTranslator : IAsyncDisposable
         }
 
         double ratio = format.SampleRate / (double)TargetSampleRate;
-        int outputCount = Math.Max(1, (int)Math.Floor((frames - 1) / ratio));
+        int outputCount = Math.Max(1, (int)Math.Round(frames / ratio));
         var output = new float[outputCount];
         for (int i = 0; i < outputCount; i++)
         {

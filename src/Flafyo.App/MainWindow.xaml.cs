@@ -141,6 +141,8 @@ public partial class MainWindow : Window
         AiStatusText.Text = "COMING SOON — ربط الذكاء الاصطناعي غير متاح في هذا الإصدار.";
         _ready = true;
         ApplyModeControls();
+        ModeRadios.IsEnabled = _settings.OcrTranslation;
+        SelectButton.IsEnabled = _settings.OcrTranslation && !ScreenMode;
         UpdatePackStatus();
         UpdateAudioModelStatus();
         RefreshProfiles();
@@ -864,8 +866,7 @@ public partial class MainWindow : Window
                     Dispatcher.InvokeAsync(() =>
                     {
                         EnsureScreenWindow().ShowAudioCaption(source, arabic, audioArea, _settings.Style);
-                        LastText.Text = $"الصوت المسموع: {source}
-الترجمة: {arabic}";
+                        LastText.Text = $"الصوت المسموع: {source}\nالترجمة: {arabic}";
                     });
                     if (_settings.Speak) _ = SpeakAsync(arabic);
                 };
@@ -885,8 +886,9 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             AppLog.Write(ex);
-            StatusText.Text = "تعذر بدء الترجمة: " + ex.Message;
+            string failure = "تعذر بدء الترجمة: " + ex.Message;
             await StopAsync();
+            StatusText.Text = failure;
         }
         finally
         {
