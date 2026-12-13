@@ -87,11 +87,14 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
         // Logo lettering and decorative fonts can be missed by the normal grayscale pass.
         // The optional second pass uses a binary high-contrast image and is only attempted
         // when the first pass found relatively little text.
-        if (EnhancedRecognition && first.Lines.Count <= 8)
+        if (EnhancedRecognition && first.Lines.Count <= 18)
         {
             var (altData, altW, altH, altFactor) = PreprocessBinary(f, max);
             var second = await RecognizeBitmapAsync(altData, altW, altH, ct).ConfigureAwait(false);
-            if (CountWords(second) > CountWords(first)) return (second, altFactor);
+            // Word count alone can prefer a noisy pass. Score readable letter sequences,
+            // plausible word lengths and punctuation noise before choosing the better result.
+            if (RecognitionScore(second) > RecognitionScore(first) * 1.025)
+                return (second, altFactor);
         }
         return (first, factor);
     }
@@ -104,7 +107,30 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
         return await _engine!.RecognizeAsync(bitmap).AsTask(ct).ConfigureAwait(false);
     }
 
-    private static int CountWords(OcrResult result) => result.Lines.Sum(line => line.Words.Count);
+    private static double RecognitionScore(OcrResult result)
+    {
+        double score = 0;
+        foreach (var line in result.Lines)
+        foreach (var word in line.Words)
+        {
+            string value = word.Text?.Trim() ?? "";
+            if (value.Length == 0) continue;
+
+            int letters = value.Count(char.IsLetter);
+            int digits = value.Count(char.IsDigit);
+            int symbols = value.Count(ch => !char.IsLetterOrDigit(ch) && ch is not '\'' and not '’' and not '-');
+            score += letters * 1.0;
+            if (letters >= 3) score += 2.5;
+            else if (letters == 1 && value.Equals("I", StringComparison.Ordinal)) score += 0.5;
+            else if (letters == 0) score -= 4;
+            score -= digits * 1.4;
+            score -= symbols * 2.2;
+            if (value.Length > 18) score -= 1.0;
+        }
+
+        // A result with no words is not a better read than one containing real text.
+        return Math.Max(0, score);
+    }
 
     private (byte[] Data, int W, int H, double Factor) PreprocessBinary(Frame f, int maxDim)
     {

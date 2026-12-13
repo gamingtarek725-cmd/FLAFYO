@@ -1,5 +1,16 @@
 # FLAFYO GAME TRANSLATOR — Changelog
 
+## 0.3.17 — Multi-pass OCR and live game-audio translation
+
+- Added selectable OCR and audio translation channels: OCR only, audio only, or both together.
+- Added a high-accuracy OCR option that runs a second image-processing pass for compact text scenes and compares text-quality scores rather than choosing by word count alone.
+- Added local multilingual Whisper Base speech recognition. The model is downloaded once to %LOCALAPPDATA%\\FLAFYO\\models\\whisper and remains available offline.
+- Added Windows audio loopback capture without a microphone, short speech segmentation, in-memory 16 kHz mono conversion, and local speech transcription.
+- Audio translations use the same offline/online translation resolver but render in an independent bottom caption so audio and OCR cards do not erase each other.
+- Audio samples remain in memory and are not saved as recordings.
+- Region selection, region capture geometry, and OCR overlay placement are unchanged.
+- The first audio implementation captures the default Windows output mix; other applications playing through the same output can also be heard by the recognizer.
+
 ## 0.3.16 — Region OCR noise filtering
 
 - Reject hashtags, keyboard shortcut hints, decorative OCR symbols, punctuation embedded inside words, and clusters of implausible one- or two-letter fragments before translation.

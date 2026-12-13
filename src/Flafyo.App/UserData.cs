@@ -14,6 +14,7 @@ internal static class UserData
     public static string OcrLog => Path.Combine(Dir, "ocr-diagnostics.log");
     public static string HistoryFile => Path.Combine(Dir, "history.txt");
     public static string SettingsFile => Path.Combine(Dir, "settings.json");
+    public static string AudioModelFile => Path.Combine(Dir, "models", "whisper", "ggml-base.bin");
 
     public static void EnsureTemplates()
     {
@@ -48,6 +49,9 @@ public sealed class AppSettings
     public bool Masculine { get; set; } = true;
     public bool TranslateBrands { get; set; } = false;
     public bool Precise { get; set; } = false;
+    public bool HighAccuracyOcr { get; set; } = true;
+    public bool OcrTranslation { get; set; } = true;
+    public bool AudioTranslation { get; set; } = false;
     public OverlayStyle Style { get; set; } = new();
     public int ModeIndex { get; set; }                     // 0 = one text region, 1 = whole screen
     public int CaptureIndex { get; set; }                  // 0 = normal, 1 = advanced (DXGI) for fullscreen games

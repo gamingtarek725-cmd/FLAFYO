@@ -34,6 +34,8 @@ public partial class MainWindow : Window
     private ScreenOverlayWindow? _screenWindow;
     private TranslationPipeline? _pipeline;
     private ScreenPipeline? _screen;
+    private GameAudioTranslator? _audio;
+    private bool _startingTranslation;
     private RegionCaptureWorker? _capture;
     private IScreenGrabber? _grabber;
     private ITranslator? _translator;
@@ -105,6 +107,9 @@ public partial class MainWindow : Window
         ModeIndexValue = Math.Clamp(_settings.ModeIndex, 0, 1);
         CaptureBox.SelectedIndex = Math.Clamp(_settings.CaptureIndex, 0, 1);
         ContinuousBox.IsChecked = _settings.Continuous;
+        OcrEnabledBox.IsChecked = _settings.OcrTranslation;
+        AudioEnabledBox.IsChecked = _settings.AudioTranslation;
+        HighAccuracyOcrBox.IsChecked = _settings.HighAccuracyOcr;
         MasculineBox.IsChecked = _settings.Masculine;
         PreciseBox.IsChecked = _settings.Precise;
         TranslateBrandsBox.IsChecked = _settings.TranslateBrands;
@@ -137,6 +142,7 @@ public partial class MainWindow : Window
         _ready = true;
         ApplyModeControls();
         UpdatePackStatus();
+        UpdateAudioModelStatus();
         RefreshProfiles();
         RefreshRunning();
         RefreshBorderless();
@@ -214,7 +220,8 @@ public partial class MainWindow : Window
 
     private async void ToggleTranslation()
     {
-        if (_pipeline == null && _screen == null) StartTranslation(); else await StopAsync();
+        if (_startingTranslation) return;
+        if (_pipeline == null && _screen == null && _audio == null) StartTranslation(); else await StopAsync();
     }
 
     // ---- reading the translation aloud ----
@@ -789,33 +796,165 @@ public partial class MainWindow : Window
     // ---- start / stop ----
     private void Start_Click(object sender, RoutedEventArgs e) => StartTranslation();
 
-    private void StartTranslation()
+    private async void StartTranslation()
     {
         if (_closeRequested || _windowClosed || _stopTask is { IsCompleted: false } ||
-            _pipeline != null || _screen != null) return;
-        bool screen = ScreenMode;
-        if (!screen && (Region.Width < 20 || Region.Height < 10)) { StatusText.Text = "اختر منطقة النص أولًا (الزر الأول)"; return; }
+            _startingTranslation || _pipeline != null || _screen != null || _audio != null) return;
 
-        var ocr = new WindowsOcrEngine("en-US", screen ? 1 : TextScale());
-        ocr.EnhancedRecognition = _settings.TranslateBrands;
-        if (!ocr.IsAvailable)
+        bool screen = ScreenMode;
+        bool ocrEnabled = OcrEnabledBox.IsChecked == true;
+        bool audioEnabled = AudioEnabledBox.IsChecked == true;
+        if (!ocrEnabled && !audioEnabled)
         {
-            StatusText.Text = "حزمة OCR الإنجليزية غير مثبتة: Settings ← Time & language ← Language & region ← أضف English";
+            StatusText.Text = "فعّل OCR أو ترجمة الصوت على الأقل.";
             return;
         }
-        if (screen) ocr.AutoInvert = false;     // a whole screen has light and dark text everywhere: do not invert it
+        if (ocrEnabled && !screen && (Region.Width < 20 || Region.Height < 10))
+        {
+            StatusText.Text = "اختر منطقة النص أولًا (الزر الأول).";
+            return;
+        }
+        if (audioEnabled && !GameAudioTranslator.IsModelInstalled(UserData.AudioModelFile))
+        {
+            AudioStatusText.Text = "نموذج الصوت غير مثبت. اضغط زر تنزيل نموذج التعرف على الكلام أولًا.";
+            StatusText.Text = "نزّل نموذج الصوت قبل تشغيل ترجمة الكلام.";
+            return;
+        }
 
-        int threads = SpeedBox.SelectedIndex == 0 ? 1 : 2;   // few CPU threads: the game keeps priority
-        int beams = SpeedBox.SelectedIndex != 0 && PreciseBox.IsChecked == true ? 3 : 1;   // beam search only on request
-        var (resolver, translator, mode) = BuildTranslation(threads, beams);
-        _translator = translator;
-        _grabber = MakeGrabber();
+        _startingTranslation = true;
+        StartButton.IsEnabled = false;
+        StopButton.IsEnabled = false;
+        StatusText.Text = "جاري تجهيز محركات الترجمة...";
+        try
+        {
+            WindowsOcrEngine? ocr = null;
+            if (ocrEnabled)
+            {
+                ocr = new WindowsOcrEngine("en-US", screen ? 1 : TextScale())
+                {
+                    EnhancedRecognition = _settings.HighAccuracyOcr
+                };
+                if (!ocr.IsAvailable)
+                    throw new InvalidOperationException("حزمة OCR الإنجليزية غير مثبتة. أضف English من إعدادات لغة Windows.");
+                if (screen) ocr.AutoInvert = false; // Whole-screen images contain both light and dark text.
+            }
 
-        if (screen) StartScreen(ocr, resolver); else StartRegion(ocr, resolver);
+            int threads = SpeedBox.SelectedIndex == 0 ? 1 : 2;
+            int beams = SpeedBox.SelectedIndex != 0 && PreciseBox.IsChecked == true ? 3 : 1;
+            var (resolver, translator, mode) = BuildTranslation(threads, beams);
+            _translator = translator;
 
-        StatusText.Text = (screen ? "ترجمة الشاشة كاملة شغّالة — " : "الترجمة شغّالة — ") + mode;
-        StartButton.IsEnabled = false; StopButton.IsEnabled = true; SelectButton.IsEnabled = !screen; ModeRadios.IsEnabled = false;
-        SetState(true);
+            if (ocrEnabled && ocr != null)
+            {
+                _grabber = MakeGrabber();
+                if (screen) StartScreen(ocr, resolver);
+                else StartRegion(ocr, resolver);
+            }
+
+            if (audioEnabled)
+            {
+                var audio = new GameAudioTranslator(UserData.AudioModelFile, resolver);
+                _audio = audio;
+                var audioArea = GetAudioOverlayArea(screen, ocrEnabled);
+                audio.StatusChanged += message => Dispatcher.InvokeAsync(() => AudioStatusText.Text = message);
+                audio.Translated += (source, arabic) =>
+                {
+                    _lastArabic = arabic;
+                    AppendHistory("[AUDIO] " + source, arabic);
+                    Dispatcher.InvokeAsync(() =>
+                    {
+                        EnsureScreenWindow().ShowAudioCaption(source, arabic, audioArea, _settings.Style);
+                        LastText.Text = $"الصوت المسموع: {source}
+الترجمة: {arabic}";
+                    });
+                    if (_settings.Speak) _ = SpeakAsync(arabic);
+                };
+                await audio.StartAsync();
+            }
+
+            string channels = ocrEnabled && audioEnabled ? "OCR + الصوت" : ocrEnabled ? "OCR" : "الصوت";
+            StatusText.Text = $"{channels} شغّال — {mode}";
+            StartButton.IsEnabled = false;
+            StopButton.IsEnabled = true;
+            SelectButton.IsEnabled = ocrEnabled && !screen;
+            ModeRadios.IsEnabled = false;
+            OcrEnabledBox.IsEnabled = false;
+            AudioEnabledBox.IsEnabled = false;
+            SetState(true);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write(ex);
+            StatusText.Text = "تعذر بدء الترجمة: " + ex.Message;
+            await StopAsync();
+        }
+        finally
+        {
+            _startingTranslation = false;
+        }
+    }
+
+    private System.Drawing.Rectangle GetAudioOverlayArea(bool screen, bool ocrEnabled)
+    {
+        if (screen && _monitors.Count > 0 && MonitorBox.SelectedIndex >= 0)
+            return _monitors[Math.Min(MonitorBox.SelectedIndex, _monitors.Count - 1)].Bounds;
+
+        if (ocrEnabled && Region.Width >= 20 && Region.Height >= 10)
+            return Region;
+
+        return new System.Drawing.Rectangle(0, 0, GetSystemMetrics(0), GetSystemMetrics(1));
+    }
+
+    private void UpdateAudioModelStatus()
+    {
+        bool installed = GameAudioTranslator.IsModelInstalled(UserData.AudioModelFile);
+        AudioModelButton.IsEnabled = !installed && !_downloading;
+        if (installed)
+            AudioStatusText.Text = "نموذج Whisper متعدد اللغات جاهز. فعّل «ترجمة الكلام المسموع» لبدء الاستخدام.";
+        else
+            AudioStatusText.Text = "نموذج الصوت غير مثبت. يحتاج تنزيلًا أول مرة بحجم يقارب 145 ميجابايت.";
+    }
+
+    private async void AudioModel_Click(object sender, RoutedEventArgs e)
+    {
+        if (_downloading || GameAudioTranslator.IsModelInstalled(UserData.AudioModelFile)) return;
+        _downloading = true;
+        AudioModelButton.IsEnabled = false;
+        AudioStatusText.Text = "جاري تنزيل نموذج Whisper...";
+        try
+        {
+            await GameAudioTranslator.DownloadModelAsync(UserData.AudioModelFile,
+                message => Dispatcher.InvokeAsync(() => AudioStatusText.Text = message), CancellationToken.None);
+            AudioStatusText.Text = "تم تنزيل نموذج الصوت. فعّل ترجمة الصوت وابدأ.";
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write(ex);
+            AudioStatusText.Text = "فشل تنزيل نموذج الصوت: " + ex.Message;
+        }
+        finally
+        {
+            _downloading = false;
+            UpdateAudioModelStatus();
+        }
+    }
+
+    private void TranslationSource_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        _settings.OcrTranslation = OcrEnabledBox.IsChecked == true;
+        _settings.AudioTranslation = AudioEnabledBox.IsChecked == true;
+        _settings.Save();
+        bool ocrEnabled = OcrEnabledBox.IsChecked == true;
+        ModeRadios.IsEnabled = ocrEnabled;
+        SelectButton.IsEnabled = ocrEnabled && !ScreenMode;
+    }
+
+    private void HighAccuracyOcr_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        _settings.HighAccuracyOcr = HighAccuracyOcrBox.IsChecked == true;
+        _settings.Save();
     }
 
     private void StartRegion(WindowsOcrEngine ocr, TranslationResolver resolver)
@@ -969,22 +1108,28 @@ public partial class MainWindow : Window
 
     private async Task StopCoreAsync()
     {
-        var c = _capture; var p = _pipeline; var s = _screen; var g = _grabber;
-        _capture = null; _pipeline = null; _screen = null; _grabber = null;
+        var c = _capture; var p = _pipeline; var s = _screen; var g = _grabber; var a = _audio;
+        _capture = null; _pipeline = null; _screen = null; _grabber = null; _audio = null;
         c?.Dispose();
         if (p != null) await p.DisposeAsync();
         if (s != null) await s.DisposeAsync();
+        if (a != null) await a.DisposeAsync();
         g?.Dispose();
         (_translator as IDisposable)?.Dispose(); _translator = null;
         _speaker?.Stop();
+        _screenWindow?.ClearAudioCaption();
         _screenWindow?.ClearAll();
         _loggedBlocks.Clear();
         EngineText.Text = "";
         LastText.Text = "";
         StatusText.Text = "متوقف";
         SetState(false);
-        StartButton.IsEnabled = true; StopButton.IsEnabled = false; SelectButton.IsEnabled = true; ModeRadios.IsEnabled = true;
+        StartButton.IsEnabled = true; StopButton.IsEnabled = false;
+        OcrEnabledBox.IsEnabled = true; AudioEnabledBox.IsEnabled = true;
+        SelectButton.IsEnabled = OcrEnabledBox.IsChecked == true && !ScreenMode;
+        ModeRadios.IsEnabled = OcrEnabledBox.IsChecked == true;
         UpdatePackStatus();
+        UpdateAudioModelStatus();
     }
 
     private bool _closeRequested;
