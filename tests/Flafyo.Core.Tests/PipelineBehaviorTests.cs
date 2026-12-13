@@ -147,6 +147,10 @@ public class PipelineBehaviorTests
     [InlineData("Press E to open", true)]
     [InlineData("ke tt", false)]
     [InlineData("#$% 12", false)]
+    [InlineData("", false)]
+    public void Garbage_is_not_text(string s, bool expected) => Assert.Equal(expected, TextQuality.LooksLikeText(s));
+
+    [Theory]
     [InlineData("•ght", false)]
     [InlineData("•ght—", false)]
     [InlineData("l!Jiii", false)]
@@ -155,8 +159,9 @@ public class PipelineBehaviorTests
     [InlineData("#ps5pro #ps5 #ps5gameplay 656", false)]
     [InlineData("Ctrl + Alt + T", false)]
     [InlineData("P ter ow some insects, and uh, birds, reptiles can Just u 'Wot across a pond?", false)]
-    [InlineData("", false)]
-    public void Garbage_is_not_text(string s, bool expected) => Assert.Equal(expected, TextQuality.LooksLikeText(s));
+    [InlineData("Press E to open", true)]
+    public void Region_ocr_garbage_is_rejected_without_changing_general_text_quality(string s, bool expected) =>
+        Assert.Equal(expected, TextQuality.LooksLikeRegionText(s));
 
     [Theory]
     [InlineData("Find the golden key quickly", "Find the golden kcy quickly", true)]   // one misread letter

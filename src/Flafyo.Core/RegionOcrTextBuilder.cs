@@ -47,14 +47,14 @@ public static class RegionOcrTextBuilder
         {
             if (lines.Count == 1) return "";
             var dialogueLines = lines.Skip(1)
-                .Where(line => TextQuality.LooksLikeText(line) || SpeakerTextParser.IsSpeakerCue(line))
+                .Where(line => TextQuality.LooksLikeRegionText(line) || SpeakerTextParser.IsSpeakerCue(line))
                 .ToList();
             if (dialogueLines.Count == 0) return "";
             return TextNormalizer.Normalize(lines[0].TrimEnd(':') + ": " + string.Join(" ", dialogueLines));
         }
 
         var validLines = lines
-            .Where(line => TextQuality.LooksLikeText(line) || SpeakerTextParser.IsSpeakerCue(line))
+            .Where(line => TextQuality.LooksLikeRegionText(line) || SpeakerTextParser.IsSpeakerCue(line))
             .ToList();
         return TextNormalizer.Normalize(string.Join(" ", validLines));
     }

@@ -155,7 +155,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
             var ocrMs = sw.Elapsed.TotalMilliseconds;
 
             var text = TextNormalizer.Normalize(raw);
-            if (!TextQuality.LooksLikeText(text) || SpeakerTextParser.IsSpeakerCue(text))
+            if (!TextQuality.LooksLikeRegionText(text) || SpeakerTextParser.IsSpeakerCue(text))
             {
                 try { OcrObserved?.Invoke(f.RegionId, raw, text, "", "", "rejected-quality"); } catch { }
                 text = "";       // garbage and standalone speaker labels are not dialogue
