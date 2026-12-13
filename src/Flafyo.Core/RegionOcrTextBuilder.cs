@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Flafyo.Core;
 
 /// <summary>
@@ -6,6 +8,10 @@ namespace Flafyo.Core;
 /// </summary>
 public static class RegionOcrTextBuilder
 {
+    private static readonly Regex InlineTitleSpeaker = new(
+        @"^\\s*(?<name>\\p{Lu}[\\p{Ll}\\p{M}'’\\-]{2,23}(?:\\s+\\p{Lu}[\\p{Ll}\\p{M}'’\\-]{1,23}){0,2})\\.\\s+(?<body>(?:Mrs|Mr|Ms|Dr)\\.\\s+\\S.*)$",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
     private static readonly HashSet<string> NonSpeakerLabels = new(StringComparer.OrdinalIgnoreCase)
     {
         "WARNING", "CAUTION", "OBJECTIVE", "OBJECTIVES", "MISSION", "QUEST", "QUESTS",
@@ -23,6 +29,17 @@ public static class RegionOcrTextBuilder
             .ToList();
 
         if (lines.Count == 0) return "";
+
+        // Some subtitle fonts make the speaker separator look like a full stop.
+        // Repair only the high-confidence "Name. Mr./Mrs./Ms./Dr. ..." pattern.
+        for (int i = 0; i < lines.Count; i++)
+        {
+            var match = InlineTitleSpeaker.Match(lines[i]);
+            if (!match.Success) continue;
+            var name = match.Groups["name"].Value.Trim();
+            if (name.Length is >= 3 and <= 36 && !NonSpeakerLabels.Contains(name))
+                lines[i] = name + ": " + match.Groups["body"].Value.Trim();
+        }
 
         // A character name is often rendered as its own line above the subtitle. Keep it
         // as a speaker cue so the translator sees only the actual dialogue.

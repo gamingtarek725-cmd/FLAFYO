@@ -147,6 +147,14 @@ public class PipelineBehaviorTests
     [InlineData("Press E to open", true)]
     [InlineData("ke tt", false)]
     [InlineData("#$% 12", false)]
+    [InlineData("•ght", false)]
+    [InlineData("•ght—", false)]
+    [InlineData("l!Jiii", false)]
+    [InlineData("Li :Peter", false)]
+    [InlineData("Wi :Peter", false)]
+    [InlineData("#ps5pro #ps5 #ps5gameplay 656", false)]
+    [InlineData("Ctrl + Alt + T", false)]
+    [InlineData("P ter ow some insects, and uh, birds, reptiles can Just u 'Wot across a pond?", false)]
     [InlineData("", false)]
     public void Garbage_is_not_text(string s, bool expected) => Assert.Equal(expected, TextQuality.LooksLikeText(s));
 
@@ -180,6 +188,16 @@ public class PipelineBehaviorTests
         Assert.Equal("Arthur: We need to leave now.",
             RegionOcrTextBuilder.Build(new[] { "Arthur", "We need to leave now." }));
         Assert.Equal("", RegionOcrTextBuilder.Build(new[] { "Arthur" }));
+    }
+
+    [Fact]
+    public void Region_ocr_builder_repairs_a_period_used_instead_of_the_speaker_separator()
+    {
+        const string built = "Peter: Mr. Parker.";
+        var actual = RegionOcrTextBuilder.Build(new[] { "Peter. Mr. Parker." });
+
+        Assert.Equal(built, actual);
+        Assert.Equal("Mr. Parker.", SpeakerTextParser.GetTranslationBody(actual));
     }
 
     [Fact]

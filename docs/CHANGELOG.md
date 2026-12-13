@@ -1,5 +1,12 @@
 # FLAFYO GAME TRANSLATOR — Changelog
 
+## 0.3.16 — Region OCR noise filtering
+
+- Reject hashtags, keyboard shortcut hints, decorative OCR symbols, punctuation embedded inside words, and clusters of implausible one- or two-letter fragments before translation.
+- Preserve valid short dialogue and key prompts such as "Press E to open".
+- Repair the high-confidence speaker-label pattern "Peter. Mr. Parker." into "Peter: Mr. Parker." so only "Mr. Parker." is sent to the translator.
+- Region capture geometry, selection, and overlay placement are unchanged.
+
 ## 0.3.15 — OCR diagnostics
 
 - Added a separate, size-bounded local OCR diagnostics log at %LOCALAPPDATA%\FLAFYO\ocr-diagnostics.log.
