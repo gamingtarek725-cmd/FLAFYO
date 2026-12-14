@@ -63,13 +63,18 @@ public sealed class GameAudioTranslator : IAsyncDisposable
         catch { return false; }
     }
 
-    public static async Task DownloadModelAsync(string path, Action<string>? report, CancellationToken ct)
+    private static readonly HttpClient ModelHttp = new()
     {
-        if (IsModelInstalled(path))
-        {
-            report?.Invoke("نموذج الصوت مثبت بالفعل.");
-            return;
-        }
+        Timeout = Timeout.InfiniteTimeSpan
+    };
+    private static readonly Uri ModelUri = new("https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin");
+
+    public static async Task DownloadModelAsync(
+        string path,
+        Action<long, long?>? progress,
+        CancellationToken ct)
+    {
+        if (IsModelInstalled(path)) return;
 
         var directory = Path.GetDirectoryName(path);
         if (string.IsNullOrWhiteSpace(directory))
@@ -77,30 +82,14 @@ public sealed class GameAudioTranslator : IAsyncDisposable
 
         Directory.CreateDirectory(directory);
         var partial = path + ".download";
-        try
-        {
-            report?.Invoke("جاري تنزيل نموذج Whisper متعدد اللغات (حوالي 145 ميجابايت)...");
-            using var modelStream = await WhisperGgmlDownloader.Default
-                .GetGgmlModelAsync(GgmlType.Base).ConfigureAwait(false);
-            await using (var output = new FileStream(partial, FileMode.Create, FileAccess.Write, FileShare.None,
-                1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
-            {
-                await modelStream.CopyToAsync(output, 1024 * 1024, ct).ConfigureAwait(false);
-                await output.FlushAsync(ct).ConfigureAwait(false);
-            }
+        var downloader = new ResumableFileDownloader(ModelHttp);
+        long downloaded = await downloader.DownloadAsync(ModelUri, partial, progress, ct).ConfigureAwait(false);
 
-            var size = new FileInfo(partial).Length;
-            if (size < 50_000_000)
-                throw new InvalidDataException($"حجم نموذج Whisper غير مكتمل ({size:N0} بايت).");
+        var size = new FileInfo(partial).Length;
+        if (size < 50_000_000 || downloaded != size)
+            throw new InvalidDataException($"حجم نموذج Whisper غير مكتمل ({size:N0} بايت). سيُستأنف التنزيل من حيث توقف.");
 
-            File.Move(partial, path, overwrite: true);
-            report?.Invoke("اكتمل تنزيل نموذج الصوت والتحقق من حجمه.");
-        }
-        catch
-        {
-            try { if (File.Exists(partial)) File.Delete(partial); } catch { }
-            throw;
-        }
+        File.Move(partial, path, overwrite: true);
     }
 
     public async Task StartAsync()

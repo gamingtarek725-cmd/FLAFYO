@@ -20,7 +20,7 @@ public sealed class ResumableFileDownloader
     public async Task<long> DownloadAsync(
         Uri uri,
         string partPath,
-        Action<long>? progress,
+        Action<long, long?>? progress,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(uri);
@@ -46,7 +46,7 @@ public sealed class ResumableFileDownloader
             var remoteLength = response.Content.Headers.ContentRange?.Length;
             if (remoteLength.HasValue && remoteLength.Value == existing)
             {
-                progress?.Invoke(existing);
+                progress?.Invoke(existing, existing);
                 return existing;
             }
 
@@ -55,6 +55,7 @@ public sealed class ResumableFileDownloader
 
         response.EnsureSuccessStatusCode();
 
+        long? totalBytes = response.Content.Headers.ContentRange?.Length ?? response.Content.Headers.ContentLength;
         bool append;
         if (response.StatusCode == HttpStatusCode.PartialContent)
         {
@@ -76,7 +77,7 @@ public sealed class ResumableFileDownloader
             bufferSize: 1024 * 1024, useAsync: true);
 
         long written = destination.Length;
-        progress?.Invoke(written);
+        progress?.Invoke(written, totalBytes);
         var buffer = new byte[1024 * 1024];
         await using var source = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
         int read;
@@ -84,7 +85,7 @@ public sealed class ResumableFileDownloader
         {
             await destination.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
             written += read;
-            progress?.Invoke(written);
+            progress?.Invoke(written, totalBytes);
         }
 
         await destination.FlushAsync(ct).ConfigureAwait(false);

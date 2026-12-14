@@ -47,6 +47,7 @@ public partial class MainWindow : Window
     private readonly HashSet<string> _loggedBlocks = new(StringComparer.Ordinal);
     private readonly DispatcherTimer _watcher = new() { Interval = TimeSpan.FromSeconds(2.5) };
     private bool _downloading;
+    private CancellationTokenSource? _audioDownloadCts;
     private IntPtr _hwnd;
 
     private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyResponsiveLayout();
@@ -911,34 +912,84 @@ public partial class MainWindow : Window
     {
         bool installed = GameAudioTranslator.IsModelInstalled(UserData.AudioModelFile);
         AudioModelButton.IsEnabled = !installed && !_downloading;
+        CancelAudioDownloadButton.IsEnabled = _downloading;
+        AudioDownloadProgress.Visibility = Visibility.Visible;
         if (installed)
+        {
+            AudioDownloadProgress.Value = 100;
             AudioStatusText.Text = "نموذج Whisper متعدد اللغات جاهز. فعّل «ترجمة الكلام المسموع» لبدء الاستخدام.";
+        }
         else
-            AudioStatusText.Text = "نموذج الصوت غير مثبت. يحتاج تنزيلًا أول مرة بحجم يقارب 145 ميجابايت.";
+        {
+            var partial = UserData.AudioModelFile + ".download";
+            long saved = File.Exists(partial) ? new FileInfo(partial).Length : 0;
+            AudioDownloadProgress.Value = 0;
+            AudioStatusText.Text = saved > 0
+                ? $"يوجد تنزيل محفوظ: {saved / 1024d / 1024d:0.0} ميجابايت. اضغط استئناف لإكماله."
+                : "نموذج الصوت غير مثبت. يحتاج تنزيلًا أول مرة بحجم يقارب 145 ميجابايت.";
+        }
     }
 
     private async void AudioModel_Click(object sender, RoutedEventArgs e)
     {
         if (_downloading || GameAudioTranslator.IsModelInstalled(UserData.AudioModelFile)) return;
         _downloading = true;
+        _audioDownloadCts = new CancellationTokenSource();
         AudioModelButton.IsEnabled = false;
-        AudioStatusText.Text = "جاري تنزيل نموذج Whisper...";
+        CancelAudioDownloadButton.IsEnabled = true;
+        AudioModelButton.Content = "استئناف تنزيل نموذج التعرف على الكلام";
+        var started = Stopwatch.StartNew();
+        long lastBytes = 0;
+        double lastSeconds = 0;
         try
         {
             await GameAudioTranslator.DownloadModelAsync(UserData.AudioModelFile,
-                message => Dispatcher.InvokeAsync(() => AudioStatusText.Text = message), CancellationToken.None);
-            AudioStatusText.Text = "تم تنزيل نموذج الصوت. فعّل ترجمة الصوت وابدأ.";
+                (bytes, total) => Dispatcher.InvokeAsync(() =>
+                {
+                    if (total is > 0)
+                    {
+                        AudioDownloadProgress.Value = Math.Clamp(bytes * 100d / total.Value, 0, 100);
+                        double elapsed = Math.Max(0.1, started.Elapsed.TotalSeconds);
+                        double speed = bytes / elapsed;
+                        double remaining = speed > 0 ? Math.Max(0, total.Value - bytes) / speed : 0;
+                        var eta = TimeSpan.FromSeconds(Math.Min(remaining, 7 * 24 * 3600));
+                        AudioStatusText.Text = $"تنزيل Whisper: {bytes / 1048576d:0.0} / {total.Value / 1048576d:0.0} ميجابايت ({AudioDownloadProgress.Value:0.0}%) — السرعة {speed / 1048576d:0.00} MB/s — المتبقي {eta:mm\\:ss}";
+                    }
+                    else
+                    {
+                        AudioStatusText.Text = $"تم تنزيل {bytes / 1048576d:0.0} ميجابايت. جاري حساب الحجم والوقت المتبقي...";
+                    }
+                }), _audioDownloadCts.Token);
+            AudioStatusText.Text = "تم تنزيل نموذج الصوت والتحقق منه. فعّل ترجمة الصوت وابدأ.";
+            AudioDownloadProgress.Value = 100;
+        }
+        catch (OperationCanceledException)
+        {
+            var partial = UserData.AudioModelFile + ".download";
+            long saved = File.Exists(partial) ? new FileInfo(partial).Length : 0;
+            AudioStatusText.Text = $"تم إيقاف التنزيل مؤقتًا وحفظ {saved / 1048576d:0.0} ميجابايت. اضغط استئناف للمتابعة.";
         }
         catch (Exception ex)
         {
             AppLog.Write(ex);
-            AudioStatusText.Text = "فشل تنزيل نموذج الصوت: " + ex.Message;
+            AudioStatusText.Text = "تعذر إكمال التنزيل: " + ex.Message + " — يمكنك المحاولة مجددًا وسيُستأنف من الجزء المحفوظ.";
         }
         finally
         {
+            started.Stop();
+            _audioDownloadCts?.Dispose();
+            _audioDownloadCts = null;
             _downloading = false;
+            AudioModelButton.Content = "استئناف تنزيل نموذج التعرف على الكلام";
             UpdateAudioModelStatus();
         }
+    }
+
+    private void CancelAudioDownload_Click(object sender, RoutedEventArgs e)
+    {
+        _audioDownloadCts?.Cancel();
+        AudioStatusText.Text = "جارٍ إيقاف التنزيل وحفظ الجزء المكتمل...";
+        CancelAudioDownloadButton.IsEnabled = false;
     }
 
     private void TranslationSource_Changed(object sender, RoutedEventArgs e)

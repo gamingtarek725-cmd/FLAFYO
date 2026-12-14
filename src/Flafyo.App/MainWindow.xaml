@@ -176,8 +176,10 @@
                       <TextBlock Text="الصوت يُلتقط من مخرج Windows، ولا يحتاج ميكروفونًا. قد يلتقط أصوات البرامج الأخرى التي تعمل على نفس مخرج الصوت أيضًا."
                                  Foreground="#9AA4BD" FontSize="11" Margin="22,3,0,0" TextWrapping="Wrap"/>
                       <WrapPanel Margin="0,10,0,0">
-                        <Button x:Name="AudioModelButton" Content="تنزيل نموذج التعرف على الكلام (حوالي 145 ميجا)" Click="AudioModel_Click"/>
+                        <Button x:Name="AudioModelButton" Content="تنزيل / استئناف نموذج التعرف على الكلام (حوالي 145 ميجا)" Click="AudioModel_Click"/>
+                        <Button x:Name="CancelAudioDownloadButton" Content="إيقاف مؤقت" Margin="8,0,0,0" IsEnabled="False" Click="CancelAudioDownload_Click"/>
                       </WrapPanel>
+                      <ProgressBar x:Name="AudioDownloadProgress" Minimum="0" Maximum="100" Height="9" Margin="0,10,0,0" Value="0"/>
                       <TextBlock x:Name="AudioStatusText" Text="ترجمة الصوت اختيارية. نزّل النموذج مرة واحدة لتفعيلها."
                                  Foreground="#9AA4BD" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
