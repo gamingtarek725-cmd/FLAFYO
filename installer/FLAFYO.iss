@@ -22,7 +22,7 @@ SetupIconFile=..\src\Flafyo.App\Assets\flafyo.ico
 Name: "desktopicon"; Description: "Create a desktop shortcut"
 
 [Files]
-Source: "..\publish\FLAFYO.GameTranslator.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\THIRD_PARTY_LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
