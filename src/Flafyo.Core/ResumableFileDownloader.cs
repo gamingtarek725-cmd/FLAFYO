@@ -17,6 +17,16 @@ public sealed class ResumableFileDownloader
     /// <param name="uri">Absolute HTTPS or HTTP source URI.</param>
     /// <param name="partPath">Temporary destination. It is intentionally retained after transient failures.</param>
     /// <param name="progress">Receives the total number of bytes currently present in the temporary file.</param>
+    // Backward-compatible overload for existing download callers that only consume byte progress.
+    public Task<long> DownloadAsync(
+        Uri uri,
+        string partPath,
+        Action<long>? progress,
+        CancellationToken ct) =>
+        DownloadAsync(uri, partPath,
+            progress is null ? (Action<long, long?>?)null : (bytes, _) => progress(bytes),
+            ct);
+
     public async Task<long> DownloadAsync(
         Uri uri,
         string partPath,
