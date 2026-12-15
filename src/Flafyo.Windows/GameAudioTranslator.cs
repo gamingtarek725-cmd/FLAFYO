@@ -232,7 +232,7 @@ public sealed class GameAudioTranslator : IAsyncDisposable
             // it for each short audio chunk adds avoidable setup and allocation overhead.
             // Limit CPU threads so recognition is less likely to starve the running game.
             var factory = _factory ?? throw new InvalidOperationException("محرك Whisper غير جاهز.");
-            await using var processor = factory.CreateBuilder()
+            using var processor = factory.CreateBuilder()
                 .WithLanguage("en")
                 .WithThreads(Math.Clamp(Environment.ProcessorCount / 3, 2, 4))
                 .Build();
