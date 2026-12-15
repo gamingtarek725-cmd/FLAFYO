@@ -17,9 +17,9 @@ public sealed class GameAudioTranslator : IAsyncDisposable
 {
     private const int TargetSampleRate = 16_000;
     private const float VoiceRmsThreshold = 0.0085f;
-    private const double SilenceSeconds = 0.68;
-    private const int MaxSegmentSeconds = 10;
-    private const int MinSegmentSamples = TargetSampleRate / 3;
+    private const double SilenceSeconds = 0.30;
+    private const int MaxSegmentSeconds = 2;
+    private const int MinSegmentSamples = TargetSampleRate / 4;
 
     private readonly string _modelPath;
     private readonly TranslationResolver _resolver;
