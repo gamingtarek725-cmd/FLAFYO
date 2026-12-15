@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-14T14:06:30+00:00",
+  "generatedAt": "2026-12-15T13:56:57+00:00",
   "sourceCount": 3,
   "entries": [
     {
@@ -17,17 +17,17 @@
       "coverSourceUrl": "https://muarrab.com/og/patches/007-first-light.jpg"
     },
     {
-      "title": "1666 Amsterdam",
-      "sourceUrl": "https://muarrab.com/patches/1666-amsterdam/",
+      "title": "5Omeday",
+      "sourceUrl": "https://muarrab.com/patches/5omeday/",
       "sourceName": "Muarrab",
-      "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/4ac3e22551031967c418.jpg",
+      "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/45f65d7c90cd54537b5f.jpg",
       "platform": "PC",
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "In Arabic Subtitled AI Action-adventure PC 1666: Amsterdam 2026 Community Dhahab Store, شبكة ترس",
+      "summary": "In Arabic Subtitled AI Visual novel PC 5omeday 2026 Community bt213tl",
       "publishedAt": "",
-      "coverSourceUrl": "https://muarrab.com/og/patches/1666-amsterdam.jpg"
+      "coverSourceUrl": "https://muarrab.com/og/patches/5omeday.jpg"
     },
     {
       "title": "A Plague Tale: Innocence",
@@ -203,26 +203,13 @@
       "sourceUrl": "https://ta3reb.com/game/%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8-%D9%84%D8%B9%D8%A8%D8%A9-alan-wake",
       "sourceName": "Ta3reb",
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/1ce704e348b0e72c2428.jpg",
-      "platform": "",
+      "platform": "Xbox",
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "تعريب لعبة Alan Wake القوائم والحوارات NA",
+      "summary": "القوائم والحوارات NA تعريب لعبة Alan Wake Xbox عرض التعريب",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9TCKKK471WYK1NJ0088X3KK.webp"
-    },
-    {
-      "title": "Alan Wake Remastered",
-      "sourceUrl": "https://ta3reb.com/game/%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8-%D9%84%D8%B9%D8%A8%D8%A9-alan-wake-remastered",
-      "sourceName": "Ta3reb",
-      "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/c7c4f61dfb57affa8324.jpg",
-      "platform": "PC, PS4",
-      "gameVersion": "",
-      "translationVersion": "1.33",
-      "updateType": "listing",
-      "summary": "القوائم والحوارات CUSA24653 / V1.33 تعريب لعبة Alan Wake Remastered PS4 PC عرض التعريب",
-      "publishedAt": "",
-      "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9T171WBQGYZW6NGX7FDXRWG.webp"
     },
     {
       "title": "Assassins Creed Rogue",
@@ -238,15 +225,28 @@
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9TATCP1RYNEFA1MDPQ2GSKT.webp"
     },
     {
+      "title": "Assassins Creed Rogue Ps3",
+      "sourceUrl": "https://ta3reb.com/game/%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8-%D9%84%D8%B9%D8%A8%D8%A9-assassins-creed-rogue-ps3",
+      "sourceName": "Ta3reb",
+      "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/f62cee06863042528841.jpg",
+      "platform": "",
+      "gameVersion": "",
+      "translationVersion": "",
+      "updateType": "listing",
+      "summary": "تحميل التعريب الآن",
+      "publishedAt": "",
+      "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9WRG708GJAHAD1RN4KRYD3S.webp"
+    },
+    {
       "title": "Battlefield V",
       "sourceUrl": "https://ta3reb.com/game/%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8-%D9%84%D8%B9%D8%A8%D8%A9-battlefield-v",
       "sourceName": "Ta3reb",
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/cb850f9c63c4ed330b5d.jpg",
-      "platform": "",
+      "platform": "PS4",
       "gameVersion": "",
       "translationVersion": "1.38",
       "updateType": "listing",
-      "summary": "تعريب لعبة Battlefield V القوائم والحوارات CUSA08670 / V1.38",
+      "summary": "القوائم والحوارات CUSA08670 / V1.38 تعريب لعبة Battlefield V PS4 عرض التعريب",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9TC1045WTVB3MWKZFR8JE7F.webp"
     },
@@ -259,7 +259,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 3,052 تعريب لعبة Bully",
+      "summary": "👁 3,082 تعريب لعبة Bully",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M25ZJGGDZMZP3S6JDY7CZ078.webp"
     },
@@ -285,22 +285,9 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,339 تعريب لعبة Days Gone",
+      "summary": "👁 1,363 تعريب لعبة Days Gone",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M5PSDD55XA7J2WHCBEM30VKE.webp"
-    },
-    {
-      "title": "Dead Cells Everyone Is Here",
-      "sourceUrl": "https://ta3reb.com/game/%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8-%D9%84%D8%B9%D8%A8%D8%A9-dead-cells-everyone-is-here",
-      "sourceName": "Ta3reb",
-      "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/decce869305337474cfb.jpg",
-      "platform": "PC",
-      "gameVersion": "",
-      "translationVersion": "1.25.3",
-      "updateType": "listing",
-      "summary": "القوائم والحوارات V1.25.3 تعريب لعبة Dead Cells Everyone is Here PC عرض التعريب",
-      "publishedAt": "",
-      "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9T2FFQD7RQS4ST1C32CEEK2.webp"
     },
     {
       "title": "Dead Space Remake",
@@ -316,6 +303,19 @@
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9T9F9KAPWCXHAJBPENXJS2N.webp"
     },
     {
+      "title": "Final Fantasy Vii Remake",
+      "sourceUrl": "https://ta3reb.com/game/%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8-%D9%84%D8%B9%D8%A8%D8%A9-final-fantasy-vii-remake",
+      "sourceName": "Ta3reb",
+      "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/f53c8433f12ab3245b9f.jpg",
+      "platform": "",
+      "gameVersion": "",
+      "translationVersion": "1.03",
+      "updateType": "listing",
+      "summary": "تعريب لعبة Final Fantasy VII Remake القوائم والحوارات CUSA07187 / V1.03",
+      "publishedAt": "",
+      "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9W8GJXK2G7QQNHMHG13KNC6.webp"
+    },
+    {
       "title": "Grand Theft Auto V",
       "sourceUrl": "https://ta3reb.com/game/%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8-%D9%84%D8%B9%D8%A8%D8%A9-grand-theft-auto-v",
       "sourceName": "Ta3reb",
@@ -324,7 +324,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 2,050 تعريب لعبة Grand Theft Auto V",
+      "summary": "👁 2,077 تعريب لعبة Grand Theft Auto V",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M2A5MEKRSFTHG8BPGAXG3S99.webp"
     },
@@ -337,7 +337,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,282 تعريب لعبة Green Hell",
+      "summary": "👁 1,296 تعريب لعبة Green Hell",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M26DJQXE82T5Q2GP0W9KGJPF.webp"
     },
@@ -350,7 +350,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,317 تعريب لعبة Hitman 3",
+      "summary": "👁 1,329 تعريب لعبة Hitman 3",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M2CGEJZ2AXT4KCF3BYZAQJ4R.webp"
     },
@@ -363,22 +363,9 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,578 تعريب لعبة Hollow Knight Silksong",
+      "summary": "👁 1,602 تعريب لعبة Hollow Knight Silksong",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M2657PTFRD29TZ3001MFDQTB.webp"
-    },
-    {
-      "title": "Life Is Strange Android",
-      "sourceUrl": "https://ta3reb.com/game/%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8-%D9%84%D8%B9%D8%A8%D8%A9-life-is-strange-android",
-      "sourceName": "Ta3reb",
-      "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/da564ac60277352b2131.jpg",
-      "platform": "Android",
-      "gameVersion": "",
-      "translationVersion": "",
-      "updateType": "listing",
-      "summary": "القوائم والحوارات NA تعريب لعبة Life is Strange Android Android عرض التعريب",
-      "publishedAt": "",
-      "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9T368JAJZRMCNBPBXMXVC9C.webp"
     },
     {
       "title": "Life Is Strange Remastered",
@@ -402,7 +389,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,400 تعريب لعبة Metro Redux",
+      "summary": "👁 1,417 تعريب لعبة Metro Redux",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M26B48BVN8S6AYF4ZKVBDMSP.webp"
     },
@@ -424,11 +411,11 @@
       "sourceUrl": "https://ta3reb.com/game/%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8-%D9%84%D8%B9%D8%A8%D8%A9-split-fiction",
       "sourceName": "Ta3reb",
       "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/7de91cedf5ec73c98ad2.jpg",
-      "platform": "",
+      "platform": "PC",
       "gameVersion": "",
-      "translationVersion": "",
+      "translationVersion": "27.05.2025",
       "updateType": "listing",
-      "summary": "تحميل التعريب الآن",
+      "summary": "القوائم والحوارات V27.05.2025 تعريب لعبة Split Fiction PC عرض التعريب",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9TDCDED2Z8FA2J4FC38TW29.webp"
     },
@@ -441,7 +428,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,364 تعريب لعبة The Last of Us Part II Remastered",
+      "summary": "👁 1,377 تعريب لعبة The Last of Us Part II Remastered",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M2500HAFJKP74PEYMMDTXM39.webp"
     },
@@ -454,7 +441,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,248 تعريب لعبة Toy Story 3",
+      "summary": "👁 1,262 تعريب لعبة Toy Story 3",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M2A3W33S1RJ18E68ZQ9C27PW.webp"
     },
@@ -472,6 +459,19 @@
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9T8WK48ENZKKKB95KJ8B9YE.webp"
     },
     {
+      "title": "Until Dawn",
+      "sourceUrl": "https://ta3reb.com/game/%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8-%D9%84%D8%B9%D8%A8%D8%A9-until-dawn",
+      "sourceName": "Ta3reb",
+      "coverUrl": "https://raw.githubusercontent.com/gamingtarek725-cmd/FLAFYO/main/data/covers/403d53b0da2da7c0e031.jpg",
+      "platform": "",
+      "gameVersion": "",
+      "translationVersion": "1.03",
+      "updateType": "listing",
+      "summary": "تعريب لعبة Until Dawn القوائم والحوارات CUSA02636 / V1.03",
+      "publishedAt": "",
+      "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M9W62T58SZV4QDC0TFZ7FY04.webp"
+    },
+    {
       "title": "Where Winds Meet",
       "sourceUrl": "https://ta3reb.com/game/%D8%AA%D8%B9%D8%B1%D9%8A%D8%A8-%D9%84%D8%B9%D8%A8%D8%A9-where-winds-meet",
       "sourceName": "Ta3reb",
@@ -480,7 +480,7 @@
       "gameVersion": "",
       "translationVersion": "",
       "updateType": "listing",
-      "summary": "👁 1,585 تعريب لعبة Where Winds Meet",
+      "summary": "👁 1,600 تعريب لعبة Where Winds Meet",
       "publishedAt": "",
       "coverSourceUrl": "https://ta3reb.com/storage/games/covers/01M26D01DBBST69P6R944ETG8Y.webp"
     },
