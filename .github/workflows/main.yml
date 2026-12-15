@@ -120,12 +120,15 @@ jobs:
           python scripts/generate_app_icon.py
       - name: Build application with native runtime files
         run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish
-      - name: Verify Whisper native runtime is included
+      - name: Verify Whisper and DirectML GPU runtimes are included
         shell: pwsh
         run: |
-          $native = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -match '^whisper.*\\.dll$' }
-          if (!$native) { throw 'Whisper native DLL is missing from publish output.' }
-          $native | ForEach-Object { Write-Host "Whisper native runtime: $($_.FullName) ($($_.Length) bytes)" }
+          $whisper = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -ieq 'whisper.dll' }
+          if (!$whisper) { throw 'Whisper native runtime is missing from publish output.' }
+          $whisper | ForEach-Object { Write-Host "Whisper runtime: $($_.FullName) ($($_.Length) bytes)" }
+          $directml = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -ieq 'onnxruntime_providers_dml.dll' }
+          if (!$directml) { throw 'ONNX Runtime DirectML provider is missing from publish output.' }
+          $directml | ForEach-Object { Write-Host "DirectML runtime: $($_.FullName) ($($_.Length) bytes)" }
       - name: SHA256 portable application
         shell: pwsh
         run: |

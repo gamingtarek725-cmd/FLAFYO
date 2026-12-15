@@ -44,27 +44,15 @@ public sealed class OnnxMarianTranslator : ITranslator, IDisposable
         var tokenizer = new MarianTokenizer(vocab, spm, unk, eos, pad);
         string? langTag = tokenizer.HasToken(">>ara<<") ? ">>ara<<" : null;
 
-        var opts = new SessionOptions
-        {
-            IntraOpNumThreads = Math.Max(1, threads),
-            InterOpNumThreads = 1,
-            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL
-        };
-        InferenceSession? enc = null;
-        InferenceSession? dec = null;
-        try
-        {
-            enc = new InferenceSession(Path.Combine(dir, "onnx", "encoder_model_quantized.onnx"), opts);
-            dec = new InferenceSession(Path.Combine(dir, "onnx", "decoder_model_quantized.onnx"), opts);
-            return new OnnxMarianTranslator(enc!, dec!, opts, tokenizer, pad, eos, start, langTag);
-        }
-        catch
-        {
-            dec?.Dispose();
-            enc?.Dispose();
-            opts.Dispose();
-            throw;
-        }
+        var (opts, sessions) = OnnxSessionLoader.Create(
+            new[]
+            {
+                Path.Combine(dir, "onnx", "encoder_model_quantized.onnx"),
+                Path.Combine(dir, "onnx", "decoder_model_quantized.onnx")
+            },
+            threads);
+
+        return new OnnxMarianTranslator(sessions[0], sessions[1], opts, tokenizer, pad, eos, start, langTag);
     }
 
     /// <summary>1 = greedy (fastest). 3–4 = beam search: slower but usually more accurate.</summary>
