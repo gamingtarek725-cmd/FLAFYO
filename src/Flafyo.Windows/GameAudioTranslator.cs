@@ -25,8 +25,17 @@ public sealed class GameAudioTranslator : IAsyncDisposable
 
     private readonly string _modelPath;
     private readonly TranslationResolver _resolver;
+    // Recognition and translation run independently: a slow translation must not stall
+    // Whisper and let old audio accumulate. Keep only the newest pending item in each queue.
     private readonly Channel<float[]> _segments = Channel.CreateBounded<float[]>(
-        new BoundedChannelOptions(2)
+        new BoundedChannelOptions(1)
+        {
+            SingleReader = true,
+            SingleWriter = false,
+            FullMode = BoundedChannelFullMode.DropOldest
+        });
+    private readonly Channel<string> _transcripts = Channel.CreateBounded<string>(
+        new BoundedChannelOptions(1)
         {
             SingleReader = true,
             SingleWriter = false,
@@ -38,6 +47,7 @@ public sealed class GameAudioTranslator : IAsyncDisposable
     private WasapiLoopbackCapture? _capture;
     private WhisperFactory? _factory;
     private Task? _worker;
+    private Task? _translationWorker;
     private Task? _silenceMonitor;
     private long _lastVoiceTicks;
     private string _lastTranscript = "";
@@ -105,6 +115,7 @@ public sealed class GameAudioTranslator : IAsyncDisposable
         _factory = await Task.Run(() => WhisperFactory.FromPath(_modelPath)).ConfigureAwait(false);
 
         _worker = Task.Run(ProcessSegmentsAsync);
+        _translationWorker = Task.Run(ProcessTranslationsAsync);
         _silenceMonitor = Task.Run(MonitorSilenceAsync);
 
         try
@@ -119,6 +130,7 @@ public sealed class GameAudioTranslator : IAsyncDisposable
         catch
         {
             _segments.Writer.TryComplete();
+            _transcripts.Writer.TryComplete();
             _shutdown.Cancel();
             throw;
         }
@@ -232,7 +244,27 @@ public sealed class GameAudioTranslator : IAsyncDisposable
                     _lastTranscript = transcript;
                     _lastTranscriptTicks = now;
                     StatusChanged?.Invoke("تم التعرف على كلام: " + Limit(transcript, 90));
+                    // Never wait for translation here: keep recognizing newer speech.
+                    _transcripts.Writer.TryWrite(transcript);
+                }
+                catch (OperationCanceledException) when (_shutdown.IsCancellationRequested) { break; }
+                catch (Exception ex)
+                {
+                    StatusChanged?.Invoke("خطأ في تحويل الكلام أو ترجمته: " + ex.Message);
+                }
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
 
+    private async Task ProcessTranslationsAsync()
+    {
+        try
+        {
+            await foreach (var transcript in _transcripts.Reader.ReadAllAsync().ConfigureAwait(false))
+            {
+                try
+                {
                     var result = await _resolver.ResolveAsync(transcript, _shutdown.Token).ConfigureAwait(false);
                     if (!string.IsNullOrWhiteSpace(result.Text))
                         Translated?.Invoke(transcript, result.Text.Trim());
@@ -240,7 +272,7 @@ public sealed class GameAudioTranslator : IAsyncDisposable
                 catch (OperationCanceledException) when (_shutdown.IsCancellationRequested) { break; }
                 catch (Exception ex)
                 {
-                    StatusChanged?.Invoke("خطأ في تحويل الكلام أو ترجمته: " + ex.Message);
+                    StatusChanged?.Invoke("خطأ في ترجمة الكلام: " + ex.Message);
                 }
             }
         }
@@ -392,6 +424,10 @@ public sealed class GameAudioTranslator : IAsyncDisposable
             if (_worker != null)
             {
                 try { await _worker.ConfigureAwait(false); } catch { }
+            }
+            if (_translationWorker != null)
+            {
+                try { await _translationWorker.ConfigureAwait(false); } catch { }
             }
 
             _factory?.Dispose();
