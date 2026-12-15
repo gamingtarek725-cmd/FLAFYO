@@ -83,7 +83,7 @@ public sealed class GameAudioTranslator : IAsyncDisposable
         Directory.CreateDirectory(directory);
         var partial = path + ".download";
         var downloader = new ResumableFileDownloader(ModelHttp);
-        long downloaded = await downloader.DownloadAsync(ModelUri, partial, progress, ct).ConfigureAwait(false);
+        long downloaded = await downloader.DownloadWithProgressAsync(ModelUri, partial, progress, ct).ConfigureAwait(false);
 
         var size = new FileInfo(partial).Length;
         if (size < 50_000_000 || downloaded != size)

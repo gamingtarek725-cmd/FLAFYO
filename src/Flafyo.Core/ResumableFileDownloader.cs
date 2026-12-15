@@ -23,11 +23,11 @@ public sealed class ResumableFileDownloader
         string partPath,
         Action<long>? progress,
         CancellationToken ct) =>
-        DownloadAsync(uri, partPath,
+        DownloadWithProgressAsync(uri, partPath,
             progress is null ? (Action<long, long?>?)null : (bytes, _) => progress(bytes),
             ct);
 
-    public async Task<long> DownloadAsync(
+    public async Task<long> DownloadWithProgressAsync(
         Uri uri,
         string partPath,
         Action<long, long?>? progress,
