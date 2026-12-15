@@ -228,11 +228,20 @@ public sealed class GameAudioTranslator : IAsyncDisposable
     {
         try
         {
+            // Build the native processor once and reuse it for every segment. Rebuilding
+            // it for each short audio chunk adds avoidable setup and allocation overhead.
+            // Limit CPU threads so recognition is less likely to starve the running game.
+            var factory = _factory ?? throw new InvalidOperationException("محرك Whisper غير جاهز.");
+            await using var processor = factory.CreateBuilder()
+                .WithLanguage("en")
+                .WithThreads(Math.Clamp(Environment.ProcessorCount / 3, 2, 4))
+                .Build();
+
             await foreach (var samples in _segments.Reader.ReadAllAsync().ConfigureAwait(false))
             {
                 try
                 {
-                    var transcript = await TranscribeAsync(samples).ConfigureAwait(false);
+                    var transcript = await TranscribeAsync(samples, processor).ConfigureAwait(false);
                     transcript = TextNormalizer.Normalize(transcript);
                     if (!LooksLikeSpeech(transcript)) continue;
 
@@ -279,12 +288,8 @@ public sealed class GameAudioTranslator : IAsyncDisposable
         catch (OperationCanceledException) { }
     }
 
-    private async Task<string> TranscribeAsync(float[] samples)
+    private static async Task<string> TranscribeAsync(float[] samples, WhisperProcessor processor)
     {
-        var factory = _factory ?? throw new InvalidOperationException("محرك Whisper غير جاهز.");
-        using var processor = factory.CreateBuilder()
-            .WithLanguage("en")
-            .Build();
         using var wav = CreateWavStream(samples);
         var text = new StringBuilder();
 
