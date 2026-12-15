@@ -126,8 +126,12 @@ jobs:
           $whisper = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -ieq 'whisper.dll' }
           if (!$whisper) { throw 'Whisper native runtime is missing from publish output.' }
           $whisper | ForEach-Object { Write-Host "Whisper runtime: $($_.FullName) ($($_.Length) bytes)" }
-          $directml = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -ieq 'onnxruntime_providers_dml.dll' }
-          if (!$directml) { throw 'ONNX Runtime DirectML provider is missing from publish output.' }
+          # DirectML is linked into onnxruntime.dll; the companion DirectML.dll is supplied by Microsoft.AI.DirectML.
+          $ort = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -ieq 'onnxruntime.dll' }
+          if (!$ort) { throw 'ONNX Runtime native engine is missing from publish output.' }
+          $ort | ForEach-Object { Write-Host "ONNX Runtime: $($_.FullName) ($($_.Length) bytes)" }
+          $directml = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -ieq 'DirectML.dll' }
+          if (!$directml) { throw 'DirectML runtime dependency is missing from publish output.' }
           $directml | ForEach-Object { Write-Host "DirectML runtime: $($_.FullName) ($($_.Length) bytes)" }
       - name: SHA256 portable application
         shell: pwsh
