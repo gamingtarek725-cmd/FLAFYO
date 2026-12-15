@@ -17,9 +17,11 @@ public sealed class GameAudioTranslator : IAsyncDisposable
 {
     private const int TargetSampleRate = 16_000;
     private const float VoiceRmsThreshold = 0.0085f;
-    private const double SilenceSeconds = 0.30;
-    private const int MaxSegmentSeconds = 2;
-    private const int MinSegmentSamples = TargetSampleRate / 4;
+    // Short chunks reduce the time before Whisper can start recognizing speech.
+    // English is the configured source language for the current English → Arabic audio workflow.
+    private const double SilenceSeconds = 0.22;
+    private const double MaxSegmentSeconds = 1.5;
+    private const int MinSegmentSamples = TargetSampleRate / 3;
 
     private readonly string _modelPath;
     private readonly TranslationResolver _resolver;
@@ -146,7 +148,7 @@ public sealed class GameAudioTranslator : IAsyncDisposable
                     return;
 
                 _currentSpeech.AddRange(samples);
-                if (_currentSpeech.Count >= TargetSampleRate * MaxSegmentSeconds)
+                if (_currentSpeech.Count >= (int)(TargetSampleRate * MaxSegmentSeconds))
                     FlushSpeechLocked();
             }
         }
@@ -249,7 +251,7 @@ public sealed class GameAudioTranslator : IAsyncDisposable
     {
         var factory = _factory ?? throw new InvalidOperationException("محرك Whisper غير جاهز.");
         using var processor = factory.CreateBuilder()
-            .WithLanguage("auto")
+            .WithLanguage("en")
             .Build();
         using var wav = CreateWavStream(samples);
         var text = new StringBuilder();
