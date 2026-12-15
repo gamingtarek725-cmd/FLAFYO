@@ -1,4 +1,10 @@
-; Inno Setup script — builds FLAFYO-GAME-TRANSLATOR-Setup.exe (Install / Uninstall; run it again over an install to repair)
+; Inno Setup script — supports separate CPU and NVIDIA builds.
+#ifndef PublishDir
+  #define PublishDir "..\\publish"
+#endif
+#ifndef OutputBaseFilename
+  #define OutputBaseFilename "FLAFYO-GAME-TRANSLATOR-Setup"
+#endif
 [Setup]
 AppName=FLAFYO GAME TRANSLATOR
 AppVersion=0.3.19
@@ -6,7 +12,7 @@ AppPublisher=FLAFYO
 DefaultDirName={autopf}\FLAFYO Game Translator
 DefaultGroupName=FLAFYO
 OutputDir=..\installer-out
-OutputBaseFilename=FLAFYO-GAME-TRANSLATOR-Setup
+OutputBaseFilename={#OutputBaseFilename}
 CloseApplications=yes
 RestartApplications=yes
 Compression=lzma2
@@ -22,7 +28,7 @@ SetupIconFile=..\src\Flafyo.App\Assets\flafyo.ico
 Name: "desktopicon"; Description: "Create a desktop shortcut"
 
 [Files]
-Source: "..\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\THIRD_PARTY_LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]

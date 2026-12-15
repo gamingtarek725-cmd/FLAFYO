@@ -158,6 +158,20 @@ jobs:
           path: |
             installer-out/FLAFYO-GAME-TRANSLATOR-Setup.exe
             installer-out/FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256
+      - name: Build optional NVIDIA CUDA installer
+        shell: pwsh
+        run: |
+          dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:FlafyoCudaRuntime=true -o publish-nvidia
+          & "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" /DPublishDir=..\\publish-nvidia /DOutputBaseFilename=FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup installer\\FLAFYO.iss
+          if (!(Test-Path installer-out/FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe)) { throw "NVIDIA installer output was not created." }
+          $hash = (Get-FileHash installer-out/FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe" | Set-Content installer-out/FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe.sha256 -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FLAFYO-NVIDIA-Setup
+          path: |
+            installer-out/FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe
+            installer-out/FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe.sha256
       - name: Download light language pack (required for the real-model test)
         shell: pwsh
         run: |
