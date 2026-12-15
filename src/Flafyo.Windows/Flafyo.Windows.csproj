@@ -10,8 +10,10 @@
     <PackageReference Include="SharpDX.DXGI" Version="4.2.0" />
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="Whisper.net" Version="1.9.1" />
-    <!-- Bundle every Whisper backend into one installer: CUDA, Vulkan, OpenVINO and CPU fallback. -->
-    <PackageReference Include="Whisper.net.AllRuntimes" Version="1.9.1" />
+    <!-- One compact, vendor-neutral GPU backend for NVIDIA/AMD/Intel plus CPU fallback. -->
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime.NoAvx" Version="1.9.1" />
     <ProjectReference Include="../Flafyo.Core/Flafyo.Core.csproj" />
   </ItemGroup>
 </Project>
