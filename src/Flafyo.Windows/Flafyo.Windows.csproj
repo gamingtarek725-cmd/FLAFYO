@@ -11,8 +11,6 @@
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="Whisper.net" Version="1.9.1" />
     <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
-    <!-- Keep the default installer CPU-only. Build the optional NVIDIA edition with -p:FlafyoCudaRuntime=true. -->
-    <PackageReference Include="Whisper.net.Runtime.Cuda12" Version="1.9.1" Condition="'$(FlafyoCudaRuntime)' == 'true'" />
     <ProjectReference Include="../Flafyo.Core/Flafyo.Core.csproj" />
   </ItemGroup>
 </Project>

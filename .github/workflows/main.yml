@@ -60,8 +60,6 @@ jobs:
                       record["inputs"] = [vi(v) for v in model.graph.input]
                       record["outputs"] = [vi(v) for v in model.graph.output]
                       record["opsets"] = [{"domain": x.domain, "version": x.version} for x in model.opset_import]
-
-                      # Fail CI if the pinned export no longer matches the tensors required by the .NET runtime.
                       inputs = {item["name"]: item for item in record["inputs"]}
                       outputs = {item["name"]: item for item in record["outputs"]}
                       def require_tensor(table, tensor_name, elem_type, shape):
@@ -70,7 +68,6 @@ jobs:
                               raise SystemExit(f"{name}: missing tensor {tensor_name}")
                           if actual["elem_type"] != elem_type or actual["shape"] != shape:
                               raise SystemExit(f"{name}: {tensor_name} expected type={elem_type} shape={shape}, got {actual}")
-
                       if name.endswith("madlad_embed_8bit.onnx"):
                           require_tensor(inputs, "input_ids", 7, ["batch_size", "sequence_length"])
                           require_tensor(outputs, "embed_matrix", 1, ["batch_size", "sequence_length", 1024])
@@ -112,7 +109,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: '8.0.x' }
+        with:
+          dotnet-version: '8.0.x'
       - name: Run tests
         run: dotnet test tests/Flafyo.Core.Tests -c Release
       - name: Generate FLAFYO application icon
@@ -125,7 +123,7 @@ jobs:
       - name: Verify Whisper native runtime is included
         shell: pwsh
         run: |
-          $native = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -match '^whisper.*\.dll$' }
+          $native = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -match '^whisper.*\\.dll$' }
           if (!$native) { throw 'Whisper native DLL is missing from publish output.' }
           $native | ForEach-Object { Write-Host "Whisper native runtime: $($_.FullName) ($($_.Length) bytes)" }
       - name: SHA256 portable application
@@ -138,7 +136,7 @@ jobs:
         with:
           name: FLAFYO-GAME-TRANSLATOR
           path: publish/**
-      - name: Build installer (Setup.exe)
+      - name: Build the single universal installer
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
@@ -158,20 +156,6 @@ jobs:
           path: |
             installer-out/FLAFYO-GAME-TRANSLATOR-Setup.exe
             installer-out/FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256
-      - name: Build optional NVIDIA CUDA installer
-        shell: pwsh
-        run: |
-          dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:FlafyoCudaRuntime=true -o publish-nvidia
-          & "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" /DPublishDir=..\\publish-nvidia /DOutputBaseFilename=FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup installer\\FLAFYO.iss
-          if (!(Test-Path installer-out/FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe)) { throw "NVIDIA installer output was not created." }
-          $hash = (Get-FileHash installer-out/FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe -Algorithm SHA256).Hash.ToLower()
-          "$hash  FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe" | Set-Content installer-out/FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe.sha256 -Encoding ascii
-      - uses: actions/upload-artifact@v4
-        with:
-          name: FLAFYO-NVIDIA-Setup
-          path: |
-            installer-out/FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe
-            installer-out/FLAFYO-GAME-TRANSLATOR-NVIDIA-Setup.exe.sha256
       - name: Download light language pack (required for the real-model test)
         shell: pwsh
         run: |
@@ -236,22 +220,7 @@ jobs:
           make_latest: false
           generate_release_notes: true
           body: |
-            ## FLAFYO v0.3.6 — Public Preview
-
             This is a development preview for public testing, not a stable release.
-
-            ### Improvements
-            - Persistent FIFO translation workers prevent screen zones from being starved when several translations are active.
-            - New OCR text replaces stale pending text for the same screen zone.
-            - Overlay updates reject outdated results so older translations cannot replace newer screen content.
-            - Empty or failed translation results can be retried.
-            - Queue diagnostics report active workers, waiting zones, and skipped capture frames.
-
-            ### Current limitations
-            - Compatibility with every game and fullscreen mode has not been verified on real gameplay systems.
-            - Keyboard, mouse, and controller input passthrough must still be checked in the target game.
-            - AI translation, game-file translation, and FLAFYO Island remain disabled / Coming Soon.
-            - The MADLAD 3B model is not enabled as a working translation engine.
 
             The installer is the recommended download. The portable EXE is provided as an alternative.
           files: |
