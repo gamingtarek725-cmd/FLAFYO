@@ -174,6 +174,18 @@ public class BlockBuilderTests
     }
 
     [Fact]
+    public void Region_mode_keeps_an_all_caps_character_name_above_dialogue()
+    {
+        var result = RegionOcrTextBuilder.Build(new[]
+        {
+            "ALI",
+            "Get out of here."
+        });
+
+        Assert.Equal("ALI: Get out of here.", result);
+    }
+
+    [Fact]
     public void Whole_screen_mode_does_not_join_distant_hud_columns()
     {
         var blocks = BlockBuilder.BuildForWholeScreen(new[]

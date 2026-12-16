@@ -27,7 +27,9 @@ public static class SpeakerTextParser
         "ACTIVE QUESTS", "MAIN MENU", "NEW GAME", "LOAD GAME", "GAME OVER", "MISSION FAILED",
         "FIND", "OPEN", "RUN", "GO", "LOOK", "STOP", "START", "CONTINUE", "EXIT",
         "SELECT", "PRESS", "HOLD", "TALK", "USE", "TAKE", "FOLLOW", "ATTACK", "DEFEND",
-        "SAVE", "LOAD", "BACK", "RETURN", "RESUME"
+        "SAVE", "LOAD", "BACK", "RETURN", "RESUME", "YES", "NO", "OK", "WAIT", "WANTED",
+        "YEAH", "SURE", "THANKS", "HELLO", "HEY", "SORRY", "PLEASE",
+        "NPC", "FPS", "GPU", "CPU", "HUD", "XP", "DLC", "HP", "MP"
     };
 
     private static readonly HashSet<string> ShortStandaloneNames = new(StringComparer.OrdinalIgnoreCase)
@@ -47,7 +49,7 @@ public static class SpeakerTextParser
             return false;
 
         var words = candidate.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (words.Length is < 1 or > 2) return false;
+        if (words.Length is < 1 or > 3) return false;
 
         if (words.Length == 1 && candidate.Length < 3 && !ShortStandaloneNames.Contains(candidate))
             return false;
@@ -57,7 +59,9 @@ public static class SpeakerTextParser
             if (word.Length < 2 || !char.IsUpper(word[0])) return false;
             if (word.Any(ch => !(char.IsLetter(ch) || ch is '\'' or '’' or '-')))
                 return false;
-            if (!word.Any(char.IsLower) && !ShortStandaloneNames.Contains(word))
+            // Preserve all-caps character names (for example, ALI) while rejecting
+            // one/two-letter acronyms unless they are known short character labels.
+            if (!word.Any(char.IsLower) && word.Length <= 2 && !ShortStandaloneNames.Contains(word))
                 return false;
         }
 

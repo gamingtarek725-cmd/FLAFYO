@@ -28,7 +28,7 @@ public static class RegionOcrTextBuilder
             var match = InlineTitleSpeaker.Match(lines[i]);
             if (!match.Success) continue;
             var name = match.Groups["name"].Value.Trim();
-            if (name.Length is >= 3 and <= 36 && !NonSpeakerLabels.Contains(name))
+            if (name.Length is >= 3 and <= 36 && SpeakerTextParser.IsStandaloneSpeakerLabel(name))
                 lines[i] = name + ": " + match.Groups["body"].Value.Trim();
         }
 
