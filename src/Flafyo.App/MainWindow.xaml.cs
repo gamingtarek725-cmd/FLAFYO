@@ -833,7 +833,10 @@ public partial class MainWindow : Window
             WindowsOcrEngine? ocr = null;
             if (ocrEnabled)
             {
-                ocr = new WindowsOcrEngine("en-US", screen ? 1 : TextScale())
+                int ocrScale = screen
+                    ? (_settings.HighAccuracyOcr ? 2 : 1)
+                    : TextScale();
+                ocr = new WindowsOcrEngine("en-US", ocrScale)
                 {
                     EnhancedRecognition = _settings.HighAccuracyOcr
                 };

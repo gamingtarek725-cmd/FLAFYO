@@ -137,19 +137,24 @@ jobs:
           Copy-Item $directMlSource.FullName (Join-Path $PWD "publish\\DirectML.dll") -Force
           Write-Host "Staged DirectML runtime from $($directMlSource.FullName)"
 
-      - name: Verify Whisper and DirectML GPU runtimes are included
+      - name: Verify Whisper and DirectML runtime layout
         shell: pwsh
         run: |
-          $whisper = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -ieq 'whisper.dll' }
-          if (!$whisper) { throw 'Whisper native runtime is missing from publish output.' }
-          $whisper | ForEach-Object { Write-Host "Whisper runtime: $($_.FullName) ($($_.Length) bytes)" }
-          # DirectML is linked into onnxruntime.dll; the companion DirectML.dll is supplied by Microsoft.AI.DirectML.
-          $ort = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -ieq 'onnxruntime.dll' }
-          if (!$ort) { throw 'ONNX Runtime native engine is missing from publish output.' }
-          $ort | ForEach-Object { Write-Host "ONNX Runtime: $($_.FullName) ($($_.Length) bytes)" }
-          $directml = Get-ChildItem publish -Recurse -File | Where-Object { $_.Name -ieq 'DirectML.dll' }
-          if (!$directml) { throw 'DirectML runtime dependency is missing from publish output.' }
-          $directml | ForEach-Object { Write-Host "DirectML runtime: $($_.FullName) ($($_.Length) bytes)" }
+          $requiredFiles = @(
+            "runtimes\vulkan\win-x64\whisper.dll",
+            "runtimes\win-x64\whisper.dll",
+            "runtimes\noavx\win-x64\whisper.dll",
+            "onnxruntime.dll",
+            "DirectML.dll"
+          )
+          foreach ($relativePath in $requiredFiles) {
+            $fullPath = Join-Path $PWD "publish\$relativePath"
+            if (!(Test-Path $fullPath -PathType Leaf)) {
+              throw "Required runtime file missing from publish layout: $relativePath"
+            }
+            $file = Get-Item $fullPath
+            Write-Host "$relativePath ($($file.Length) bytes)"
+          }
       - name: SHA256 portable application
         shell: pwsh
         run: |

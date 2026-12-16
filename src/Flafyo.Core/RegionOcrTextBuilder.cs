@@ -12,15 +12,6 @@ public static class RegionOcrTextBuilder
         @"^\s*(?<name>\p{Lu}[\p{Ll}\p{M}'’\-]{2,23}(?:\s+\p{Lu}[\p{Ll}\p{M}'’\-]{1,23}){0,2})\.\s+(?<body>(?:Mrs|Mr|Ms|Dr)\.\s+\S.*)$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    private static readonly HashSet<string> NonSpeakerLabels = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "WARNING", "CAUTION", "OBJECTIVE", "OBJECTIVES", "MISSION", "QUEST", "QUESTS",
-        "INVENTORY", "HEALTH", "LEVEL", "CHAPTER", "TUTORIAL", "STATUS", "LOADING",
-        "PAUSED", "PAUSE", "SCORE", "TIME", "HELP", "OPTIONS", "SETTINGS", "MAP", "MENU",
-        "WAIT", "STOP", "LOOK", "YES", "NO", "OK", "OPEN", "RUN", "GO", "EXIT", "START",
-        "CONTINUE", "WANTED"
-    };
-
     public static string Build(IEnumerable<string?> rawLines)
     {
         var lines = rawLines
@@ -63,9 +54,6 @@ public static class RegionOcrTextBuilder
     {
         var candidate = line.Trim();
         if (candidate.EndsWith(':')) candidate = candidate[..^1].Trim();
-        if (candidate.Length is < 3 or > 24 || NonSpeakerLabels.Contains(candidate))
-            return false;
-        if (!char.IsUpper(candidate[0])) return false;
-        return candidate.All(ch => char.IsLetter(ch) || ch is '\'' or '’' or '-');
+        return SpeakerTextParser.IsStandaloneSpeakerLabel(candidate);
     }
 }

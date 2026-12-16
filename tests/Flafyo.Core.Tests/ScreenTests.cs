@@ -122,6 +122,58 @@ public class BlockBuilderTests
     }
 
     [Fact]
+    public void Whole_screen_mode_keeps_a_character_name_placed_above_dialogue()
+    {
+        var blocks = BlockBuilder.BuildForWholeScreen(new[]
+        {
+            L("Tommy", 100, 100, 64, 18),
+            L("We need to find the exit.", 100, 121, 260, 20),
+        });
+
+        var block = Assert.Single(blocks);
+        Assert.Equal("Tommy: We need to find the exit.", block.Text);
+        Assert.Equal(BlockKind.Body, block.Kind);
+        Assert.Equal("Tommy", SpeakerTextParser.Parse(block, "لازم نلاقي المخرج.")?.Name);
+    }
+
+    [Fact]
+    public void Whole_screen_mode_does_not_treat_a_gameplay_instruction_as_a_speaker_name()
+    {
+        var blocks = BlockBuilder.BuildForWholeScreen(new[]
+        {
+            L("Find", 100, 100, 42, 18),
+            L("The key is inside the room.", 100, 121, 250, 20),
+        });
+
+        var block = Assert.Single(blocks);
+        Assert.Equal("The key is inside the room.", block.Text);
+    }
+
+    [Fact]
+    public void Region_mode_does_not_treat_a_gameplay_instruction_as_a_speaker_name()
+    {
+        var result = RegionOcrTextBuilder.Build(new[]
+        {
+            "Find",
+            "The key is inside the room."
+        });
+
+        Assert.Equal("The key is inside the room.", result);
+    }
+
+    [Fact]
+    public void Region_mode_keeps_a_two_word_character_name_above_dialogue()
+    {
+        var result = RegionOcrTextBuilder.Build(new[]
+        {
+            "Tommy Vercetti",
+            "We need to find the exit."
+        });
+
+        Assert.Equal("Tommy Vercetti: We need to find the exit.", result);
+    }
+
+    [Fact]
     public void Whole_screen_mode_does_not_join_distant_hud_columns()
     {
         var blocks = BlockBuilder.BuildForWholeScreen(new[]

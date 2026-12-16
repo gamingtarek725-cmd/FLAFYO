@@ -87,7 +87,7 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
         // Logo lettering and decorative fonts can be missed by the normal grayscale pass.
         // The optional second pass uses a binary high-contrast image and is only attempted
         // when the first pass found relatively little text.
-        if (EnhancedRecognition && first.Lines.Count <= 18)
+        if (EnhancedRecognition && ShouldRunEnhancedPass(first))
         {
             var (altData, altW, altH, altFactor) = PreprocessBinary(f, max);
             var second = await RecognizeBitmapAsync(altData, altW, altH, ct).ConfigureAwait(false);
@@ -97,6 +97,31 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
                 return (second, altFactor);
         }
         return (first, factor);
+    }
+
+    private static bool ShouldRunEnhancedPass(OcrResult result)
+    {
+        // Small/empty captures benefit from the alternate pass even when they contain only
+        // a few recognized lines. Dense screens get it only when the first pass looks noisy.
+        if (result.Lines.Count <= 18) return true;
+
+        var words = result.Lines.SelectMany(line => line.Words)
+            .Select(word => word.Text?.Trim() ?? "")
+            .Where(word => word.Length > 0)
+            .ToList();
+        if (words.Count == 0) return true;
+
+        int weakWords = words.Count(word =>
+        {
+            int letters = word.Count(char.IsLetter);
+            int digits = word.Count(char.IsDigit);
+            int symbols = word.Count(ch => !char.IsLetterOrDigit(ch)
+                && ch is not '\'' and not '’' and not '-');
+            return letters == 0 || (letters <= 1 && word.Length > 1)
+                || digits > letters || symbols >= 2 || word.Length > 24;
+        });
+
+        return weakWords >= Math.Max(4, (int)Math.Ceiling(words.Count * 0.30));
     }
 
     private async Task<OcrResult> RecognizeBitmapAsync(byte[] data, int w, int h, CancellationToken ct)

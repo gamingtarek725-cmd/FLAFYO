@@ -23,8 +23,46 @@ public static class SpeakerTextParser
     {
         "WARNING", "CAUTION", "OBJECTIVE", "OBJECTIVES", "MISSION", "QUEST", "QUESTS",
         "INVENTORY", "HEALTH", "LEVEL", "CHAPTER", "TUTORIAL", "STATUS", "LOADING",
-        "PAUSED", "PAUSE", "SCORE", "TIME", "HELP", "OPTIONS", "SETTINGS", "MAP", "MENU"
+        "PAUSED", "PAUSE", "SCORE", "TIME", "HELP", "OPTIONS", "SETTINGS", "MAP", "MENU",
+        "ACTIVE QUESTS", "MAIN MENU", "NEW GAME", "LOAD GAME", "GAME OVER", "MISSION FAILED",
+        "FIND", "OPEN", "RUN", "GO", "LOOK", "STOP", "START", "CONTINUE", "EXIT",
+        "SELECT", "PRESS", "HOLD", "TALK", "USE", "TAKE", "FOLLOW", "ATTACK", "DEFEND",
+        "SAVE", "LOAD", "BACK", "RETURN", "RESUME"
     };
+
+    private static readonly HashSet<string> ShortStandaloneNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "CJ", "AJ", "JD", "JJ"
+    };
+
+    /// <summary>
+    /// Identifies a likely character label on its own OCR line. Callers must also verify
+    /// that a dialogue line is immediately below it and geometrically aligned before joining.
+    /// </summary>
+    public static bool IsStandaloneSpeakerLabel(string? sourceLine)
+    {
+        if (string.IsNullOrWhiteSpace(sourceLine)) return false;
+        var candidate = sourceLine.Trim();
+        if (candidate.Contains(':') || candidate.Length > 36 || NonSpeakerLabels.Contains(candidate))
+            return false;
+
+        var words = candidate.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length is < 1 or > 2) return false;
+
+        if (words.Length == 1 && candidate.Length < 3 && !ShortStandaloneNames.Contains(candidate))
+            return false;
+
+        foreach (var word in words)
+        {
+            if (word.Length < 2 || !char.IsUpper(word[0])) return false;
+            if (word.Any(ch => !(char.IsLetter(ch) || ch is '\'' or '’' or '-')))
+                return false;
+            if (!word.Any(char.IsLower) && !ShortStandaloneNames.Contains(word))
+                return false;
+        }
+
+        return true;
+    }
 
     public static bool IsSpeakerCue(string? sourceLine) =>
         TryGetSpeakerName(sourceLine, out _) &&

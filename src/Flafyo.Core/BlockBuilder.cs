@@ -87,7 +87,68 @@ public static class BlockBuilder
     /// </summary>
     public static List<ScreenBlock> BuildForWholeScreen(IReadOnlyList<OcrTextLine> lines, BlockOptions? options = null)
     {
-        return Build(MergeHorizontalFragments(lines), options);
+        var mergedRows = MergeHorizontalFragments(lines);
+        return Build(MergeStandaloneSpeakerLabels(mergedRows), options);
+    }
+
+    private static IReadOnlyList<OcrTextLine> MergeStandaloneSpeakerLabels(IReadOnlyList<OcrTextLine> lines)
+    {
+        var ordered = lines
+            .OrderBy(line => line.Box.Top + line.Box.Height / 2.0)
+            .ThenBy(line => line.Box.Left)
+            .ToList();
+        var consumed = new bool[ordered.Count];
+        var result = new List<OcrTextLine>(ordered.Count);
+
+        for (int i = 0; i < ordered.Count; i++)
+        {
+            if (consumed[i]) continue;
+
+            var label = ordered[i];
+            var name = TextNormalizer.Normalize(label.Text);
+            if (!SpeakerTextParser.IsStandaloneSpeakerLabel(name))
+            {
+                result.Add(label);
+                continue;
+            }
+
+            bool paired = false;
+            for (int j = i + 1; j < ordered.Count; j++)
+            {
+                var dialogue = ordered[j];
+                double h = Math.Max(label.Box.Height, dialogue.Box.Height);
+                double verticalGap = dialogue.Box.Top - label.Box.Bottom;
+                if (verticalGap > h * 1.35) break;
+                if (verticalGap < -h * 0.45) continue;
+
+                double heightRatio = dialogue.Box.Height / (double)Math.Max(1, label.Box.Height);
+                if (heightRatio < 0.65 || heightRatio > 1.55) continue;
+
+                bool leftAligned = Math.Abs(dialogue.Box.Left - label.Box.Left) <= h * 2.5;
+                int overlap = Math.Min(dialogue.Box.Right, label.Box.Right)
+                    - Math.Max(dialogue.Box.Left, label.Box.Left);
+                bool overlapping = overlap > 0;
+                if (!leftAligned && !overlapping) continue;
+
+                var dialogueText = TextNormalizer.Normalize(dialogue.Text);
+                if (!TextQuality.LooksLikeText(dialogueText)
+                    || SpeakerTextParser.HasSpeakerPrefix(dialogueText))
+                    continue;
+
+                var bounds = Rectangle.Union(label.Box, dialogue.Box);
+                result.Add(new OcrTextLine(name + ": " + dialogueText, bounds));
+                consumed[j] = true;
+                paired = true;
+                break;
+            }
+
+            if (!paired) result.Add(label);
+        }
+
+        return result
+            .OrderBy(line => line.Box.Top)
+            .ThenBy(line => line.Box.Left)
+            .ToList();
     }
 
     private static IReadOnlyList<OcrTextLine> MergeHorizontalFragments(IReadOnlyList<OcrTextLine> lines)

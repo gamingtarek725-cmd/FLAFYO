@@ -45,8 +45,42 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check pillow
           python scripts/generate_app_icon.py
-      - name: Publish application
-        run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - name: Publish application with native runtime folders
+        run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish
+      - name: Stage DirectML x64 runtime
+        shell: pwsh
+        run: |
+          $packageRoot = Join-Path $env:USERPROFILE ".nuget\packages\microsoft.ai.directml\1.15.4"
+          if (!(Test-Path $packageRoot)) { throw "Microsoft.AI.DirectML 1.15.4 package was not restored." }
+          $directMlSource = Get-ChildItem $packageRoot -Recurse -File -Filter DirectML.dll |
+            Where-Object { $_.FullName -match '(?i)x64-win' } |
+            Select-Object -First 1
+          if (!$directMlSource) {
+            $directMlSource = Get-ChildItem $packageRoot -Recurse -File -Filter DirectML.dll |
+              Where-Object { $_.FullName -match '(?i)x64' } |
+              Select-Object -First 1
+          }
+          if (!$directMlSource) { throw "Could not find the x64 DirectML.dll in $packageRoot." }
+          Copy-Item $directMlSource.FullName (Join-Path $PWD "publish\DirectML.dll") -Force
+          Write-Host "Staged DirectML runtime from $($directMlSource.FullName)"
+      - name: Verify Whisper and DirectML runtime layout
+        shell: pwsh
+        run: |
+          $requiredFiles = @(
+            "runtimes\vulkan\win-x64\whisper.dll",
+            "runtimes\win-x64\whisper.dll",
+            "runtimes\noavx\win-x64\whisper.dll",
+            "onnxruntime.dll",
+            "DirectML.dll"
+          )
+          foreach ($relativePath in $requiredFiles) {
+            $fullPath = Join-Path $PWD "publish\$relativePath"
+            if (!(Test-Path $fullPath -PathType Leaf)) {
+              throw "Required runtime file missing from publish layout: $relativePath"
+            }
+            $file = Get-Item $fullPath
+            Write-Host "$relativePath ($($file.Length) bytes)"
+          }
       - name: Build installer
         shell: pwsh
         run: |
