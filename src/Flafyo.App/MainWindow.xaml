@@ -169,6 +169,12 @@
                   <Border Background="#151A24" BorderBrush="#303542" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,14,0,0">
                     <StackPanel>
                       <TextBlock Text="مصادر الترجمة" FontWeight="Bold" Foreground="#F3F5F8" Margin="0,0,0,8"/>
+                      <TextBlock Text="محرك قراءة النصوص (OCR)" Foreground="#9AA4BD" FontSize="11" Margin="0,4,0,5"/>
+                      <ComboBox x:Name="OcrEngineBox" SelectedIndex="0" SelectionChanged="OcrEngine_Changed" Margin="0,0,0,10">
+                        <ComboBoxItem Content="Windows OCR — مستقر"/>
+                        <ComboBoxItem Content="PP-OCRv5 — تجريبي (CPU)"/>
+                      </ComboBox>
+                      <TextBlock Text="PP-OCRv5 يقرأ النصوص الإنجليزية/اللاتينية حاليًا. دعم قراءة العربية يحتاج نموذجًا عربيًا منفصلًا." Foreground="#9AA4BD" FontSize="10" Margin="0,0,0,8" TextWrapping="Wrap"/>
                       <CheckBox x:Name="OcrEnabledBox" Content="ترجمة النص الظاهر بالصورة (OCR)" IsChecked="True"
                                 Checked="TranslationSource_Changed" Unchecked="TranslationSource_Changed"/>
                       <CheckBox x:Name="AudioEnabledBox" Content="ترجمة الكلام المسموع في اللعبة" Margin="0,8,0,0"
