@@ -10,5 +10,9 @@ This product includes third-party components. Each remains the property of its o
    Downloaded by the user on demand from https://huggingface.co/Xenova/opus-mt-en-ar
 5. Windows.Media.Ocr — Windows built-in OCR API (Microsoft) ... part of Windows, no redistribution.
 6. MyMemory Translation API (Translated) — optional online fallback; subject to the provider's terms of use.
+7. RapidOcrNet 2.0.0 (BobLd; based on RapidAI RapidOCR) ........ Apache License 2.0
+8. PP-OCRv5 Latin ONNX models and dictionary distributed by RapidOcrNet ........ Apache License 2.0
+9. SkiaSharp (Microsoft) ....................................... MIT License
+10. Clipper2 ................................................... Boost Software License 1.0
 
 Windows is a trademark of Microsoft Corporation. All other trademarks belong to their owners.
