@@ -4,8 +4,9 @@ using Microsoft.ML.OnnxRuntime;
 namespace Flafyo.Core;
 
 /// <summary>
-/// Creates all sessions for one model using DirectML when a compatible Windows GPU is available.
-/// If DirectML cannot initialize the complete model, all sessions are recreated on CPU.
+/// Creates ONNX sessions with the CPU execution provider.
+/// The DirectML provider is intentionally disabled until it passes native-session
+/// initialization and real-device stability tests on supported Windows hardware.
 /// </summary>
 internal static class OnnxSessionLoader
 {
@@ -17,32 +18,16 @@ internal static class OnnxSessionLoader
         int threads,
         Action<SessionOptions>? configure = null)
     {
-        if (OperatingSystem.IsWindows())
-        {
-            try
-            {
-                return CreateCore(modelPaths, threads, configure, useDirectMl: true);
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                Trace.TraceWarning("FLAFYO DirectML initialization failed; retrying on CPU. " + ex.Message);
-            }
-        }
+        ArgumentNullException.ThrowIfNull(modelPaths);
+        if (modelPaths.Count == 0)
+            throw new ArgumentException("At least one ONNX model path is required.", nameof(modelPaths));
 
-        return CreateCore(modelPaths, threads, configure, useDirectMl: false);
-    }
-
-    private static (SessionOptions Options, InferenceSession[] Sessions) CreateCore(
-        IReadOnlyList<string> modelPaths,
-        int threads,
-        Action<SessionOptions>? configure,
-        bool useDirectMl)
-    {
         var options = new SessionOptions
         {
             IntraOpNumThreads = Math.Max(1, threads),
             InterOpNumThreads = 1,
-            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL
+            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
+            ExecutionMode = ExecutionMode.ORT_SEQUENTIAL
         };
         var sessions = new List<InferenceSession>(modelPaths.Count);
 
@@ -50,19 +35,20 @@ internal static class OnnxSessionLoader
         {
             configure?.Invoke(options);
 
-            if (useDirectMl)
+            // Do not append DirectML here. A native AccessViolationException during
+            // InferenceSession.Init terminates the process and cannot be caught safely.
+            foreach (var modelPath in modelPaths)
             {
-                // DirectML requires sequential execution and disabled memory-pattern optimization.
-                options.ExecutionMode = ExecutionMode.ORT_SEQUENTIAL;
-                options.EnableMemoryPattern = false;
-                options.AppendExecutionProvider_DML(0);
+                if (string.IsNullOrWhiteSpace(modelPath))
+                    throw new ArgumentException("An ONNX model path cannot be empty.", nameof(modelPaths));
+                if (!File.Exists(modelPath))
+                    throw new FileNotFoundException("ONNX model file was not found.", modelPath);
+
+                sessions.Add(new InferenceSession(modelPath, options));
             }
 
-            foreach (var modelPath in modelPaths)
-                sessions.Add(new InferenceSession(modelPath, options));
-
-            Interlocked.Exchange(ref _lastProvider, useDirectMl ? "DirectML" : "CPU");
-            Trace.TraceInformation("FLAFYO ONNX execution provider: " + LastProvider);
+            Interlocked.Exchange(ref _lastProvider, "CPU");
+            Trace.TraceInformation("FLAFYO ONNX execution provider: CPU");
             return (options, sessions.ToArray());
         }
         catch
