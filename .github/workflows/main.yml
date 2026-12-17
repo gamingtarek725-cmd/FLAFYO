@@ -127,8 +127,7 @@ jobs:
             "runtimes\vulkan\win-x64\whisper.dll",
             "runtimes\win-x64\whisper.dll",
             "runtimes\noavx\win-x64\whisper.dll",
-            "onnxruntime.dll",
-            "DirectML.dll"
+            "onnxruntime.dll"
           )
           foreach ($relativePath in $requiredFiles) {
             $fullPath = Join-Path $PWD "publish\$relativePath"
