@@ -154,7 +154,6 @@ public partial class LocalizationLibraryWindow : UserControl
         EntriesList.ItemsSource = _visible;
         RefreshList();
         if (_visible.Count > 0) EntriesList.SelectedIndex = 0;
-        ApplyCatalog(LocalizationCatalogService.LoadCache());
         Loaded += async (_, _) => await InitializeCatalogAsync();
     }
 
