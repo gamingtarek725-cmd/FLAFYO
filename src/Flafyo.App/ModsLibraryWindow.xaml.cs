@@ -40,9 +40,17 @@ public partial class ModsLibraryWindow : UserControl
         InitializeComponent();
         EntriesList.ItemsSource = _visible;
         _uiReady = true;
-        ApplyCatalog(ModsCatalogService.LoadCache());
         RefreshList();
-        Loaded += async (_, _) => await RefreshCatalogAsync();
+        Loaded += async (_, _) => await InitializeCatalogAsync();
+    }
+
+    private async Task InitializeCatalogAsync()
+    {
+        // Read and deserialize the on-disk catalog away from the WPF UI thread.
+        // The built-in entries are already visible; cached and remote entries are layered in afterward.
+        var cached = await Task.Run(ModsCatalogService.LoadCache);
+        ApplyCatalog(cached);
+        await RefreshCatalogAsync();
     }
 
     private async void RefreshLibrary_Click(object sender, RoutedEventArgs e) => await RefreshCatalogAsync();
@@ -155,6 +163,10 @@ public partial class ModsLibraryWindow : UserControl
 
     private void RefreshList()
     {
+        // XAML may raise SelectionChanged while InitializeComponent is still building named controls.
+        // Never access the list/detail controls until the constructor has completed component initialization.
+        if (!_uiReady) return;
+
         var query = SearchBox?.Text?.Trim() ?? "";
         var filtered = _remoteCatalog.Where(x =>
             (_platformFilter == "all" ||
@@ -264,7 +276,7 @@ public partial class ModsLibraryWindow : UserControl
 
     private void EntriesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (EntriesList.SelectedItem is not ModEntry item) return;
+        if (!_uiReady || EntriesList.SelectedItem is not ModEntry item) return;
         DetailTitle.Text = item.Title;
         DetailSubtitle.Text = item.SourceName + " · " + item.Category;
         DetailMetadata.Text = string.Join(Environment.NewLine, new[]

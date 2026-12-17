@@ -25,7 +25,10 @@ public sealed class TranslationResolver
         if (_phrasebook != null && _phrasebook.TryGet(normalized, out var p)) return (p, true);
         if (_cache.TryGet(normalized, out var c)) return (c, true);
         var input = _idioms?.Rewrite(normalized) ?? normalized;      // idioms become plain meaning before translation
+        input = GameTitleGuard.Protect(input, out var protectedNames);
         var t = await _translator.TranslateAsync(input, ct).ConfigureAwait(false);
+        if (protectedNames.Count > 0 && !string.IsNullOrWhiteSpace(t))
+            t = GameTitleGuard.Restore(t, protectedNames);
         if (!string.IsNullOrWhiteSpace(t)) _cache.Set(normalized, t); // cached under the ORIGINAL text; never cache empty output
         return (t, false);
     }

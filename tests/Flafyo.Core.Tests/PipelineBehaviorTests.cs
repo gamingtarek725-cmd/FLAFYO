@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using Flafyo.Core;
 using Xunit;
@@ -150,6 +151,19 @@ public class PipelineBehaviorTests
     public void Garbage_is_not_text(string s, bool expected) => Assert.Equal(expected, TextQuality.LooksLikeText(s));
 
     [Theory]
+    [InlineData("•ght", false)]
+    [InlineData("•ght—", false)]
+    [InlineData("l!Jiii", false)]
+    [InlineData("Li :Peter", false)]
+    [InlineData("Wi :Peter", false)]
+    [InlineData("#ps5pro #ps5 #ps5gameplay 656", false)]
+    [InlineData("Ctrl + Alt + T", false)]
+    [InlineData("P ter ow some insects, and uh, birds, reptiles can Just u 'Wot across a pond?", false)]
+    [InlineData("Press E to open", true)]
+    public void Region_ocr_garbage_is_rejected_without_changing_general_text_quality(string s, bool expected) =>
+        Assert.Equal(expected, TextQuality.LooksLikeRegionText(s));
+
+    [Theory]
     [InlineData("Find the golden key quickly", "Find the golden kcy quickly", true)]   // one misread letter
     [InlineData("Find the golden key", "Find the golden key now", false)]              // text grew
     [InlineData("Find the golden key quickly", "Open the silver door slowly", false)]
@@ -162,6 +176,76 @@ public class PipelineBehaviorTests
     [InlineData("Health", "ammo", false)]                                     // short UI labels are never merged
     public void Continuation_rules(string prev, string next, bool expected) =>
         Assert.Equal(expected, SentenceRules.LooksLikeContinuation(prev, next));
+    private sealed class InputRecordingTranslator : ITranslator
+    {
+        public readonly ConcurrentQueue<string> Inputs = new();
+        public Task<string> TranslateAsync(string text, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            Inputs.Enqueue(text);
+            return Task.FromResult("AR:" + text);
+        }
+    }
+
+    [Fact]
+    public void Region_ocr_builder_moves_a_standalone_character_name_out_of_the_dialogue()
+    {
+        Assert.Equal("Arthur: We need to leave now.",
+            RegionOcrTextBuilder.Build(new[] { "Arthur", "We need to leave now." }));
+        Assert.Equal("", RegionOcrTextBuilder.Build(new[] { "Arthur" }));
+    }
+
+    [Fact]
+    public void Region_ocr_builder_repairs_a_period_used_instead_of_the_speaker_separator()
+    {
+        const string built = "Peter: Mr. Parker.";
+        var actual = RegionOcrTextBuilder.Build(new[] { "Peter. Mr. Parker." });
+
+        Assert.Equal(built, actual);
+        Assert.Equal("Mr. Parker.", SpeakerTextParser.GetTranslationBody(actual));
+    }
+
+    [Fact]
+    public void Region_ocr_builder_discards_a_garbage_name_or_hud_line()
+    {
+        Assert.Equal("We need to leave now.",
+            RegionOcrTextBuilder.Build(new[] { "A9!# 3@", "We need to leave now." }));
+        Assert.Equal("Press E to open",
+            RegionOcrTextBuilder.Build(new[] { "Press E to open" }));
+    }
+
+    [Fact]
+    public async Task Region_mode_does_not_send_a_detected_character_name_to_the_translator()
+    {
+        var ocr = new FakeOcr();
+        var translator = new InputRecordingTranslator();
+        var overlay = new RecordingOverlay();
+        await using var pipeline = new TranslationPipeline(ocr,
+            new TranslationResolver(translator, new TranslationCache()), overlay,
+            new PipelineOptions { SettleDelay = TimeSpan.FromMilliseconds(10) });
+        (string Source, string Arabic)? translated = null;
+        (string Raw, string Normalized, string Source, string Input, string Decision)? observed = null;
+        pipeline.Translated += (_, source, arabic) => translated = (source, arabic);
+        pipeline.OcrObserved += (_, raw, normalized, source, input, decision) =>
+        {
+            if (decision == "queued")
+                observed = (raw, normalized, source, input, decision);
+        };
+        ocr.ByFrame[1] = ("Arthur: Get to the gate now!", 0);
+        pipeline.Start();
+        pipeline.Submit(F(1, 10));
+
+        Assert.True(await WaitUntil(() => translated.HasValue));
+        Assert.Equal(new[] { "Get to the gate now!" }, translator.Inputs.ToArray());
+        Assert.Equal("Arthur: Get to the gate now!", translated!.Value.Source);
+        Assert.Equal("AR:Get to the gate now!", translated.Value.Arabic);
+        Assert.NotNull(observed);
+        Assert.Equal("Arthur: Get to the gate now!", observed!.Value.Raw);
+        Assert.Equal("Arthur: Get to the gate now!", observed.Value.Normalized);
+        Assert.Equal("Arthur: Get to the gate now!", observed.Value.Source);
+        Assert.Equal("Get to the gate now!", observed.Value.Input);
+        Assert.Equal("queued", observed.Value.Decision);
+    }
 }
 
 public class OverlaySinkTests

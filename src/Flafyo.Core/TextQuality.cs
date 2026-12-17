@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Flafyo.Core;
 
 /// <summary>Helps ignore OCR garbage (moving camera, blur) and tiny OCR misreads of the same text.</summary>
@@ -10,16 +12,68 @@ public static class TextQuality
     };
 
     private static readonly char[] Punctuation = { '.', ',', '!', '?', ':', ';', '"', '\'', '(', ')', '-', '“', '”', '…' };
+    private static readonly HashSet<string> ShortDialogueWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "help", "wait", "stop", "look", "yes", "yeah", "okay", "open", "run", "go", "no"
+    };
+
+    // Stricter guards are used only for live region OCR. File translators rely on
+    // LooksLikeText and must continue accepting XML entities and script placeholders.
+    private static readonly HashSet<string> RegionShortWords = new(ShortWords, StringComparer.OrdinalIgnoreCase)
+    {
+        "uh", "um", "hm", "mm", "mr", "mrs", "ms", "dr"
+    };
+
+    private static readonly Regex RegionHashtag = new(
+        @"(?:^|\s)#[\p{L}\p{N}_]+",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex RegionKeyboardShortcut = new(
+        @"^\s*(?:(?:ctrl|control|alt|shift|win|windows|cmd|command)\s*\+\s*)+(?:[a-z0-9]|f(?:[1-9]|1[0-2])|tab|esc|escape|enter|space|delete|home|end|insert|left|right|up|down)\s*$",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    private static readonly Regex RegionEmbeddedOcrPunctuation = new(
+        @"(?<=\p{L})[!@#$%^*_+=|~<>](?=\p{L})",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>True when the text looks like real words and not OCR noise.</summary>
     public static bool LooksLikeText(string? s)
     {
         if (string.IsNullOrWhiteSpace(s)) return false;
-        int letters = 0, nonSpace = 0;
-        foreach (var ch in s) if (!char.IsWhiteSpace(ch)) { nonSpace++; if (char.IsLetter(ch)) letters++; }
+        int letters = 0, digits = 0, nonSpace = 0;
+        foreach (var ch in s)
+        {
+            if (char.IsWhiteSpace(ch)) continue;
+            nonSpace++;
+            if (char.IsLetter(ch)) letters++;
+            else if (char.IsDigit(ch)) digits++;
+        }
         if (letters < 3 || letters < nonSpace * 0.6) return false;
 
+        // Game/video UI counters, timestamps, build labels and OCR-combined HUD values
+        // are frequent false positives in both capture modes.
+        if (digits >= 2 && digits > letters * 0.18) return false;
+
         var words = s.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 1)
+        {
+            var single = words[0].Trim(Punctuation);
+            // A short isolated OCR token (Yai, RTX, VSR, Oot...) is rarely dialogue.
+            // Preserve common spoken commands and acknowledgements.
+            if (single.Length < 5 && !ShortDialogueWords.Contains(single))
+                return false;
+            if (single.Length <= 5 && single.All(char.IsUpper)) return false;
+        }
+
+        // Ignore acronym-only HUD labels such as "RTX VSR" while preserving normal
+        // all-caps headings with longer words (for example, "ACTIVE OBJECTIVES").
+        if (words.Length > 1 && words.All(w =>
+        {
+            var core = w.Trim(Punctuation);
+            return core.Length is >= 2 and <= 4 && core.All(ch => !char.IsLetter(ch) || char.IsUpper(ch));
+        }))
+            return false;
+
         int valid = 0;
         foreach (var w in words)
         {
@@ -27,6 +81,36 @@ public static class TextQuality
             if (core.Length >= 3 || ShortWords.Contains(core)) valid++;
         }
         return valid >= Math.Max(1, (words.Length + 1) / 2);
+    }
+
+    /// <summary>Stricter OCR noise filter for the live region translation path only.</summary>
+    public static bool LooksLikeRegionText(string? s)
+    {
+        if (string.IsNullOrWhiteSpace(s)) return false;
+        if (RegionHashtag.IsMatch(s) || RegionKeyboardShortcut.IsMatch(s) || RegionEmbeddedOcrPunctuation.IsMatch(s))
+            return false;
+
+        // Decorative symbols are common in logos and stream overlays, not subtitle words.
+        // Keep ordinary punctuation, XML-like brackets, ampersands and common subtitle marks.
+        if (s.Any(ch => !(char.IsLetterOrDigit(ch) || char.IsWhiteSpace(ch) || Punctuation.Contains(ch)
+            || ch is '–' or '—' or '+' or '&' or '[' or ']' or '{' or '}' or '@' or '$' or '%' or '/')))
+            return false;
+
+        var words = s.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        int suspiciousShortTokens = 0;
+        foreach (var word in words)
+        {
+            var core = word.Trim(Punctuation);
+            if (core.Length is > 0 and <= 2 && !RegionShortWords.Contains(core))
+                suspiciousShortTokens++;
+        }
+
+        // One unknown short token can be a real key prompt ("Press E to open").
+        // Multiple tiny unknown fragments, or one in a very short phrase, indicate OCR noise.
+        if (suspiciousShortTokens >= 2 || (suspiciousShortTokens == 1 && words.Length <= 3))
+            return false;
+
+        return LooksLikeText(s);
     }
 
     /// <summary>True when b is the same text as a with a few misread characters (not when text was added or removed at the end).</summary>

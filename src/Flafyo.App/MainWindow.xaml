@@ -47,7 +47,7 @@
           <TextBlock Text="مساحة العمل" Foreground="#687282" FontSize="10" FontWeight="Bold" Margin="4,0,0,9"/>
           <Button Style="{StaticResource NavButton}" Content="⌂   الرئيسية" Click="DashboardHome_Click"/>
           <Button Style="{StaticResource NavButton}" Content="◉   الترجمة الفورية" Click="NavigateLive_Click"/>
-          <Button Style="{StaticResource NavButton}" Content="▤   تعريب ملفات الألعاب" Click="DashboardFiles_Click"/>
+          <Button Style="{StaticResource NavButton}" Content="▤   تعريب ملفات الألعاب — قريبًا" Click="DashboardFiles_Click"/>
           <Button Style="{StaticResource NavButton}" Content="▦   مكتبة التعريبات" Click="DashboardLibrary_Click"/>
           <Button Style="{StaticResource NavButton}" Content="▧   مكتبة المودات" Click="DashboardMods_Click"/>
           <Button Style="{StaticResource NavButton}" Content="文   حزم اللغات" Click="DashboardLanguages_Click"/>
@@ -75,7 +75,7 @@
         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <StackPanel VerticalAlignment="Center">
           <TextBlock Text="مترجم الألعاب" FontSize="19" FontWeight="Bold" Foreground="#F3F5F8"/>
-          <TextBlock Text="ترجمة الألعاب وتعريبها — مساحة عمل موحّدة" Foreground="#8E9DB9" FontSize="11" Margin="0,3,0,0"/>
+          <TextBlock Text="ترجمة فورية أثناء اللعب — مساحة عمل موحّدة" Foreground="#8E9DB9" FontSize="11" Margin="0,3,0,0"/>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
           <TextBlock x:Name="UpdateStatusText" Text="الإصدار" Foreground="#9AA4BD" VerticalAlignment="Center" Margin="0,0,14,0"/>
@@ -109,11 +109,11 @@
                   <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="FLAFYO  /  GAME TRANSLATOR" Foreground="#00D4FF" FontSize="10" FontWeight="Bold" FlowDirection="LeftToRight"/>
                     <TextBlock Text="خلّي عالم اللعبة بلغتك." Style="{StaticResource HeroTitle}" Margin="0,10,0,5"/>
-                    <TextBlock Text="ترجمة فورية فوق اللعبة، تعريب ملفات، ومكتبة تعريبات في مكان واحد." Foreground="#C0CBE0" FontSize="14" TextWrapping="Wrap" MaxWidth="650"/>
+                    <TextBlock Text="ترجمة فورية فوق اللعبة، وحزم لغات محلية، ومكتبة ألعاب في مكان واحد." Foreground="#C0CBE0" FontSize="14" TextWrapping="Wrap" MaxWidth="650"/>
                     <Button Content="ابدأ الترجمة الفورية  ←" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="0,22,0,0" Click="NavigateLive_Click"/>
                   </StackPanel>
                   <Border Grid.Column="1" Width="118" Height="118" CornerRadius="28" Background="#1A2945" BorderBrush="#4B5E91" BorderThickness="1" Padding="18" VerticalAlignment="Center">
-                    <Image Source="Assets/logo.png" Stretch="Uniform"/>
+                    <Image Source="Assets/flafyo-brand.png" Stretch="Uniform"/>
                   </Border>
                 </Grid>
               </Border>
@@ -140,7 +140,7 @@
                   <StackPanel><TextBlock Text="02  /  OFFLINE" Foreground="#795CFF" FontSize="10" FontWeight="Bold" FlowDirection="LeftToRight"/><TextBlock Text="حزم ترجمة محلية تعمل دون اتصال" Foreground="#F3F5F8" FontWeight="SemiBold" Margin="0,9,0,0" TextWrapping="Wrap"/></StackPanel>
                 </Border>
                 <Border Background="#191B23" BorderBrush="#303542" BorderThickness="1" CornerRadius="15" Padding="17" Margin="8,0,0,0">
-                  <StackPanel><TextBlock Text="03  /  GAME LIBRARY" Foreground="#00D4FF" FontSize="10" FontWeight="Bold" FlowDirection="LeftToRight"/><TextBlock Text="مكتبة تعريبات مع صور الألعاب ومعلومات المصدر" Foreground="#F3F5F8" FontWeight="SemiBold" Margin="0,9,0,0" TextWrapping="Wrap"/></StackPanel>
+                  <StackPanel><TextBlock Text="03  /  GAME LIBRARY" Foreground="#00D4FF" FontSize="10" FontWeight="Bold" FlowDirection="LeftToRight"/><TextBlock Text="مكتبة الألعاب والتعريبات ومعلومات المصادر" Foreground="#F3F5F8" FontWeight="SemiBold" Margin="0,9,0,0" TextWrapping="Wrap"/></StackPanel>
                 </Border>
               </UniformGrid>
             </StackPanel>
@@ -166,6 +166,24 @@
                   </StackPanel>
                   <Button x:Name="SelectButton" Content="تحديد منطقة النص" Margin="0,18,0,0" Click="Select_Click" HorizontalAlignment="Right"/>
                   <TextBlock x:Name="RegionText" Text="لم يتم اختيار منطقة بعد" Foreground="#9AA3B2" Margin="0,8,0,0"/>
+                  <Border Background="#151A24" BorderBrush="#303542" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,14,0,0">
+                    <StackPanel>
+                      <TextBlock Text="مصادر الترجمة" FontWeight="Bold" Foreground="#F3F5F8" Margin="0,0,0,8"/>
+                      <CheckBox x:Name="OcrEnabledBox" Content="ترجمة النص الظاهر بالصورة (OCR)" IsChecked="True"
+                                Checked="TranslationSource_Changed" Unchecked="TranslationSource_Changed"/>
+                      <CheckBox x:Name="AudioEnabledBox" Content="ترجمة الكلام المسموع في اللعبة" Margin="0,8,0,0"
+                                Checked="TranslationSource_Changed" Unchecked="TranslationSource_Changed"/>
+                      <TextBlock Text="الصوت يُلتقط من مخرج Windows، ولا يحتاج ميكروفونًا. قد يلتقط أصوات البرامج الأخرى التي تعمل على نفس مخرج الصوت أيضًا."
+                                 Foreground="#9AA4BD" FontSize="11" Margin="22,3,0,0" TextWrapping="Wrap"/>
+                      <WrapPanel Margin="0,10,0,0">
+                        <Button x:Name="AudioModelButton" Content="تنزيل / استئناف نموذج التعرف على الكلام (حوالي 145 ميجا)" Click="AudioModel_Click"/>
+                        <Button x:Name="CancelAudioDownloadButton" Content="إيقاف مؤقت" Margin="8,0,0,0" IsEnabled="False" Click="CancelAudioDownload_Click"/>
+                      </WrapPanel>
+                      <ProgressBar x:Name="AudioDownloadProgress" Minimum="0" Maximum="100" Height="9" Margin="0,10,0,0" Value="0"/>
+                      <TextBlock x:Name="AudioStatusText" Text="ترجمة الصوت اختيارية. نزّل النموذج مرة واحدة لتفعيلها."
+                                 Foreground="#9AA4BD" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </Border>
                 </StackPanel>
               </Border>
               <Border Background="#191B23" BorderBrush="#303542" BorderThickness="1" CornerRadius="18" Padding="22">
@@ -174,6 +192,7 @@
                   <TextBlock x:Name="StatusText" Text="جاهز. حدد مكان النص ثم ابدأ الترجمة." Foreground="#F3F5F8" FontSize="15" TextWrapping="Wrap"/>
                   <TextBlock x:Name="EngineText" Style="{StaticResource WarnText}" Margin="0,8,0,0"/>
                   <TextBlock x:Name="LatencyText" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
+                  <TextBlock x:Name="QueueText" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
                   <TextBlock x:Name="LastText" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
                   <Grid Margin="0,20,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -216,6 +235,10 @@
               <CheckBox x:Name="MasculineBox" Content="صيغة المذكر في الترجمة" IsChecked="True" Checked="Masculine_Changed" Unchecked="Masculine_Changed"/>
               <CheckBox x:Name="PreciseBox" Content="دقة أعلى (أبطأ 2 لـ 4 مرات، للحزمة الخفيفة)" IsChecked="False" Checked="Precise_Changed" Unchecked="Precise_Changed"/>
               <CheckBox x:Name="TranslateBrandsBox" Content="ترجمة الشعارات والعلامات التجارية" IsChecked="False" Checked="TranslateBrands_Changed" Unchecked="TranslateBrands_Changed" Margin="0,8,0,0"/>
+              <CheckBox x:Name="HighAccuracyOcrBox" Content="OCR عالي الدقة (محاولتان ومقارنة جودة القراءة)" IsChecked="True"
+                        Checked="HighAccuracyOcr_Changed" Unchecked="HighAccuracyOcr_Changed" Margin="0,8,0,0"/>
+              <TextBlock Text="عند التفعيل، يجرب التطبيق معالجة ثانية للصورة عندما تكون القراءة الأولى غير واضحة، ثم يختار النتيجة الأكثر قابلية للقراءة. قد يزيد زمن فحص الإطار قليلًا."
+                         Style="{StaticResource MutedText}" Margin="22,2,0,0" TextWrapping="Wrap"/>
               <TextBlock Text="عند التفعيل، يستخدم قاموسًا لأسماء العلامات التجارية المعروفة وتجربة OCR إضافية عالية التباين عند الحاجة. قد تزيد المعالجة قليلًا، ولا يضمن قراءة الشعارات المرسومة بلا حروف واضحة." Style="{StaticResource MutedText}" Margin="22,2,0,0" TextWrapping="Wrap"/>
 
               <TextBlock Text="سرعة المعالجة" Style="{StaticResource L}"/>
@@ -231,11 +254,11 @@
                 <ComboBoxItem Content="صغير (تكبير أكتر قبل القراءة)"/>
               </ComboBox>
 
-              <Border Style="{StaticResource Card}" Margin="0,16,0,0" Background="#1B1D35">
+              <Border Style="{StaticResource Card}" Margin="0,16,0,0" Background="#1B1D35" IsEnabled="False">
                 <StackPanel>
-                  <TextBlock Text="أو: ترجمة بحسابك الخاص في موقع ذكاء اصطناعي" Style="{StaticResource H}"/>
+                  <TextBlock Text="ترجمة الذكاء الاصطناعي — قريبًا" Style="{StaticResource H}"/>
                   <TextBlock Style="{StaticResource MutedText}" Margin="0,4,0,0"
-                             Text="بدل الحزمتين فوق، تقدر تستخدم مفتاح API بتاعك من OpenAI أو أي خدمة متوافقة معاها، أو من Anthropic (Claude). المفتاح بيتحفظ على جهازك بس، ومش بيروح لحد غير الموقع اللي اخترته، وهتدفع حسب استخدامك في حسابك هناك."/>
+                             Text="ميزة AI قيد التطوير والاختبار. سيتم الإعلان عن مزودي الخدمة المدعومين وطريقة الربط عند إتاحتها. الترجمة المحلية وحزم اللغات تظل متاحة بشكل مستقل."/>
                   <TextBlock Text="الخدمة" Style="{StaticResource L}"/>
                   <ComboBox x:Name="AiProviderBox" SelectedIndex="0" SelectionChanged="AiSetting_Changed">
                     <ComboBoxItem Content="OpenAI أو خدمة متوافقة معاها"/>
@@ -248,7 +271,7 @@
                   <TextBlock Text="رابط مخصص (اختياري، لخدمة متوافقة مع OpenAI غير openai.com نفسها)" Style="{StaticResource L}"/>
                   <TextBox x:Name="AiUrlBox" Padding="7" TextChanged="AiSetting_Changed"/>
                   <Button Content="اربط الحساب واختبر الاتصال" Margin="0,10,0,0" Click="AiTest_Click"/>
-                  <TextBlock x:Name="AiStatusText" Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
+                  <TextBlock x:Name="AiStatusText" Text="COMING SOON — ربط الذكاء الاصطناعي غير متاح في هذا الإصدار." Foreground="#00D4FF" FontWeight="Bold" Margin="0,10,0,0"/>
                   <CheckBox x:Name="UseAiBox" Content="استخدم حساب الذكاء الاصطناعي ده بدل الحزمتين فوق" Margin="0,10,0,0"
                             Checked="UseAi_Changed" Unchecked="UseAi_Changed"/>
                 </StackPanel>

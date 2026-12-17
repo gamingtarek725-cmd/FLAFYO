@@ -154,8 +154,16 @@ public partial class LocalizationLibraryWindow : UserControl
         EntriesList.ItemsSource = _visible;
         RefreshList();
         if (_visible.Count > 0) EntriesList.SelectedIndex = 0;
-        ApplyCatalog(LocalizationCatalogService.LoadCache());
-        Loaded += async (_, _) => await RefreshCatalogAsync();
+        Loaded += async (_, _) => await InitializeCatalogAsync();
+    }
+
+    private async Task InitializeCatalogAsync()
+    {
+        // Read and deserialize the on-disk catalog away from the WPF UI thread.
+        // The built-in entries are already visible; cached and remote entries are layered in afterward.
+        var cached = await Task.Run(LocalizationCatalogService.LoadCache);
+        ApplyCatalog(cached);
+        await RefreshCatalogAsync();
     }
 
     private async void RefreshLibrary_Click(object sender, RoutedEventArgs e) => await RefreshCatalogAsync();

@@ -142,7 +142,27 @@ public partial class OverlayWindow : Window
     {
         if (!_style.IslandEnabled) return;
         _hideTimer.Stop();
-        Label.Text = text;
+        Label.Inlines.Clear();
+        var speaker = SpeakerTextParser.Parse(original ?? "", text);
+        if (speaker != null)
+        {
+            Label.Inlines.Add(new System.Windows.Documents.Run(speaker.Name + ": ")
+            {
+                Foreground = MakeBrush(_style.SpeakerTextColor),
+                FontWeight = FontWeights.Bold
+            });
+            Label.Inlines.Add(new System.Windows.Documents.Run(speaker.Body)
+            {
+                Foreground = MakeBrush(_style.TextColor)
+            });
+        }
+        else
+        {
+            Label.Inlines.Add(new System.Windows.Documents.Run(text)
+            {
+                Foreground = MakeBrush(_style.TextColor)
+            });
+        }
         Original.Text = original ?? "";
         Original.Visibility = _style.ShowOriginal && !string.IsNullOrWhiteSpace(original)
             ? Visibility.Visible : Visibility.Collapsed;

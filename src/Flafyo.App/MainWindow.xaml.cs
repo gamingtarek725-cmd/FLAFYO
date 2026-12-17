@@ -34,6 +34,8 @@ public partial class MainWindow : Window
     private ScreenOverlayWindow? _screenWindow;
     private TranslationPipeline? _pipeline;
     private ScreenPipeline? _screen;
+    private GameAudioTranslator? _audio;
+    private bool _startingTranslation;
     private RegionCaptureWorker? _capture;
     private IScreenGrabber? _grabber;
     private ITranslator? _translator;
@@ -45,6 +47,7 @@ public partial class MainWindow : Window
     private readonly HashSet<string> _loggedBlocks = new(StringComparer.Ordinal);
     private readonly DispatcherTimer _watcher = new() { Interval = TimeSpan.FromSeconds(2.5) };
     private bool _downloading;
+    private CancellationTokenSource? _audioDownloadCts;
     private IntPtr _hwnd;
 
     private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyResponsiveLayout();
@@ -105,6 +108,9 @@ public partial class MainWindow : Window
         ModeIndexValue = Math.Clamp(_settings.ModeIndex, 0, 1);
         CaptureBox.SelectedIndex = Math.Clamp(_settings.CaptureIndex, 0, 1);
         ContinuousBox.IsChecked = _settings.Continuous;
+        OcrEnabledBox.IsChecked = _settings.OcrTranslation;
+        AudioEnabledBox.IsChecked = _settings.AudioTranslation;
+        HighAccuracyOcrBox.IsChecked = _settings.HighAccuracyOcr;
         MasculineBox.IsChecked = _settings.Masculine;
         PreciseBox.IsChecked = _settings.Precise;
         TranslateBrandsBox.IsChecked = _settings.TranslateBrands;
@@ -129,9 +135,17 @@ public partial class MainWindow : Window
         Width = Math.Min(Width, work.Width - 20);
         Height = Math.Min(Height, work.Height - 20);
         LoadAiSettingsIntoUi();
+        // AI integration is intentionally disabled until its Coming Soon release.
+        _settings.UseAiApi = false;
+        UseAiBox.IsChecked = false;
+        _settings.Save();
+        AiStatusText.Text = "COMING SOON — ربط الذكاء الاصطناعي غير متاح في هذا الإصدار.";
         _ready = true;
         ApplyModeControls();
+        ModeRadios.IsEnabled = _settings.OcrTranslation;
+        SelectButton.IsEnabled = _settings.OcrTranslation && !ScreenMode;
         UpdatePackStatus();
+        UpdateAudioModelStatus();
         RefreshProfiles();
         RefreshRunning();
         RefreshBorderless();
@@ -209,7 +223,8 @@ public partial class MainWindow : Window
 
     private async void ToggleTranslation()
     {
-        if (_pipeline == null && _screen == null) StartTranslation(); else await StopAsync();
+        if (_startingTranslation) return;
+        if (_pipeline == null && _screen == null && _audio == null) StartTranslation(); else await StopAsync();
     }
 
     // ---- reading the translation aloud ----
@@ -307,33 +322,22 @@ public partial class MainWindow : Window
 
     private AiApiTranslator? BuildAiTranslator(out string? error)
     {
-        error = null;
-        var key = AiKeyBox.Password.Trim(); var model = AiModelBox.Text.Trim();
-        if (key.Length == 0) { error = "حط مفتاح API الأول."; return null; }
-        if (model.Length == 0) { error = "حط اسم النموذج اللي عايز تستخدمه."; return null; }
-        var provider = AiProviderBox.SelectedIndex == 1 ? AiProvider.Anthropic : AiProvider.OpenAiCompatible;
-        return new AiApiTranslator(provider, key, model, AiUrlBox.Text.Trim());
+        error = "ميزة الذكاء الاصطناعي ستتوفر في إصدار قادم.";
+        return null;
     }
 
-    private async void AiTest_Click(object sender, RoutedEventArgs e)
+    private void AiTest_Click(object sender, RoutedEventArgs e)
     {
-        SaveAiSettings();
-        using var tr = BuildAiTranslator(out var error);
-        if (tr == null) { AiStatusText.Text = "⚠️ " + error; return; }
-        AiStatusText.Text = "جاري الاختبار…";
-        try
-        {
-            var result = await tr.TranslateAsync("Hello, traveler.", CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(30));
-            _aiTested = !string.IsNullOrWhiteSpace(result);
-            AiStatusText.Text = _aiTested ? $"✅ الاتصال شغّال. مثال: «{result}»" : "⚠️ الخدمة رجّعت رد فاضي.";
-        }
-        catch (Exception ex) { _aiTested = false; AiStatusText.Text = "⚠️ فشل الاتصال: " + ex.Message; }
+        AiStatusText.Text = "COMING SOON — اختبار الاتصال غير متاح حاليًا.";
     }
 
     private void UseAi_Changed(object sender, RoutedEventArgs e)
     {
         if (!_ready) return;
-        _settings.UseAiApi = UseAiBox.IsChecked == true; _settings.Save();
+        _settings.UseAiApi = false;
+        UseAiBox.IsChecked = false;
+        _settings.Save();
+        AiStatusText.Text = "COMING SOON — استخدام AI غير متاح حاليًا.";
         if (_settings.UseAiApi && !_aiTested) AiStatusText.Text = "اضغط «اربط الحساب واختبر الاتصال» الأول عشان تتأكد إنه شغال.";
     }
 
@@ -643,13 +647,13 @@ public partial class MainWindow : Window
     {
         int w = GetSystemMetrics(0), h = GetSystemMetrics(1);
         var heading = new ScreenBlock(" ", new System.Drawing.Rectangle(w / 2 - 300, h / 3, 360, 40), BlockKind.Heading, 34);
-        var body1 = new ScreenBlock(" ", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 56, 420, 26), BlockKind.Body, 22);
-        var body2 = new ScreenBlock(" ", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 90, 420, 26), BlockKind.Body, 22);
+        var body1 = new ScreenBlock("Tommy: We need to move now.", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 56, 420, 26), BlockKind.Body, 22);
+        var body2 = new ScreenBlock("Find the exit before they return.", new System.Drawing.Rectangle(w / 2 - 300, h / 3 + 90, 420, 26), BlockKind.Body, 22);
         var sample = new List<TranslatedBlock>
         {
             new(heading, "المهام المطلوبة"),
-            new(body1, "اعثر على المفتاح الذهبي"),
-            new(body2, "تحدث مع الحارس عند البوابة"),
+            new(body1, "لازم نتحرك دلوقتي."),
+            new(body2, "اعثر على المخرج قبل عودتهم."),
         };
         var win = EnsureScreenWindow();
         win.ShowBlocks(sample, new System.Drawing.Rectangle(0, 0, w, h), _settings.Style);
@@ -795,32 +799,216 @@ public partial class MainWindow : Window
     // ---- start / stop ----
     private void Start_Click(object sender, RoutedEventArgs e) => StartTranslation();
 
-    private void StartTranslation()
+    private async void StartTranslation()
     {
-        if (_pipeline != null || _screen != null) return;
-        bool screen = ScreenMode;
-        if (!screen && (Region.Width < 20 || Region.Height < 10)) { StatusText.Text = "اختر منطقة النص أولًا (الزر الأول)"; return; }
+        if (_closeRequested || _windowClosed || _stopTask is { IsCompleted: false } ||
+            _startingTranslation || _pipeline != null || _screen != null || _audio != null) return;
 
-        var ocr = new WindowsOcrEngine("en-US", screen ? 1 : TextScale());
-        ocr.EnhancedRecognition = _settings.TranslateBrands;
-        if (!ocr.IsAvailable)
+        bool screen = ScreenMode;
+        bool ocrEnabled = OcrEnabledBox.IsChecked == true;
+        bool audioEnabled = AudioEnabledBox.IsChecked == true;
+        if (!ocrEnabled && !audioEnabled)
         {
-            StatusText.Text = "حزمة OCR الإنجليزية غير مثبتة: Settings ← Time & language ← Language & region ← أضف English";
+            StatusText.Text = "فعّل OCR أو ترجمة الصوت على الأقل.";
             return;
         }
-        if (screen) ocr.AutoInvert = false;     // a whole screen has light and dark text everywhere: do not invert it
+        if (ocrEnabled && !screen && (Region.Width < 20 || Region.Height < 10))
+        {
+            StatusText.Text = "اختر منطقة النص أولًا (الزر الأول).";
+            return;
+        }
+        if (audioEnabled && !GameAudioTranslator.IsModelInstalled(UserData.AudioModelFile))
+        {
+            AudioStatusText.Text = "نموذج الصوت غير مثبت. اضغط زر تنزيل نموذج التعرف على الكلام أولًا.";
+            StatusText.Text = "نزّل نموذج الصوت قبل تشغيل ترجمة الكلام.";
+            return;
+        }
 
-        int threads = SpeedBox.SelectedIndex == 0 ? 1 : 2;   // few CPU threads: the game keeps priority
-        int beams = SpeedBox.SelectedIndex != 0 && PreciseBox.IsChecked == true ? 3 : 1;   // beam search only on request
-        var (resolver, translator, mode) = BuildTranslation(threads, beams);
-        _translator = translator;
-        _grabber = MakeGrabber();
+        _startingTranslation = true;
+        StartButton.IsEnabled = false;
+        StopButton.IsEnabled = false;
+        StatusText.Text = "جاري تجهيز محركات الترجمة...";
+        try
+        {
+            WindowsOcrEngine? ocr = null;
+            if (ocrEnabled)
+            {
+                int ocrScale = screen
+                    ? (_settings.HighAccuracyOcr ? 2 : 1)
+                    : TextScale();
+                ocr = new WindowsOcrEngine("en-US", ocrScale)
+                {
+                    EnhancedRecognition = _settings.HighAccuracyOcr
+                };
+                if (!ocr.IsAvailable)
+                    throw new InvalidOperationException("حزمة OCR الإنجليزية غير مثبتة. أضف English من إعدادات لغة Windows.");
+                if (screen) ocr.AutoInvert = false; // Whole-screen images contain both light and dark text.
+            }
 
-        if (screen) StartScreen(ocr, resolver); else StartRegion(ocr, resolver);
+            int threads = SpeedBox.SelectedIndex == 0 ? 1 : 2;
+            int beams = SpeedBox.SelectedIndex != 0 && PreciseBox.IsChecked == true ? 3 : 1;
+            var (resolver, translator, mode) = BuildTranslation(threads, beams);
+            _translator = translator;
 
-        StatusText.Text = (screen ? "ترجمة الشاشة كاملة شغّالة — " : "الترجمة شغّالة — ") + mode;
-        StartButton.IsEnabled = false; StopButton.IsEnabled = true; SelectButton.IsEnabled = !screen; ModeRadios.IsEnabled = false;
-        SetState(true);
+            if (ocrEnabled && ocr != null)
+            {
+                _grabber = MakeGrabber();
+                if (screen) StartScreen(ocr, resolver);
+                else StartRegion(ocr, resolver);
+            }
+
+            if (audioEnabled)
+            {
+                var audio = new GameAudioTranslator(UserData.AudioModelFile, resolver);
+                _audio = audio;
+                var audioArea = GetAudioOverlayArea(screen, ocrEnabled);
+                audio.StatusChanged += message => Dispatcher.InvokeAsync(() => AudioStatusText.Text = message);
+                audio.Translated += (source, arabic) =>
+                {
+                    _lastArabic = arabic;
+                    AppendHistory("[AUDIO] " + source, arabic);
+                    Dispatcher.InvokeAsync(() =>
+                    {
+                        EnsureScreenWindow().ShowAudioCaption(source, arabic, audioArea, _settings.Style);
+                        LastText.Text = $"الصوت المسموع: {source}\nالترجمة: {arabic}";
+                    });
+                    if (_settings.Speak) _ = SpeakAsync(arabic);
+                };
+                await audio.StartAsync();
+            }
+
+            string channels = ocrEnabled && audioEnabled ? "OCR + الصوت" : ocrEnabled ? "OCR" : "الصوت";
+            StatusText.Text = $"{channels} شغّال — {mode}";
+            StartButton.IsEnabled = false;
+            StopButton.IsEnabled = true;
+            SelectButton.IsEnabled = ocrEnabled && !screen;
+            ModeRadios.IsEnabled = false;
+            OcrEnabledBox.IsEnabled = false;
+            AudioEnabledBox.IsEnabled = false;
+            SetState(true);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write(ex);
+            string failure = "تعذر بدء الترجمة: " + ex.Message;
+            await StopAsync();
+            StatusText.Text = failure;
+        }
+        finally
+        {
+            _startingTranslation = false;
+        }
+    }
+
+    private System.Drawing.Rectangle GetAudioOverlayArea(bool screen, bool ocrEnabled)
+    {
+        if (screen && _monitors.Count > 0 && MonitorBox.SelectedIndex >= 0)
+            return _monitors[Math.Min(MonitorBox.SelectedIndex, _monitors.Count - 1)].Bounds;
+
+        if (ocrEnabled && Region.Width >= 20 && Region.Height >= 10)
+            return Region;
+
+        return new System.Drawing.Rectangle(0, 0, GetSystemMetrics(0), GetSystemMetrics(1));
+    }
+
+    private void UpdateAudioModelStatus()
+    {
+        bool installed = GameAudioTranslator.IsModelInstalled(UserData.AudioModelFile);
+        AudioModelButton.IsEnabled = !installed && !_downloading;
+        CancelAudioDownloadButton.IsEnabled = _downloading;
+        AudioDownloadProgress.Visibility = Visibility.Visible;
+        if (installed)
+        {
+            AudioDownloadProgress.Value = 100;
+            AudioStatusText.Text = "نموذج Whisper متعدد اللغات جاهز. فعّل «ترجمة الكلام المسموع» لبدء الاستخدام.";
+        }
+        else
+        {
+            var partial = UserData.AudioModelFile + ".download";
+            long saved = File.Exists(partial) ? new FileInfo(partial).Length : 0;
+            AudioDownloadProgress.Value = 0;
+            AudioStatusText.Text = saved > 0
+                ? $"يوجد تنزيل محفوظ: {saved / 1024d / 1024d:0.0} ميجابايت. اضغط استئناف لإكماله."
+                : "نموذج الصوت غير مثبت. يحتاج تنزيلًا أول مرة بحجم يقارب 145 ميجابايت.";
+        }
+    }
+
+    private async void AudioModel_Click(object sender, RoutedEventArgs e)
+    {
+        if (_downloading || GameAudioTranslator.IsModelInstalled(UserData.AudioModelFile)) return;
+        _downloading = true;
+        _audioDownloadCts = new CancellationTokenSource();
+        AudioModelButton.IsEnabled = false;
+        CancelAudioDownloadButton.IsEnabled = true;
+        AudioModelButton.Content = "استئناف تنزيل نموذج التعرف على الكلام";
+        var started = Stopwatch.StartNew();
+        try
+        {
+            await GameAudioTranslator.DownloadModelAsync(UserData.AudioModelFile,
+                (bytes, total) => Dispatcher.InvokeAsync(() =>
+                {
+                    if (total is > 0)
+                    {
+                        AudioDownloadProgress.Value = Math.Clamp(bytes * 100d / total.Value, 0, 100);
+                        double elapsed = Math.Max(0.1, started.Elapsed.TotalSeconds);
+                        double speed = bytes / elapsed;
+                        double remaining = speed > 0 ? Math.Max(0, total.Value - bytes) / speed : 0;
+                        var eta = TimeSpan.FromSeconds(Math.Min(remaining, 7 * 24 * 3600));
+                        AudioStatusText.Text = $"تنزيل Whisper: {bytes / 1048576d:0.0} / {total.Value / 1048576d:0.0} ميجابايت ({AudioDownloadProgress.Value:0.0}%) — السرعة {speed / 1048576d:0.00} MB/s — المتبقي {eta:mm\\:ss}";
+                    }
+                    else
+                    {
+                        AudioStatusText.Text = $"تم تنزيل {bytes / 1048576d:0.0} ميجابايت. جاري حساب الحجم والوقت المتبقي...";
+                    }
+                }), _audioDownloadCts.Token);
+            AudioStatusText.Text = "تم تنزيل نموذج الصوت والتحقق منه. فعّل ترجمة الصوت وابدأ.";
+            AudioDownloadProgress.Value = 100;
+        }
+        catch (OperationCanceledException)
+        {
+            var partial = UserData.AudioModelFile + ".download";
+            long saved = File.Exists(partial) ? new FileInfo(partial).Length : 0;
+            AudioStatusText.Text = $"تم إيقاف التنزيل مؤقتًا وحفظ {saved / 1048576d:0.0} ميجابايت. اضغط استئناف للمتابعة.";
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write(ex);
+            AudioStatusText.Text = "تعذر إكمال التنزيل: " + ex.Message + " — يمكنك المحاولة مجددًا وسيُستأنف من الجزء المحفوظ.";
+        }
+        finally
+        {
+            started.Stop();
+            _audioDownloadCts?.Dispose();
+            _audioDownloadCts = null;
+            _downloading = false;
+            AudioModelButton.Content = "استئناف تنزيل نموذج التعرف على الكلام";
+            UpdateAudioModelStatus();
+        }
+    }
+
+    private void CancelAudioDownload_Click(object sender, RoutedEventArgs e)
+    {
+        _audioDownloadCts?.Cancel();
+        AudioStatusText.Text = "جارٍ إيقاف التنزيل وحفظ الجزء المكتمل...";
+        CancelAudioDownloadButton.IsEnabled = false;
+    }
+
+    private void TranslationSource_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        _settings.OcrTranslation = OcrEnabledBox.IsChecked == true;
+        _settings.AudioTranslation = AudioEnabledBox.IsChecked == true;
+        _settings.Save();
+        bool ocrEnabled = OcrEnabledBox.IsChecked == true;
+        ModeRadios.IsEnabled = ocrEnabled;
+        SelectButton.IsEnabled = ocrEnabled && !ScreenMode;
+    }
+
+    private void HighAccuracyOcr_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        _settings.HighAccuracyOcr = HighAccuracyOcrBox.IsChecked == true;
+        _settings.Save();
     }
 
     private void StartRegion(WindowsOcrEngine ocr, TranslationResolver resolver)
@@ -833,6 +1021,26 @@ public partial class MainWindow : Window
             SettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 500, 2 => 220, _ => 350 })
         };
         var p = new TranslationPipeline(ocr, resolver, sink, options, s => SetStatus(s));
+
+        string lastRawLines = "";
+        ocr.RawLinesRecognized += lines =>
+        {
+            var payload = string.Join(" | ", lines.Select(line => DiagnosticText(line, 220)));
+            if (string.Equals(payload, lastRawLines, StringComparison.Ordinal)) return;
+            lastRawLines = payload;
+            AppLog.WriteOcr($"MODE=REGION RAW_LINES={lines.Count} TEXT=[{payload}]");
+        };
+
+        string lastRegionObservation = "";
+        p.OcrObserved += (regionId, raw, normalized, source, translatorInput, decision) =>
+        {
+            var entry = $"MODE=REGION DECISION={decision} RAW=[{DiagnosticText(raw, 1200)}] NORMALIZED=[{DiagnosticText(normalized, 1200)}] SOURCE=[{DiagnosticText(source, 1200)}] TRANSLATOR_INPUT=[{DiagnosticText(translatorInput, 1200)}]";
+            if (string.Equals(entry, lastRegionObservation, StringComparison.Ordinal)) return;
+            lastRegionObservation = entry;
+            AppLog.WriteOcr(entry);
+        };
+
+        AppLog.WriteOcr("SESSION_START MODE=REGION");
         p.Latency += l => Dispatcher.InvokeAsync(() =>
             LatencyText.Text = $"OCR {l.OcrMs:0} ms | ترجمة {l.TranslationMs:0} ms | الإجمالي {l.TotalMs:0} ms");
         p.Translated += (regionId, src, ar) =>
@@ -869,9 +1077,30 @@ public partial class MainWindow : Window
             Interval = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 550, 2 => 250, _ => 350 }),
             Settle = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 350, 2 => 180, _ => 250 }),
             MaxWait = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 1600, 2 => 800, _ => 1100 }),
+            RefreshInterval = TimeSpan.FromMilliseconds(650),
             ClearDelay = TimeSpan.FromSeconds(6),
+            TextSettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 450, 2 => 180, _ => 280 }),
         };
         var sp = new ScreenPipeline(_grabber!, ocr, resolver, overlay, () => area, options, s => SetStatus(s));
+
+        string lastScreenObservation = "";
+        sp.OcrDiagnosed += (lines, blocks) =>
+        {
+            var fingerprint = string.Join("|", lines.Select(line => line.Text)) + "||" +
+                              string.Join("|", blocks.Select(block => block.Text));
+            if (string.Equals(fingerprint, lastScreenObservation, StringComparison.Ordinal)) return;
+            lastScreenObservation = fingerprint;
+
+            var rawLines = lines.Take(40).Select(line =>
+                $"({line.Box.X},{line.Box.Y},{line.Box.Width},{line.Box.Height}) {DiagnosticText(line.Text, 220)}");
+            var groupedBlocks = blocks.Take(30).Select(block =>
+                $"({block.Box.X},{block.Box.Y},{block.Box.Width},{block.Box.Height}) {block.Kind}: {DiagnosticText(block.Text, 300)}");
+            AppLog.WriteOcr(
+                $"MODE=FULLSCREEN OCR_LINES={lines.Count} BLOCKS={blocks.Count}\n" +
+                "RAW_LINES:\n" + string.Join("\n", rawLines) + "\nGROUPED_BLOCKS:\n" + string.Join("\n", groupedBlocks));
+        };
+
+        AppLog.WriteOcr("SESSION_START MODE=FULLSCREEN");
         sp.Updated += blocks =>
         {
             foreach (var b in blocks)
@@ -886,9 +1115,19 @@ public partial class MainWindow : Window
         {
             LatencyText.Text = $"LIVE | OCR {ocrMs:0} ms | ترجمة {translationMs:0} ms | الإجمالي {totalMs:0} ms | النصوص {blocks}";
         });
+        sp.QueueMetrics += (active, queued, dropped) => Dispatcher.InvokeAsync(() =>
+        {
+            QueueText.Text = $"طابور الترجمة: {active} نشطة | {queued} منتظرة | إطارات متجاوزة: {dropped}";
+        });
         sp.Start();
         _screen = sp;
         if (!options.Continuous) sp.ScanNow();
+    }
+
+    private static string DiagnosticText(string? value, int maxLength)
+    {
+        var text = TextNormalizer.Normalize(value);
+        return text.Length <= maxLength ? text : text[..maxLength] + "…";
     }
 
     private static void AppendHistory(string src, string ar) => Task.Run(() =>
@@ -904,44 +1143,138 @@ public partial class MainWindow : Window
 
     private async void Stop_Click(object sender, RoutedEventArgs e) => await StopAsync();
 
-    private async Task StopAsync()
+    // Concurrent Stop button / window-close requests must await the same shutdown operation.
+    // The previous implementation nulled worker fields before awaiting disposal, so a second
+    // caller could return early while the first stop was still draining its workers.
+    private Task? _stopTask;
+
+    private Task StopAsync()
     {
-        var c = _capture; var p = _pipeline; var s = _screen; var g = _grabber;
-        _capture = null; _pipeline = null; _screen = null; _grabber = null;
+        if (_stopTask is { IsCompleted: false })
+        {
+            AppLog.Write("StopFlow: joining an existing stop operation.");
+            return _stopTask;
+        }
+
+        _stopTask = StopCoreAsync();
+        return _stopTask;
+    }
+
+    private async Task StopCoreAsync()
+    {
+        var c = _capture; var p = _pipeline; var s = _screen; var g = _grabber; var a = _audio;
+        _capture = null; _pipeline = null; _screen = null; _grabber = null; _audio = null;
         c?.Dispose();
         if (p != null) await p.DisposeAsync();
         if (s != null) await s.DisposeAsync();
+        if (a != null) await a.DisposeAsync();
         g?.Dispose();
         (_translator as IDisposable)?.Dispose(); _translator = null;
         _speaker?.Stop();
+        _screenWindow?.ClearAudioCaption();
         _screenWindow?.ClearAll();
         _loggedBlocks.Clear();
         EngineText.Text = "";
         LastText.Text = "";
         StatusText.Text = "متوقف";
         SetState(false);
-        StartButton.IsEnabled = true; StopButton.IsEnabled = false; SelectButton.IsEnabled = true; ModeRadios.IsEnabled = true;
+        StartButton.IsEnabled = true; StopButton.IsEnabled = false;
+        OcrEnabledBox.IsEnabled = true; AudioEnabledBox.IsEnabled = true;
+        SelectButton.IsEnabled = OcrEnabledBox.IsChecked == true && !ScreenMode;
+        ModeRadios.IsEnabled = OcrEnabledBox.IsChecked == true;
         UpdatePackStatus();
+        UpdateAudioModelStatus();
     }
 
-    private bool _closeAfterStop;
+    private bool _closeRequested;
+    private bool _allowClose;
+    private bool _closeFinalizerQueued;
+    private bool _windowClosed;
 
-    protected override async void OnClosing(CancelEventArgs e)
+    protected override void OnClosing(CancelEventArgs e)
     {
-        if (!_closeAfterStop)
+        AppLog.Write($"CloseFlow: OnClosing allow={_allowClose}, requested={_closeRequested}, finalizerQueued={_closeFinalizerQueued}.");
+        if (_allowClose)
         {
-            e.Cancel = true;
-            _closeAfterStop = true;
-            try { await StopAsync(); }
-            catch (Exception ex) { AppLog.Write(ex); }
-            Close();
+            base.OnClosing(e);
             return;
         }
-        base.OnClosing(e);
+
+        // Cancel the current WPF close cycle. Worker shutdown is asynchronous and a second
+        // Close() must only be issued from a later dispatcher turn, after this event unwinds.
+        e.Cancel = true;
+        if (_closeRequested)
+        {
+            AppLog.Write("CloseFlow: duplicate close request ignored; shutdown is already running.");
+            return;
+        }
+
+        _closeRequested = true;
+        IsEnabled = false; // Prevent a new Start/Stop action while the close sequence drains.
+        _watcher.Stop();
+        StatusText.Text = "جاري إيقاف الترجمة وإغلاق FLAFYO...";
+        AppLog.Write("CloseFlow: stopping capture and translation workers before closing.");
+        _ = CloseAfterStopAsync();
+    }
+
+    private async Task CloseAfterStopAsync()
+    {
+        try
+        {
+            await StopAsync();
+            AppLog.Write("CloseFlow: worker shutdown completed.");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("CloseFlow: worker shutdown failed; continuing with final close. " + ex);
+        }
+
+        QueueFinalClose(DispatcherPriority.ApplicationIdle, retry: false);
+    }
+
+    private void QueueFinalClose(DispatcherPriority priority, bool retry)
+    {
+        if (_windowClosed) return;
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+        {
+            AppLog.Write("CloseFlow: dispatcher is shutting down; final close callback was not queued.");
+            return;
+        }
+        if (_closeFinalizerQueued) return;
+
+        _closeFinalizerQueued = true;
+        // Do not await an InvokeAsync continuation here. BeginInvoke at ApplicationIdle ensures
+        // the first Closing/InternalClose stack has fully returned before Close() is attempted.
+        Dispatcher.BeginInvoke(priority, new Action(() =>
+        {
+            _closeFinalizerQueued = false;
+            if (_windowClosed) return;
+
+            _allowClose = true;
+            AppLog.Write($"CloseFlow: invoking final Close at dispatcher priority {priority}.");
+            try
+            {
+                Close();
+                if (!_windowClosed)
+                {
+                    _allowClose = false;
+                    AppLog.Write("CloseFlow: Close returned without OnClosed; scheduling one SystemIdle retry.");
+                    if (!retry) QueueFinalClose(DispatcherPriority.SystemIdle, retry: true);
+                }
+            }
+            catch (Exception ex)
+            {
+                _allowClose = false;
+                AppLog.Write("CloseFlow: final Close threw an exception. " + ex);
+                if (!retry) QueueFinalClose(DispatcherPriority.SystemIdle, retry: true);
+                else AppLog.Write("CloseFlow: final SystemIdle retry also failed.");
+            }
+        }));
     }
 
     protected override void OnClosed(EventArgs e)
     {
+        _windowClosed = true;
         _watcher.Stop();
         if (WindowState == WindowState.Normal && ActualWidth > 0)
         {

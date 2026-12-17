@@ -119,7 +119,7 @@ internal static class ProfileStore
             s.AreaH is < 0 or > 32768 || s.AutoWidthPx is < 0 or > 32768 ||
             s.AutoHideSeconds is < 0 or > 3600 || s.HeadingScalePercent is < 50 or > 250 ||
             !ValidColor(s.TextColor) || !ValidColor(s.BackColor) ||
-            !ValidColor(s.BorderColor) || !ValidColor(s.HeadingTextColor))
+            !ValidColor(s.BorderColor) || !ValidColor(s.HeadingTextColor) || !ValidColor(s.SpeakerTextColor))
         { error = "إعدادات مظهر الترجمة تحتوي على قيم غير صالحة."; return false; }
         return true;
     }

@@ -30,10 +30,19 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
     public bool EnhancedRecognition { get; set; }
     public int Scale { get => _scale; set => _scale = Math.Clamp(value, 1, 4); }
 
+    /// <summary>Original line-level OCR output used to diagnose character names and OCR noise in region mode.</summary>
+    public event Action<IReadOnlyList<string>>? RawLinesRecognized;
+
     public async Task<string> RecognizeAsync(Frame f, CancellationToken ct)
     {
         var (result, _) = await RunAsync(f, ct).ConfigureAwait(false);
-        return result.Text;
+        var rawLines = result.Lines.Select(line => line.Text).ToArray();
+        if (rawLines.Length == 0 && !string.IsNullOrWhiteSpace(result.Text))
+            rawLines = new[] { result.Text };
+        try { RawLinesRecognized?.Invoke(rawLines); } catch { }
+        return result.Lines.Count == 0
+            ? result.Text
+            : RegionOcrTextBuilder.Build(rawLines);
     }
 
     public async Task<IReadOnlyList<OcrTextLine>> RecognizeLayoutAsync(Frame f, CancellationToken ct)
@@ -60,7 +69,7 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
             foreach (var w in words)
             {
                 // a big horizontal gap means another column / another UI element on the same row
-                if (seg.Count > 0 && w.X - (seg[^1].X + seg[^1].W) > lineH * 1.8) Flush();
+                if (seg.Count > 0 && w.X - (seg[^1].X + seg[^1].W) > lineH * 2.8) Flush();
                 seg.Add(w);
             }
             Flush();
@@ -78,13 +87,41 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
         // Logo lettering and decorative fonts can be missed by the normal grayscale pass.
         // The optional second pass uses a binary high-contrast image and is only attempted
         // when the first pass found relatively little text.
-        if (EnhancedRecognition && first.Lines.Count <= 8)
+        if (EnhancedRecognition && ShouldRunEnhancedPass(first))
         {
             var (altData, altW, altH, altFactor) = PreprocessBinary(f, max);
             var second = await RecognizeBitmapAsync(altData, altW, altH, ct).ConfigureAwait(false);
-            if (CountWords(second) > CountWords(first)) return (second, altFactor);
+            // Word count alone can prefer a noisy pass. Score readable letter sequences,
+            // plausible word lengths and punctuation noise before choosing the better result.
+            if (RecognitionScore(second) > RecognitionScore(first) * 1.025)
+                return (second, altFactor);
         }
         return (first, factor);
+    }
+
+    private static bool ShouldRunEnhancedPass(OcrResult result)
+    {
+        // Small/empty captures benefit from the alternate pass even when they contain only
+        // a few recognized lines. Dense screens get it only when the first pass looks noisy.
+        if (result.Lines.Count <= 18) return true;
+
+        var words = result.Lines.SelectMany(line => line.Words)
+            .Select(word => word.Text?.Trim() ?? "")
+            .Where(word => word.Length > 0)
+            .ToList();
+        if (words.Count == 0) return true;
+
+        int weakWords = words.Count(word =>
+        {
+            int letters = word.Count(char.IsLetter);
+            int digits = word.Count(char.IsDigit);
+            int symbols = word.Count(ch => !char.IsLetterOrDigit(ch)
+                && ch is not '\'' and not '’' and not '-');
+            return letters == 0 || (letters <= 1 && word.Length > 1)
+                || digits > letters || symbols >= 2 || word.Length > 24;
+        });
+
+        return weakWords >= Math.Max(4, (int)Math.Ceiling(words.Count * 0.30));
     }
 
     private async Task<OcrResult> RecognizeBitmapAsync(byte[] data, int w, int h, CancellationToken ct)
@@ -95,7 +132,30 @@ public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
         return await _engine!.RecognizeAsync(bitmap).AsTask(ct).ConfigureAwait(false);
     }
 
-    private static int CountWords(OcrResult result) => result.Lines.Sum(line => line.Words.Count);
+    private static double RecognitionScore(OcrResult result)
+    {
+        double score = 0;
+        foreach (var line in result.Lines)
+        foreach (var word in line.Words)
+        {
+            string value = word.Text?.Trim() ?? "";
+            if (value.Length == 0) continue;
+
+            int letters = value.Count(char.IsLetter);
+            int digits = value.Count(char.IsDigit);
+            int symbols = value.Count(ch => !char.IsLetterOrDigit(ch) && ch is not '\'' and not '’' and not '-');
+            score += letters * 1.0;
+            if (letters >= 3) score += 2.5;
+            else if (letters == 1 && value.Equals("I", StringComparison.Ordinal)) score += 0.5;
+            else if (letters == 0) score -= 4;
+            score -= digits * 1.4;
+            score -= symbols * 2.2;
+            if (value.Length > 18) score -= 1.0;
+        }
+
+        // A result with no words is not a better read than one containing real text.
+        return Math.Max(0, score);
+    }
 
     private (byte[] Data, int W, int H, double Factor) PreprocessBinary(Frame f, int maxDim)
     {

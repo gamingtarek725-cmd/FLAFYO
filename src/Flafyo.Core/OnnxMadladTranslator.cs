@@ -47,27 +47,30 @@ public sealed class OnnxMadladTranslator : ITranslator, IDisposable
             throw new InvalidOperationException("MADLAD model pack is incomplete. Install the verified MADLAD-400 3B pack first.");
 
         var onnx = Path.Combine(dir, "onnx");
-        var options = new SessionOptions
-        {
-            IntraOpNumThreads = Math.Clamp(threads, 1, 2),
-            InterOpNumThreads = 1,
-            ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
-            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_EXTENDED,
-            EnableCpuMemArena = true,
-            EnableMemoryPattern = true
-        };
+        var (options, sessions) = OnnxSessionLoader.Create(
+            new[]
+            {
+                Path.Combine(onnx, "madlad_embed_8bit.onnx"),
+                Path.Combine(onnx, "madlad_encoder_4bit.onnx"),
+                Path.Combine(onnx, "madlad_cache_initializer_4bit.onnx"),
+                Path.Combine(onnx, "madlad_decoder_4bit.onnx")
+            },
+            threads,
+            configure: sessionOptions =>
+            {
+                sessionOptions.GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_EXTENDED;
+                sessionOptions.ExecutionMode = ExecutionMode.ORT_SEQUENTIAL;
+                sessionOptions.EnableCpuMemArena = true;
+                sessionOptions.EnableMemoryPattern = true;
+            });
 
-        InferenceSession? encoder = null;
-        InferenceSession? decoder = null;
-        InferenceSession? initializer = null;
-        InferenceSession? embedding = null;
+        var embedding = sessions[0];
+        var encoder = sessions[1];
+        var initializer = sessions[2];
+        var decoder = sessions[3];
+
         try
         {
-            embedding = new InferenceSession(Path.Combine(onnx, "madlad_embed_8bit.onnx"), options);
-            encoder = new InferenceSession(Path.Combine(onnx, "madlad_encoder_4bit.onnx"), options);
-            initializer = new InferenceSession(Path.Combine(onnx, "madlad_cache_initializer_4bit.onnx"), options);
-            decoder = new InferenceSession(Path.Combine(onnx, "madlad_decoder_4bit.onnx"), options);
-
             RequireInputs(embedding, new[] { "input_ids" }, "embedding");
             RequireOutputs(embedding, new[] { "embed_matrix" }, "embedding");
             RequireInputs(encoder, new[] { "input_ids", "attention_mask", "embed_matrix" }, "encoder");
@@ -99,10 +102,10 @@ public sealed class OnnxMadladTranslator : ITranslator, IDisposable
         }
         catch
         {
-            decoder?.Dispose();
-            initializer?.Dispose();
-            encoder?.Dispose();
-            embedding?.Dispose();
+            decoder.Dispose();
+            initializer.Dispose();
+            encoder.Dispose();
+            embedding.Dispose();
             options.Dispose();
             throw;
         }

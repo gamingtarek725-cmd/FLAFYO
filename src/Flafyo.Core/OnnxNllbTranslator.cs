@@ -45,27 +45,15 @@ public sealed class OnnxNllbTranslator : ITranslator, IDisposable
         int targetId = tok.LangId(targetLang);
         tok.LangId(sourceLang); // fail early if the code is unknown
 
-        var opts = new SessionOptions
-        {
-            IntraOpNumThreads = Math.Max(1, threads),
-            InterOpNumThreads = 1,
-            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL
-        };
-        InferenceSession? enc = null;
-        InferenceSession? dec = null;
-        try
-        {
-            enc = new InferenceSession(Path.Combine(dir, "onnx", "encoder_model_quantized.onnx"), opts);
-            dec = new InferenceSession(Path.Combine(dir, "onnx", "decoder_model_merged_quantized.onnx"), opts);
-            return new OnnxNllbTranslator(enc!, dec!, opts, tok, pad, eos, start, targetId, heads, dModel / heads, sourceLang);
-        }
-        catch
-        {
-            dec?.Dispose();
-            enc?.Dispose();
-            opts.Dispose();
-            throw;
-        }
+        var (opts, sessions) = OnnxSessionLoader.Create(
+            new[]
+            {
+                Path.Combine(dir, "onnx", "encoder_model_quantized.onnx"),
+                Path.Combine(dir, "onnx", "decoder_model_merged_quantized.onnx")
+            },
+            threads);
+
+        return new OnnxNllbTranslator(sessions[0], sessions[1], opts, tok, pad, eos, start, targetId, heads, dModel / heads, sourceLang);
     }
 
     public int[] DebugEncode(string text) => _tok.Encode(text, _sourceLang);

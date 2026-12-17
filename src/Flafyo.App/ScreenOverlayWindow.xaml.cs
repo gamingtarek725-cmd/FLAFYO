@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -15,6 +16,9 @@ public partial class ScreenOverlayWindow : Window
     [DllImport("user32.dll")] private static extern int GetSystemMetrics(int index);
     private const int SM_XVIRTUALSCREEN = 76, SM_YVIRTUALSCREEN = 77, SM_CXVIRTUALSCREEN = 78, SM_CYVIRTUALSCREEN = 79;
     private readonly List<Border> _cards = new();
+    private Border? _audioCard;
+    private TextBlock? _audioArabic;
+    private TextBlock? _audioOriginal;
 
     public ScreenOverlayWindow()
     {
@@ -83,11 +87,33 @@ public partial class ScreenOverlayWindow : Window
 
     private static void CopyCard(Border target, Border source)
     {
-        // A WPF element can have only one logical parent. Detach the freshly-created
-        // card content before assigning it to the persistent on-screen card.
-        var child = source.Child;
-        source.Child = null;
-        target.Child = child;
+        // Keep the existing visual child attached to its current parent. Moving a freshly
+        // created WPF child between Border instances causes logical-parent/visual-tree errors.
+        if (target.Child is TextBlock existing && source.Child is TextBlock incoming)
+        {
+            // Retain the existing TextBlock in the visual tree, but refresh its rich text runs.
+            existing.Inlines.Clear();
+            foreach (var inline in incoming.Inlines)
+            {
+                if (inline is not Run run) continue;
+                existing.Inlines.Add(new Run(run.Text)
+                {
+                    Foreground = run.Foreground,
+                    FontWeight = run.FontWeight,
+                    FontSize = run.FontSize,
+                    FontFamily = run.FontFamily
+                });
+            }
+            existing.TextWrapping = incoming.TextWrapping;
+            existing.FontFamily = incoming.FontFamily;
+            existing.FontSize = incoming.FontSize;
+            existing.FontWeight = incoming.FontWeight;
+            existing.Foreground = incoming.Foreground;
+            existing.TextAlignment = incoming.TextAlignment;
+            existing.FlowDirection = incoming.FlowDirection;
+            existing.Effect = incoming.Effect;
+        }
+
         target.Width = source.Width;
         target.Padding = source.Padding;
         target.CornerRadius = source.CornerRadius;
@@ -110,17 +136,32 @@ public partial class ScreenOverlayWindow : Window
         FontFamily family;
         try { family = new FontFamily(s.FontFamily); } catch { family = new FontFamily("Segoe UI"); }
 
+        var bodyBrush = OverlayWindow.MakeBrush(heading ? s.HeadingTextColor : s.TextColor);
         var text = new TextBlock
         {
-            Text = tb.Arabic,
             TextWrapping = TextWrapping.Wrap,
             FontFamily = family,
             FontSize = font,
             FontWeight = (heading ? s.HeadingBold : s.Bold) ? FontWeights.Bold : FontWeights.Normal,
-            Foreground = OverlayWindow.MakeBrush(heading ? s.HeadingTextColor : s.TextColor),
+            Foreground = bodyBrush,
             TextAlignment = s.Align switch { 1 => TextAlignment.Center, 2 => TextAlignment.Right, _ => TextAlignment.Left },
             Effect = s.Shadow ? new DropShadowEffect { Color = Colors.Black, BlurRadius = 4, ShadowDepth = 1.2, Opacity = 0.9 } : null,
         };
+
+        var speaker = SpeakerTextParser.Parse(tb.Block, tb.Arabic);
+        if (speaker != null)
+        {
+            text.Inlines.Add(new Run(speaker.Name + ": ")
+            {
+                Foreground = OverlayWindow.MakeBrush(s.SpeakerTextColor),
+                FontWeight = FontWeights.Bold
+            });
+            text.Inlines.Add(new Run(speaker.Body) { Foreground = bodyBrush });
+        }
+        else
+        {
+            text.Inlines.Add(new Run(tb.Arabic) { Foreground = bodyBrush });
+        }
         double width = Math.Min(Math.Max(tb.Block.Box.Width / scale + 14, 70), maxWidth);
         var card = new Border
         {
@@ -147,11 +188,115 @@ public partial class ScreenOverlayWindow : Window
         return card;
     }
 
+    /// <summary>Shows a separate speech caption at the bottom of the target display without replacing OCR cards.</summary>
+    public void ShowAudioCaption(string original, string translated, System.Drawing.Rectangle area, OverlayStyle style)
+    {
+        if (string.IsNullOrWhiteSpace(translated) || area.Width < 80 || area.Height < 80) return;
+
+        if (!IsVisible)
+        {
+            Opacity = 0;
+            Show();
+        }
+        UpdateLayout();
+        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        if (scale <= 0) scale = 1;
+        int vxPx = GetSystemMetrics(SM_XVIRTUALSCREEN);
+        int vyPx = GetSystemMetrics(SM_YVIRTUALSCREEN);
+        double vw = GetSystemMetrics(SM_CXVIRTUALSCREEN) / scale;
+        double vh = GetSystemMetrics(SM_CYVIRTUALSCREEN) / scale;
+        Left = vxPx / scale;
+        Top = vyPx / scale;
+        Width = vw;
+        Height = vh;
+        UpdateLayout();
+
+        if (_audioCard == null)
+        {
+            _audioOriginal = new TextBlock
+            {
+                FlowDirection = FlowDirection.LeftToRight,
+                TextAlignment = TextAlignment.Left,
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = 12,
+                Margin = new Thickness(0, 0, 0, 7)
+            };
+            _audioArabic = new TextBlock
+            {
+                FlowDirection = FlowDirection.RightToLeft,
+                TextAlignment = TextAlignment.Right,
+                TextWrapping = TextWrapping.Wrap
+            };
+            var stack = new StackPanel();
+            stack.Children.Add(_audioOriginal);
+            stack.Children.Add(_audioArabic);
+            _audioCard = new Border
+            {
+                Child = stack,
+                Padding = new Thickness(18, 12, 18, 12),
+                CornerRadius = new CornerRadius(14),
+                SnapsToDevicePixels = true,
+                BorderThickness = new Thickness(1),
+                FlowDirection = FlowDirection.RightToLeft
+            };
+            Layer.Children.Add(_audioCard);
+        }
+
+        FontFamily family;
+        try { family = new FontFamily(style.FontFamily); } catch { family = new FontFamily("Segoe UI"); }
+        _audioArabic!.Text = translated;
+        _audioArabic.FontFamily = family;
+        _audioArabic.FontSize = Math.Clamp(style.FontSize, 14, 38);
+        _audioArabic.FontWeight = style.Bold ? FontWeights.Bold : FontWeights.SemiBold;
+        _audioArabic.Foreground = OverlayWindow.MakeBrush(style.TextColor);
+        _audioArabic.TextAlignment = style.Align switch { 1 => TextAlignment.Center, 2 => TextAlignment.Left, _ => TextAlignment.Right };
+        _audioArabic.Effect = style.Shadow
+            ? new DropShadowEffect { Color = Colors.Black, BlurRadius = 5, ShadowDepth = 1.5, Opacity = 0.9 }
+            : null;
+
+        _audioOriginal!.Text = original ?? "";
+        _audioOriginal.FontFamily = family;
+        _audioOriginal.Foreground = OverlayWindow.MakeBrush(style.TextColor, 78);
+        _audioOriginal.Visibility = style.ShowOriginal && !string.IsNullOrWhiteSpace(original)
+            ? Visibility.Visible : Visibility.Collapsed;
+
+        _audioCard.Width = Math.Clamp(area.Width / scale * 0.78, 260, Math.Max(280, vw - 32));
+        _audioCard.Background = OverlayWindow.MakeBrush(style.BackColor, style.BackOpacity);
+        _audioCard.BorderBrush = OverlayWindow.MakeBrush(style.BorderColor);
+        _audioCard.BorderThickness = new Thickness(style.Border ? 1 : 0);
+        _audioCard.Visibility = Visibility.Visible;
+        Panel.SetZIndex(_audioCard, 1000);
+        _audioCard.Measure(new Size(_audioCard.Width, double.PositiveInfinity));
+
+        var screenAnchor = new Point(area.X + area.Width / 2.0, area.Y + area.Height * 0.84);
+        var localAnchor = Layer.PointFromScreen(screenAnchor);
+        Canvas.SetLeft(_audioCard, Math.Clamp(localAnchor.X - _audioCard.DesiredSize.Width / 2, 8, Math.Max(8, vw - _audioCard.DesiredSize.Width - 8)));
+        Canvas.SetTop(_audioCard, Math.Clamp(localAnchor.Y - _audioCard.DesiredSize.Height / 2, 8, Math.Max(8, vh - _audioCard.DesiredSize.Height - 8)));
+        Opacity = 1;
+    }
+
+    public void ClearAudioCaption()
+    {
+        if (_audioCard != null) _audioCard.Visibility = Visibility.Collapsed;
+        if (!_cards.Any(card => card.Visibility == Visibility.Visible))
+            Hide();
+    }
+
     public void ClearAll()
     {
-        Layer.Children.Clear();
+        foreach (var card in _cards)
+            Layer.Children.Remove(card);
         _cards.Clear();
-        Hide();
+
+        // Audio captions are independent from OCR cards and remain visible until the audio
+        // pipeline clears them or stops. This prevents one channel from erasing the other.
+        bool audioVisible = _audioCard?.Visibility == Visibility.Visible;
+        if (audioVisible)
+        {
+            if (!IsVisible) Show();
+            Opacity = 1;
+        }
+        else Hide();
     }
 
     public void ToggleVisible() { if (IsVisible) Hide(); else if (Layer.Children.Count > 0) Show(); }

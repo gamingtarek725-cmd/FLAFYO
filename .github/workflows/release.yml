@@ -45,8 +45,25 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check pillow
           python scripts/generate_app_icon.py
-      - name: Publish application
-        run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - name: Publish application with native runtime folders
+        run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish
+      - name: Verify Whisper and CPU ONNX runtime layout
+        shell: pwsh
+        run: |
+          $requiredFiles = @(
+            "runtimes\vulkan\win-x64\whisper.dll",
+            "runtimes\win-x64\whisper.dll",
+            "runtimes\noavx\win-x64\whisper.dll",
+            "onnxruntime.dll"
+          )
+          foreach ($relativePath in $requiredFiles) {
+            $fullPath = Join-Path $PWD "publish\$relativePath"
+            if (!(Test-Path $fullPath -PathType Leaf)) {
+              throw "Required runtime file missing from publish layout: $relativePath"
+            }
+            $file = Get-Item $fullPath
+            Write-Host "$relativePath ($($file.Length) bytes)"
+          }
       - name: Build installer
         shell: pwsh
         run: |

@@ -55,6 +55,17 @@ FLAFYO is a Windows-first game translation and localization platform. Existing t
 - Clean install/uninstall, upgrade, recovery, logging, accessibility, and documentation.
 - Acceptance: clean Windows test machine, regression suite, and release checklist pass.
 
+## Version 0.3.6 development scope
+
+- [ ] Replace detached per-frame resolver tasks with two persistent FIFO workers.
+- [ ] Coalesce pending text per screen zone so only the latest value is translated.
+- [ ] Bound tracked screen zones and translation work.
+- [ ] Version overlay snapshots so older worker completions cannot overwrite newer screen state.
+- [ ] Retry empty or failed results on a later OCR refresh.
+- [ ] Expose active workers, queued zones, and dropped frames in live diagnostics.
+- [ ] Pass the automated concurrency/coalescing tests and Windows build.
+- [ ] Complete real-game acceptance on the target PC, including overlay click-through, keyboard/mouse/controller passthrough, and performance measurements before declaring v0.3.6 stable.
+
 ## Engineering rules
 - Persist mutable user data through the shared `Flafyo.Core.AtomicFile` helper: write a same-directory temporary file, then replace the destination; retain `.bak` recovery copies and automatically restore valid settings or game profiles when the primary JSON is damaged.
 - Keep persistence behavior covered by unit tests, including backup creation, first-write behavior, cancellation, and temporary-file cleanup.

@@ -60,8 +60,6 @@ jobs:
                       record["inputs"] = [vi(v) for v in model.graph.input]
                       record["outputs"] = [vi(v) for v in model.graph.output]
                       record["opsets"] = [{"domain": x.domain, "version": x.version} for x in model.opset_import]
-
-                      # Fail CI if the pinned export no longer matches the tensors required by the .NET runtime.
                       inputs = {item["name"]: item for item in record["inputs"]}
                       outputs = {item["name"]: item for item in record["outputs"]}
                       def require_tensor(table, tensor_name, elem_type, shape):
@@ -70,7 +68,6 @@ jobs:
                               raise SystemExit(f"{name}: missing tensor {tensor_name}")
                           if actual["elem_type"] != elem_type or actual["shape"] != shape:
                               raise SystemExit(f"{name}: {tensor_name} expected type={elem_type} shape={shape}, got {actual}")
-
                       if name.endswith("madlad_embed_8bit.onnx"):
                           require_tensor(inputs, "input_ids", 7, ["batch_size", "sequence_length"])
                           require_tensor(outputs, "embed_matrix", 1, ["batch_size", "sequence_length", 1024])
@@ -112,7 +109,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: '8.0.x' }
+        with:
+          dotnet-version: '8.0.x'
       - name: Run tests
         run: dotnet test tests/Flafyo.Core.Tests -c Release
       - name: Generate FLAFYO application icon
@@ -120,15 +118,36 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check pillow
           python scripts/generate_app_icon.py
-      - name: Build EXE
-        run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
-      - name: SHA256
-        run: Get-FileHash publish/FLAFYO.GameTranslator.exe -Algorithm SHA256 | Format-List
+      - name: Build application with native runtime files
+        run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish
+      - name: Verify Whisper and CPU ONNX runtime layout
+        shell: pwsh
+        run: |
+          $requiredFiles = @(
+            "runtimes\vulkan\win-x64\whisper.dll",
+            "runtimes\win-x64\whisper.dll",
+            "runtimes\noavx\win-x64\whisper.dll",
+            "onnxruntime.dll"
+          )
+          foreach ($relativePath in $requiredFiles) {
+            $fullPath = Join-Path $PWD "publish\$relativePath"
+            if (!(Test-Path $fullPath -PathType Leaf)) {
+              throw "Required runtime file missing from publish layout: $relativePath"
+            }
+            $file = Get-Item $fullPath
+            Write-Host "$relativePath ($($file.Length) bytes)"
+          }
+      - name: SHA256 portable application
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash publish/FLAFYO.GameTranslator.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  FLAFYO.GameTranslator.exe" | Set-Content publish/FLAFYO.GameTranslator.exe.sha256 -Encoding ascii
+          Write-Host "Portable EXE SHA256: $hash"
       - uses: actions/upload-artifact@v4
         with:
           name: FLAFYO-GAME-TRANSLATOR
-          path: publish/FLAFYO.GameTranslator.exe
-      - name: Build installer (Setup.exe)
+          path: publish/**
+      - name: Build the single universal installer
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
@@ -174,3 +193,50 @@ jobs:
           "FLAFYO_HEAVY_MODEL_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Real heavy translation test (required)
         run: dotnet test tests/Flafyo.Core.Tests -c Release --filter "FullyQualifiedName~OnnxNllbHeavyIntegration" --logger "console;verbosity=detailed"
+
+  publish-preview:
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/feature/brand-and-coming-soon' &&
+      github.event.head_commit.message == 'chore(release): publish v0.3.6 preview'
+    needs:
+      - windows
+      - madlad-contract
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download validated application artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: FLAFYO-*
+          path: release-assets
+          merge-multiple: true
+      - name: Verify release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s release-assets/FLAFYO.GameTranslator.exe
+          test -s release-assets/FLAFYO.GameTranslator.exe.sha256
+          test -s release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe
+          test -s release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256
+      - name: Publish v0.3.6 public preview
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.6
+          target_commitish: ${{ github.sha }}
+          name: FLAFYO GAME TRANSLATOR v0.3.6 Preview
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          body: |
+            This is a development preview for public testing, not a stable release.
+
+            The installer is the recommended download. The portable EXE is provided as an alternative.
+          files: |
+            release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe
+            release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256
+            release-assets/FLAFYO.GameTranslator.exe
+            release-assets/FLAFYO.GameTranslator.exe.sha256
+          fail_on_unmatched_files: true

@@ -15,6 +15,8 @@ public sealed class ScreenPipelineOptions
     public TimeSpan ClearDelay { get; init; } = TimeSpan.FromSeconds(6);
     /// <summary>Periodic OCR safety scan to catch small text changes missed by pixel-difference detection.</summary>
     public TimeSpan RefreshInterval { get; init; } = TimeSpan.FromMilliseconds(1500);
+    /// <summary>Wait for OCR text to stop changing before sending it to the translator.</summary>
+    public TimeSpan TextSettleDelay { get; init; } = TimeSpan.FromMilliseconds(250);
     /// <summary>false = scan only when <see cref="ScreenPipeline.ScanNow"/> is called (hotkey).</summary>
     public bool Continuous { get; init; } = true;
     public double ChangeThreshold { get; init; } = 2.0;
@@ -37,9 +39,18 @@ public sealed class ScreenPipeline : IAsyncDisposable
     private readonly ChangeDetector _detector;
     private readonly CancellationTokenSource _stop = new();
     private Task? _worker;
+    private Task[] _translationWorkers = Array.Empty<Task>();
     private int _force;
-    // Each stable screen area is tracked independently. Unchanged zones keep their existing translation.
+    // OCR owns the zone state. A FIFO queue schedules one latest pending translation per zone.
     private readonly List<ZoneTranslation> _zones = new();
+    private readonly Queue<ZoneTranslation> _translationQueue = new();
+    private readonly object _zoneGate = new();
+    // A binary signal wakes workers without allowing semaphore counts to grow with queued frames.
+    private readonly SemaphoreSlim _translationQueueSignal = new(0, 1);
+    // Overlay snapshots are versioned so an older completion cannot overwrite a newer screen state.
+    private readonly object _publishGate = new();
+    private long _snapshotVersion;
+    private long _publishedSnapshotVersion;
     private long _emptySince;
     private Frame? _lastFrame;
     private long _lastScanOfferTicks;
@@ -49,6 +60,14 @@ public sealed class ScreenPipeline : IAsyncDisposable
         public required ScreenBlock Block { get; set; }
         public required string Arabic { get; set; }
         public long LastChangedTicks { get; set; }
+        public long MissingSinceTicks { get; set; }
+        public string? CandidateText { get; set; }
+        public int StableReadCount { get; set; }
+        public int MissingReadCount { get; set; }
+        public string? PendingText { get; set; }
+        public string? TranslatedSourceText { get; set; }
+        public bool IsQueued { get; set; }
+        public bool IsTranslating { get; set; }
     }
 
     public long DroppedFrames { get; private set; }
@@ -56,8 +75,12 @@ public sealed class ScreenPipeline : IAsyncDisposable
     public event Action<IReadOnlyList<TranslatedBlock>>? Updated;
     /// <summary>(text lines read by OCR, blocks after grouping, OCR milliseconds) after every scan - shows what the program really saw.</summary>
     public event Action<int, int, double>? Scanned;
+    /// <summary>Recognized OCR lines and grouped text blocks for local diagnostics.</summary>
+    public event Action<IReadOnlyList<OcrTextLine>, IReadOnlyList<ScreenBlock>>? OcrDiagnosed;
     /// <summary>Per-scan timing: OCR, translation, and total elapsed milliseconds. Useful for measuring live-mode performance on real games.</summary>
     public event Action<int, int, double, double, double>? Performance;
+    /// <summary>Active translation workers, queued screen zones, and dropped capture frames.</summary>
+    public event Action<int, int, long>? QueueMetrics;
     public int Scans { get; private set; }
 
     public ScreenPipeline(IScreenGrabber grabber, IOcrLayoutEngine ocr, TranslationResolver resolver, IScreenOverlay overlay,
@@ -70,7 +93,15 @@ public sealed class ScreenPipeline : IAsyncDisposable
         _detector = new ChangeDetector(_opt.ChangeThreshold, gridX: 128, gridY: 72, blockDelta: 8, minChangedBlocks: 1);
     }
 
-    public void Start() => _worker ??= Task.Run(() => Supervise());
+    public void Start()
+    {
+        if (_worker != null) return;
+        var ct = _stop.Token;
+        _translationWorkers = Enumerable.Range(0, 2)
+            .Select(_ => Task.Run(() => TranslationWorkerAsync(ct)))
+            .ToArray();
+        _worker = Task.Run(() => Supervise());
+    }
 
     /// <summary>Scan right now (hotkey), ignoring the settle delay.</summary>
     public void ScanNow() => Interlocked.Exchange(ref _force, 1);
@@ -171,9 +202,15 @@ public sealed class ScreenPipeline : IAsyncDisposable
             if (since != 0 && Seconds(since, Stopwatch.GetTimestamp()) >= _opt.ClearDelay.TotalSeconds)
             {
                 Interlocked.Exchange(ref _emptySince, 0);
-                _zones.Clear();
-                try { _overlay.Clear(); } catch (Exception ex) { _log?.Invoke("Overlay clear failed: " + ex.Message); }
-                Updated?.Invoke(Array.Empty<TranslatedBlock>());
+                long clearVersion;
+                lock (_zoneGate)
+                {
+                    _zones.Clear();
+                    _translationQueue.Clear();
+                    clearVersion = ++_snapshotVersion;
+                }
+                PublishSnapshot(new List<TranslatedBlock>(), _area(), clearVersion);
+                ReportQueueMetrics();
             }
 
             await Task.Delay(_opt.Interval, ct).ConfigureAwait(false);
@@ -232,102 +269,299 @@ public sealed class ScreenPipeline : IAsyncDisposable
         catch (Exception ex) { _log?.Invoke("OCR failed: " + ex.Message); return; }
 
         var ocrMs = sw.Elapsed.TotalMilliseconds;
-        var blocks = BlockBuilder.Build(lines).Take(_opt.MaxBlocks).ToList();
+        var blocks = BlockBuilder.BuildForWholeScreen(lines).Take(_opt.MaxBlocks).ToList();
+        try { OcrDiagnosed?.Invoke(lines, blocks); } catch { }
         try { Scanned?.Invoke(lines.Count, blocks.Count, ocrMs); } catch { }
-        if (blocks.Count == 0)
-        {
-            if (Interlocked.Read(ref _emptySince) == 0) Interlocked.Exchange(ref _emptySince, Stopwatch.GetTimestamp());
-            ReportPerformance(lines.Count, 0, ocrMs, total, null);
-            return;
-        }
+        // A successful OCR pass is a trustworthy snapshot, including when it finds no text.
+        // Black/failed captures are handled separately and retain their short grace period.
         Interlocked.Exchange(ref _emptySince, 0);
 
         var area = _area();
         var translation = Stopwatch.StartNew();
         bool overlayChanged = false;
+        List<TranslatedBlock>? snapshot = null;
+        long snapshotVersion = 0;
         var claimedZones = new HashSet<ZoneTranslation>();
         long nowTicks = Stopwatch.GetTimestamp();
 
-        // OCR blocks are assigned to stable spatial zones. A new line in one zone only
-        // invalidates that zone; translations in every other zone remain visible.
-        foreach (var block in blocks)
+        // OCR is the time-critical path. Record changed text immediately, then resolve it
+        // independently so a slow translator cannot stop the next frame from being scanned.
+        lock (_zoneGate)
         {
-            ct.ThrowIfCancellationRequested();
-            var zone = FindZone(block, claimedZones);
-            if (zone != null)
+            foreach (var block in blocks)
             {
-                claimedZones.Add(zone);
-                if (string.Equals(
-                    TextNormalizer.Normalize(zone.Block.Text),
-                    TextNormalizer.Normalize(block.Text),
-                    StringComparison.OrdinalIgnoreCase))
-                {
-                    if (HasMeaningfulGeometryChange(zone.Block, block))
-                        overlayChanged = true;
-                    zone.Block = block;
-                    continue;
-                }
-            }
-
-            try
-            {
-                var (ar, _) = await _resolver.ResolveAsync(block.Text, ct).ConfigureAwait(false);
                 ct.ThrowIfCancellationRequested();
-                if (string.IsNullOrWhiteSpace(ar))
-                    continue;
-
-                if (zone == null)
+                var zone = FindZone(block, claimedZones);
+                if (zone != null)
                 {
-                    _zones.Add(new ZoneTranslation
+                    claimedZones.Add(zone);
+                    zone.MissingSinceTicks = 0;
+                    zone.MissingReadCount = 0;
+                    var currentText = TextNormalizer.Normalize(block.Text);
+                    bool sameCandidate = string.Equals(zone.CandidateText, currentText, StringComparison.OrdinalIgnoreCase)
+                        || (zone.CandidateText != null && TextQuality.IsJitterOf(zone.CandidateText, currentText));
+                    if (sameCandidate)
                     {
-                        Block = block,
-                        Arabic = ar,
-                        LastChangedTicks = nowTicks
-                    });
+                        zone.StableReadCount++;
+                    }
+                    else
+                    {
+                        // A new or partial OCR string invalidates any older in-flight translation.
+                        zone.CandidateText = currentText;
+                        zone.StableReadCount = 1;
+                        zone.PendingText = null;
+                        zone.LastChangedTicks = nowTicks;
+                    }
+
+                    string stableText = zone.CandidateText ?? currentText;
+                    if (string.Equals(zone.PendingText, stableText, StringComparison.OrdinalIgnoreCase))
+                    {
+                        zone.Block = block;
+                        continue;
+                    }
+
+                    if (string.Equals(zone.TranslatedSourceText, stableText, StringComparison.OrdinalIgnoreCase))
+                    {
+                        // If the scene returns to a previously translated value, cancel obsolete queued text.
+                        zone.PendingText = null;
+                        if (HasMeaningfulGeometryChange(zone.Block, block))
+                            overlayChanged = true;
+                        zone.Block = block;
+                        continue;
+                    }
+
+                    zone.Block = block;
+                    // Require the same OCR text in two independent scans. A short debounce alone
+                    // cannot prove stability when OCR refreshes much less often.
+                    if (zone.StableReadCount < (_opt.Continuous ? 2 : 1))
+                        continue;
+
+                    zone.PendingText = stableText;
+                    zone.LastChangedTicks = nowTicks;
+                    EnqueueTranslationLocked(zone);
                 }
                 else
                 {
-                    zone.Block = block;
-                    zone.Arabic = ar;
-                    zone.LastChangedTicks = nowTicks;
+                    var currentText = TextNormalizer.Normalize(block.Text);
+                    zone = new ZoneTranslation
+                    {
+                        Block = block,
+                        Arabic = "",
+                        CandidateText = currentText,
+                        StableReadCount = _opt.Continuous ? 1 : 2,
+                        LastChangedTicks = nowTicks
+                    };
+                    _zones.Add(zone);
+                    claimedZones.Add(zone);
+                    if (!_opt.Continuous)
+                    {
+                        // On-demand mode is explicitly user-triggered; do not wait for a second scan.
+                        zone.PendingText = currentText;
+                        EnqueueTranslationLocked(zone);
+                    }
+                    // Continuous mode confirms the first candidate on a second independent OCR scan.
                 }
-                overlayChanged = true;
             }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-            catch (Exception ex)
+
+            // A successful OCR pass is a fresh view of the screen. Remove any zone that
+            // was not found in this pass, even if other text remains elsewhere on screen.
+            // This also prevents an old translation from lingering after its source text disappears.
+            var missingZones = _zones.Where(zone => !claimedZones.Contains(zone)).ToList();
+            // A single imperfect OCR frame must not make a subtitle flicker off.
+            // Keep its last good translation briefly; remove it only after a sustained miss.
+            foreach (var missingZone in missingZones)
             {
-                _log?.Invoke("Translation failed: " + ex.Message);
-                // Keep the previous translation for this location. A later scan retries
-                // only this changed zone instead of clearing the entire screen.
+                if (missingZone.MissingSinceTicks == 0)
+                    missingZone.MissingSinceTicks = nowTicks;
+                missingZone.MissingReadCount++;
+                double missingGrace = Math.Max(2.0, _opt.RefreshInterval.TotalSeconds * 3.0);
+                if (missingZone.MissingReadCount < 3 ||
+                    Seconds(missingZone.MissingSinceTicks, nowTicks) < missingGrace)
+                    continue;
+                if (!string.IsNullOrWhiteSpace(missingZone.Arabic))
+                    overlayChanged = true;
+                _zones.Remove(missingZone);
+            }
+
+            // Bound the number of tracked screen zones as well as queued work.
+            // Oldest zones are evicted first; active workers safely discard stale results.
+            int maxZones = Math.Max(1, _opt.MaxBlocks) * 2;
+            if (_zones.Count > maxZones)
+            {
+                int excess = _zones.Count - maxZones;
+                var evicted = _zones.OrderBy(z => z.LastChangedTicks).Take(excess).ToList();
+                foreach (var zone in evicted)
+                {
+                    if (!string.IsNullOrWhiteSpace(zone.Arabic)) overlayChanged = true;
+                    _zones.Remove(zone);
+                }
+            }
+            PruneQueuedZonesLocked();
+
+            if (overlayChanged)
+            {
+                snapshot = BuildVisibleSnapshotLocked();
+                snapshotVersion = ++_snapshotVersion;
             }
         }
-
-        // Keep a translation until a different text is detected in its zone. Re-reading
-        // the same unchanged text must NOT restart the six-second inactivity timer.
-        // This makes a persistent subtitle disappear six seconds after its last text change.
-        double staleAfter = _opt.ClearDelay.TotalSeconds;
-        int removed = _zones.RemoveAll(z => Seconds(z.LastChangedTicks, nowTicks) >= staleAfter);
-        if (removed > 0) overlayChanged = true;
 
         translation.Stop();
-        if (overlayChanged)
-        {
-            var visible = _zones
-                .OrderBy(z => z.Block.Box.Y)
-                .ThenBy(z => z.Block.Box.X)
-                .Select(z => new TranslatedBlock(z.Block, z.Arabic))
-                .ToList();
-
-            if (visible.Count > 0)
-                Publish(visible, area);
-            else
-            {
-                try { _overlay.Clear(); } catch (Exception ex) { _log?.Invoke("Overlay clear failed: " + ex.Message); }
-                try { Updated?.Invoke(Array.Empty<TranslatedBlock>()); } catch { }
-            }
-        }
-
         ReportPerformance(lines.Count, blocks.Count, ocrMs, total, translation);
+        if (snapshot != null)
+            PublishSnapshot(snapshot, area, snapshotVersion);
+        ReportQueueMetrics();
+    }
+
+    private void EnqueueTranslationLocked(ZoneTranslation zone)
+    {
+        if (zone.IsQueued || zone.IsTranslating || string.IsNullOrWhiteSpace(zone.PendingText))
+            return;
+        zone.IsQueued = true;
+        _translationQueue.Enqueue(zone);
+        SignalTranslationQueueLocked();
+    }
+
+    private void SignalTranslationQueueLocked()
+    {
+        if (_translationQueue.Count > 0 && _translationQueueSignal.CurrentCount == 0)
+            _translationQueueSignal.Release();
+    }
+
+    private void PruneQueuedZonesLocked()
+    {
+        if (_translationQueue.Count == 0) return;
+        var keep = new List<ZoneTranslation>();
+        while (_translationQueue.Count > 0)
+        {
+            var zone = _translationQueue.Dequeue();
+            if (_zones.Contains(zone) && zone.IsQueued && !string.IsNullOrWhiteSpace(zone.PendingText))
+                keep.Add(zone);
+            else
+                zone.IsQueued = false; // allow a later OCR change to enqueue this zone again.
+        }
+        foreach (var zone in keep) _translationQueue.Enqueue(zone);
+        SignalTranslationQueueLocked();
+    }
+
+    private List<TranslatedBlock> BuildVisibleSnapshotLocked() =>
+        _zones.Where(zone => !string.IsNullOrWhiteSpace(zone.Arabic))
+            .OrderBy(zone => zone.Block.Box.Y)
+            .ThenBy(zone => zone.Block.Box.X)
+            .Select(zone => new TranslatedBlock(zone.Block, zone.Arabic))
+            .ToList();
+
+    private async Task TranslationWorkerAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            try { await _translationQueueSignal.WaitAsync(ct).ConfigureAwait(false); }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
+
+            ZoneTranslation? zone = null;
+            string? text = null;
+            lock (_zoneGate)
+            {
+                while (_translationQueue.Count > 0)
+                {
+                    var candidate = _translationQueue.Dequeue();
+                    candidate.IsQueued = false;
+                    if (!_zones.Contains(candidate) || candidate.IsTranslating ||
+                        string.IsNullOrWhiteSpace(candidate.PendingText))
+                        continue;
+                    candidate.IsTranslating = true;
+                    zone = candidate;
+                    text = candidate.PendingText;
+                    break;
+                }
+                SignalTranslationQueueLocked();
+            }
+
+            if (zone == null || text == null) continue;
+
+            // Debounce OCR text independently of frame settling. A frame can be visually
+            // stable while Windows OCR is still returning a partial dialogue line.
+            if (_opt.TextSettleDelay > TimeSpan.Zero)
+            {
+                try { await Task.Delay(_opt.TextSettleDelay, ct).ConfigureAwait(false); }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
+            }
+
+            bool stillCurrent;
+            lock (_zoneGate)
+            {
+                stillCurrent = _zones.Contains(zone) &&
+                    string.Equals(zone.PendingText, text, StringComparison.OrdinalIgnoreCase);
+                if (!stillCurrent)
+                {
+                    zone.IsTranslating = false;
+                    if (_zones.Contains(zone) && !string.IsNullOrWhiteSpace(zone.PendingText))
+                        EnqueueTranslationLocked(zone);
+                }
+            }
+            if (!stillCurrent)
+            {
+                ReportQueueMetrics();
+                continue;
+            }
+
+            ReportQueueMetrics();
+
+            string? arabic = null;
+            bool cancelled = false;
+            try { arabic = (await _resolver.ResolveAsync(text, ct).ConfigureAwait(false)).Text; }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { cancelled = true; }
+            catch (Exception ex) { _log?.Invoke("Translation failed: " + ex.Message); }
+
+            List<TranslatedBlock>? visible = null;
+            long version = 0;
+            Rectangle publishArea = default;
+            lock (_zoneGate)
+            {
+                zone.IsTranslating = false;
+                if (!cancelled && _zones.Contains(zone))
+                {
+                    if (string.Equals(zone.PendingText, text, StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (!string.IsNullOrWhiteSpace(arabic))
+                        {
+                            zone.Arabic = arabic;
+                            zone.TranslatedSourceText = text;
+                            zone.PendingText = null;
+                            visible = BuildVisibleSnapshotLocked();
+                            version = ++_snapshotVersion;
+                            publishArea = _area();
+                        }
+                        else
+                        {
+                            // Empty and failed results are retried on the next OCR refresh.
+                            zone.PendingText = null;
+                        }
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(zone.PendingText))
+                        EnqueueTranslationLocked(zone);
+                }
+                SignalTranslationQueueLocked();
+            }
+
+            ReportQueueMetrics();
+            if (cancelled) return;
+            if (visible != null)
+                PublishSnapshot(visible, publishArea, version);
+        }
+    }
+
+    private void ReportQueueMetrics()
+    {
+        int active;
+        int queued;
+        lock (_zoneGate)
+        {
+            active = _zones.Count(zone => zone.IsTranslating);
+            queued = _translationQueue.Count;
+        }
+        try { QueueMetrics?.Invoke(active, queued, DroppedFrames); }
+        catch { /* diagnostics must never interrupt screen translation */ }
     }
 
     private ZoneTranslation? FindZone(ScreenBlock block, HashSet<ZoneTranslation> claimedZones)
@@ -374,17 +608,41 @@ public sealed class ScreenPipeline : IAsyncDisposable
                Math.Abs(previous.LineHeight - current.LineHeight) > 4;
     }
 
-    private void Publish(List<TranslatedBlock> blocks, Rectangle area)
+    private void PublishSnapshot(List<TranslatedBlock> blocks, Rectangle area, long version)
     {
-        var copy = blocks.ToList();
-        try { _overlay.Show(copy, area); } catch (Exception ex) { _log?.Invoke("Overlay failed: " + ex.Message); }
-        Updated?.Invoke(copy);
+        lock (_publishGate)
+        {
+            if (version <= _publishedSnapshotVersion) return;
+            _publishedSnapshotVersion = version;
+
+            if (blocks.Count > 0)
+            {
+                var copy = blocks.ToList();
+                try { _overlay.Show(copy, area); } catch (Exception ex) { _log?.Invoke("Overlay failed: " + ex.Message); }
+                try { Updated?.Invoke(copy); } catch (Exception ex) { _log?.Invoke("Overlay update event failed: " + ex.Message); }
+            }
+            else
+            {
+                try { _overlay.Clear(); } catch (Exception ex) { _log?.Invoke("Overlay clear failed: " + ex.Message); }
+                try { Updated?.Invoke(Array.Empty<TranslatedBlock>()); } catch (Exception ex) { _log?.Invoke("Overlay clear event failed: " + ex.Message); }
+            }
+        }
     }
 
     public async ValueTask DisposeAsync()
     {
         _stop.Cancel();
-        if (_worker != null) { try { await _worker.ConfigureAwait(false); } catch { } }
+        if (_worker != null)
+        {
+            try { await _worker.ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+        }
+        if (_translationWorkers.Length > 0)
+        {
+            try { await Task.WhenAll(_translationWorkers).ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+        }
+        _translationQueueSignal.Dispose();
         _stop.Dispose();
     }
 }
