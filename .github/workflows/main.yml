@@ -127,7 +127,11 @@ jobs:
             "runtimes\vulkan\win-x64\whisper.dll",
             "runtimes\win-x64\whisper.dll",
             "runtimes\noavx\win-x64\whisper.dll",
-            "onnxruntime.dll"
+            "onnxruntime.dll",
+            "models\\v5\\ch_PP-OCRv5_mobile_det.onnx",
+            "models\\v5\\ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx",
+            "models\\v5\\latin_PP-OCRv5_rec_mobile_infer.onnx",
+            "models\\v5\\ppocrv5_latin_dict.txt"
           )
           foreach ($relativePath in $requiredFiles) {
             $fullPath = Join-Path $PWD "publish\$relativePath"
