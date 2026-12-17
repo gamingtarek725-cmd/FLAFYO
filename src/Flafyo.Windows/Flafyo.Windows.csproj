@@ -10,6 +10,9 @@
     <PackageReference Include="SharpDX.DXGI" Version="4.2.0" />
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <!-- Keep the OCR prototype on CPU; RapidOcrNet 2.0.0 is aligned with the existing ONNX Runtime 1.24.x line. -->
+    <PackageReference Include="RapidOcrNet" Version="2.0.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.1" />
     <!-- One compact, vendor-neutral GPU backend for NVIDIA/AMD/Intel plus CPU fallback. -->
     <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
     <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
