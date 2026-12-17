@@ -39,6 +39,7 @@ public partial class MainWindow : Window
     private RegionCaptureWorker? _capture;
     private IScreenGrabber? _grabber;
     private ITranslator? _translator;
+    private IDisposable? _ocrDisposable;
     private ArabicSpeaker? _speaker;
     private List<MonitorInfo> _monitors = new();
     private List<GameProfile> _profiles = new();
@@ -111,6 +112,7 @@ public partial class MainWindow : Window
         OcrEnabledBox.IsChecked = _settings.OcrTranslation;
         AudioEnabledBox.IsChecked = _settings.AudioTranslation;
         HighAccuracyOcrBox.IsChecked = _settings.HighAccuracyOcr;
+        OcrEngineBox.SelectedIndex = Math.Clamp(_settings.OcrEngineIndex, 0, 1);
         MasculineBox.IsChecked = _settings.Masculine;
         PreciseBox.IsChecked = _settings.Precise;
         TranslateBrandsBox.IsChecked = _settings.TranslateBrands;
@@ -830,19 +832,30 @@ public partial class MainWindow : Window
         StatusText.Text = "جاري تجهيز محركات الترجمة...";
         try
         {
-            WindowsOcrEngine? ocr = null;
+            IOcrEngine? ocr = null;
             if (ocrEnabled)
             {
-                int ocrScale = screen
-                    ? (_settings.HighAccuracyOcr ? 2 : 1)
-                    : TextScale();
-                ocr = new WindowsOcrEngine("en-US", ocrScale)
+                if (OcrEngineBox.SelectedIndex == 1)
                 {
-                    EnhancedRecognition = _settings.HighAccuracyOcr
-                };
-                if (!ocr.IsAvailable)
-                    throw new InvalidOperationException("حزمة OCR الإنجليزية غير مثبتة. أضف English من إعدادات لغة Windows.");
-                if (screen) ocr.AutoInvert = false; // Whole-screen images contain both light and dark text.
+                    var rapid = new RapidOcrEngine();
+                    ocr = rapid;
+                    _ocrDisposable = rapid;
+                    StatusText.Text = "PP-OCRv5 محدد — سيتم تحميل النماذج عند أول قراءة للنص.";
+                }
+                else
+                {
+                    int ocrScale = screen
+                        ? (_settings.HighAccuracyOcr ? 2 : 1)
+                        : TextScale();
+                    var windowsOcr = new WindowsOcrEngine("en-US", ocrScale)
+                    {
+                        EnhancedRecognition = _settings.HighAccuracyOcr
+                    };
+                    if (!windowsOcr.IsAvailable)
+                        throw new InvalidOperationException("حزمة OCR الإنجليزية غير مثبتة. أضف English من إعدادات لغة Windows.");
+                    if (screen) windowsOcr.AutoInvert = false; // Whole-screen images contain both light and dark text.
+                    ocr = windowsOcr;
+                }
             }
 
             int threads = SpeedBox.SelectedIndex == 0 ? 1 : 2;
@@ -853,7 +866,12 @@ public partial class MainWindow : Window
             if (ocrEnabled && ocr != null)
             {
                 _grabber = MakeGrabber();
-                if (screen) StartScreen(ocr, resolver);
+                if (screen)
+                {
+                    if (ocr is not IOcrLayoutEngine layoutOcr)
+                        throw new InvalidOperationException("محرك OCR المحدد لا يدعم تحديد مواقع النصوص على الشاشة.");
+                    StartScreen(layoutOcr, resolver);
+                }
                 else StartRegion(ocr, resolver);
             }
 
@@ -884,6 +902,7 @@ public partial class MainWindow : Window
             SelectButton.IsEnabled = ocrEnabled && !screen;
             ModeRadios.IsEnabled = false;
             OcrEnabledBox.IsEnabled = false;
+            OcrEngineBox.IsEnabled = false;
             AudioEnabledBox.IsEnabled = false;
             SetState(true);
         }
@@ -1004,6 +1023,16 @@ public partial class MainWindow : Window
         SelectButton.IsEnabled = ocrEnabled && !ScreenMode;
     }
 
+    private void OcrEngine_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_ready) return;
+        _settings.OcrEngineIndex = Math.Clamp(OcrEngineBox.SelectedIndex, 0, 1);
+        _settings.Save();
+        StatusText.Text = _settings.OcrEngineIndex == 1
+            ? "تم اختيار PP-OCRv5. سيعمل على المعالج CPU، ويُحمّل النموذج عند بدء OCR."
+            : "تم اختيار Windows OCR — المحرك المستقر.";
+    }
+
     private void HighAccuracyOcr_Changed(object sender, RoutedEventArgs e)
     {
         if (!_ready) return;
@@ -1011,7 +1040,7 @@ public partial class MainWindow : Window
         _settings.Save();
     }
 
-    private void StartRegion(WindowsOcrEngine ocr, TranslationResolver resolver)
+    private void StartRegion(IOcrEngine ocr, TranslationResolver resolver)
     {
         var sink = new WpfRegionOverlaySink(EnsureScreenWindow(), () => Region, () => _settings.Style);
 
@@ -1023,7 +1052,7 @@ public partial class MainWindow : Window
         var p = new TranslationPipeline(ocr, resolver, sink, options, s => SetStatus(s));
 
         string lastRawLines = "";
-        ocr.RawLinesRecognized += lines =>
+        if (ocr is WindowsOcrEngine windowsOcr) windowsOcr.RawLinesRecognized += lines =>
         {
             var payload = string.Join(" | ", lines.Select(line => DiagnosticText(line, 220)));
             if (string.Equals(payload, lastRawLines, StringComparison.Ordinal)) return;
@@ -1057,7 +1086,7 @@ public partial class MainWindow : Window
         _capture.Start();
     }
 
-    private void StartScreen(WindowsOcrEngine ocr, TranslationResolver resolver)
+    private void StartScreen(IOcrLayoutEngine ocr, TranslationResolver resolver)
     {
         var area = _monitors.Count > 0 && MonitorBox.SelectedIndex >= 0
             ? _monitors[Math.Min(MonitorBox.SelectedIndex, _monitors.Count - 1)].Bounds
@@ -1169,6 +1198,7 @@ public partial class MainWindow : Window
         if (s != null) await s.DisposeAsync();
         if (a != null) await a.DisposeAsync();
         g?.Dispose();
+        (_ocrDisposable as IDisposable)?.Dispose(); _ocrDisposable = null;
         (_translator as IDisposable)?.Dispose(); _translator = null;
         _speaker?.Stop();
         _screenWindow?.ClearAudioCaption();
@@ -1179,7 +1209,7 @@ public partial class MainWindow : Window
         StatusText.Text = "متوقف";
         SetState(false);
         StartButton.IsEnabled = true; StopButton.IsEnabled = false;
-        OcrEnabledBox.IsEnabled = true; AudioEnabledBox.IsEnabled = true;
+        OcrEnabledBox.IsEnabled = true; OcrEngineBox.IsEnabled = true; AudioEnabledBox.IsEnabled = true;
         SelectButton.IsEnabled = OcrEnabledBox.IsChecked == true && !ScreenMode;
         ModeRadios.IsEnabled = OcrEnabledBox.IsChecked == true;
         UpdatePackStatus();
