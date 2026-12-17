@@ -942,8 +942,6 @@ public partial class MainWindow : Window
         CancelAudioDownloadButton.IsEnabled = true;
         AudioModelButton.Content = "استئناف تنزيل نموذج التعرف على الكلام";
         var started = Stopwatch.StartNew();
-        long lastBytes = 0;
-        double lastSeconds = 0;
         try
         {
             await GameAudioTranslator.DownloadModelAsync(UserData.AudioModelFile,
