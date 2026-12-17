@@ -42,7 +42,16 @@ public partial class ModsLibraryWindow : UserControl
         _uiReady = true;
         ApplyCatalog(ModsCatalogService.LoadCache());
         RefreshList();
-        Loaded += async (_, _) => await RefreshCatalogAsync();
+        Loaded += async (_, _) => await InitializeCatalogAsync();
+    }
+
+    private async Task InitializeCatalogAsync()
+    {
+        // Read and deserialize the on-disk catalog away from the WPF UI thread.
+        // The built-in entries are already visible; cached and remote entries are layered in afterward.
+        var cached = await Task.Run(ModsCatalogService.LoadCache);
+        ApplyCatalog(cached);
+        await RefreshCatalogAsync();
     }
 
     private async void RefreshLibrary_Click(object sender, RoutedEventArgs e) => await RefreshCatalogAsync();
