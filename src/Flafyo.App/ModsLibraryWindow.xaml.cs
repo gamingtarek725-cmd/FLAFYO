@@ -40,7 +40,6 @@ public partial class ModsLibraryWindow : UserControl
         InitializeComponent();
         EntriesList.ItemsSource = _visible;
         _uiReady = true;
-        ApplyCatalog(ModsCatalogService.LoadCache());
         RefreshList();
         Loaded += async (_, _) => await InitializeCatalogAsync();
     }
