@@ -7,9 +7,8 @@ using SkiaSharp;
 namespace Flafyo.Windows;
 
 /// <summary>
-/// Experimental PP-OCRv5 OCR engine. It is intentionally not selected by the application yet:
-/// the existing Windows OCR remains the production default until a game-screenshot benchmark
-/// demonstrates a measurable improvement.
+/// Experimental PP-OCRv5 Latin OCR engine, available through the live-translation OCR selector.
+/// Windows OCR remains the safe default until a game-screenshot benchmark demonstrates a measurable improvement.
 /// </summary>
 public sealed class RapidOcrEngine : IOcrEngine, IOcrLayoutEngine, IDisposable
 {
