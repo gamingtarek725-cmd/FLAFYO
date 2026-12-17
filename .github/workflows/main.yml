@@ -118,6 +118,32 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check pillow
           python scripts/generate_app_icon.py
+      - name: Download and verify PP-OCRv5 Latin models
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $dir = Join-Path $PWD "src/Flafyo.Windows/models/v5"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $base = "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0"
+          $models = @(
+            @{ Url="$base/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx"; Name="ch_PP-OCRv5_mobile_det.onnx"; Sha="4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae" },
+            @{ Url="$base/onnx/PP-OCRv5/cls/ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx"; Name="ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx"; Sha="54379ae5174d026780215fc748a7f31910dee36818e63d49e17dc598ecc82df7" },
+            @{ Url="$base/onnx/PP-OCRv5/rec/latin_PP-OCRv5_rec_mobile.onnx"; Name="latin_PP-OCRv5_rec_mobile_infer.onnx"; Sha="b20bd37c168a570f583afbc8cd7925603890efbcdc000a59e22c269d160b5f5a" },
+            @{ Url="$base/paddle/PP-OCRv5/rec/latin_PP-OCRv5_rec_mobile/ppocrv5_latin_dict.txt"; Name="ppocrv5_latin_dict.txt"; Sha="" }
+          )
+          foreach ($model in $models) {
+            $path = Join-Path $dir $model.Name
+            Invoke-WebRequest -Uri $model.Url -OutFile $path
+            if (!(Test-Path $path) -or (Get-Item $path).Length -lt 100) {
+              throw "PP-OCRv5 model download is empty: $($model.Name)"
+            }
+            if ($model.Sha) {
+              $actual = (Get-FileHash $path -Algorithm SHA256).Hash.ToLower()
+              if ($actual -ne $model.Sha) { throw "SHA256 mismatch for $($model.Name): $actual" }
+            }
+            Write-Host "$($model.Name): $((Get-Item $path).Length) bytes"
+          }
       - name: Build application with native runtime files
         run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish
       - name: Verify Whisper and CPU ONNX runtime layout
