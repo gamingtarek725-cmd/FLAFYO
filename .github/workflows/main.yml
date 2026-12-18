@@ -144,6 +144,31 @@ jobs:
             }
             Write-Host "$($model.Name): $((Get-Item $path).Length) bytes"
           }
+      - name: Download and verify PP-OCRv6 Small models
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $dir = Join-Path $PWD "src/Flafyo.Windows/models/v6"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $base = "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0"
+          $models = @(
+            @{ Url="$base/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx"; Name="PP-OCRv6_det_small.onnx"; Sha="090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f" },
+            @{ Url="$base/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx"; Name="PP-OCRv6_rec_small.onnx"; Sha="6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884" },
+            @{ Url="$base/paddle/PP-OCRv6/rec/PP-OCRv6_rec_small/ppocrv6_dict.txt"; Name="ppocrv6_dict.txt"; Sha="" }
+          )
+          foreach ($model in $models) {
+            $path = Join-Path $dir $model.Name
+            Invoke-WebRequest -Uri $model.Url -OutFile $path
+            if (!(Test-Path $path) -or (Get-Item $path).Length -lt 100) {
+              throw "PP-OCRv6 model download is empty: $($model.Name)"
+            }
+            if ($model.Sha) {
+              $actual = (Get-FileHash $path -Algorithm SHA256).Hash.ToLower()
+              if ($actual -ne $model.Sha) { throw "SHA256 mismatch for $($model.Name): $actual" }
+            }
+            Write-Host "$($model.Name): $((Get-Item $path).Length) bytes"
+          }
       - name: Build application with native runtime files
         run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish
       - name: Verify Whisper and CPU ONNX runtime layout
@@ -157,7 +182,10 @@ jobs:
             "models\\v5\\ch_PP-OCRv5_mobile_det.onnx",
             "models\\v5\\ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx",
             "models\\v5\\latin_PP-OCRv5_rec_mobile_infer.onnx",
-            "models\\v5\\ppocrv5_latin_dict.txt"
+            "models\\v5\\ppocrv5_latin_dict.txt",
+            "models\\v6\\PP-OCRv6_det_small.onnx",
+            "models\\v6\\PP-OCRv6_rec_small.onnx",
+            "models\\v6\\ppocrv6_dict.txt"
           )
           foreach ($relativePath in $requiredFiles) {
             $fullPath = Join-Path $PWD "publish\$relativePath"
