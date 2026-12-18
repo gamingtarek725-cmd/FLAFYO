@@ -1008,6 +1008,30 @@ public class ScreenPipelineTests
     }
 
     [Fact]
+    public async Task Unchanged_text_follows_its_zone_when_scene_motion_moves_the_ocr_box()
+    {
+        var (pipeline, grabber, ocr, translator, overlay) = Make();
+        Assert.True(await WaitUntil(() => overlay.Last?.Count == 3));
+
+        int callsBeforeMotion = translator.Calls;
+        ocr.Lines = new List<OcrTextLine>
+        {
+            L("Active Quests", 190, 155, 260, 32),
+            L("Find the key", 190, 205, 200, 20),
+            L("Open the door", 190, 231, 220, 20),
+        };
+        grabber.Fill = 210;
+
+        Assert.True(await WaitUntil(() => overlay.Last?.Count == 3 && overlay.Last.All(x => !string.IsNullOrWhiteSpace(x.Arabic))));
+        await Task.Delay(180);
+
+        Assert.Equal(callsBeforeMotion, translator.Calls);
+        Assert.Equal(3, overlay.Last?.Count);
+        Assert.Contains(overlay.Last!, block => block.Block.Text == "Find the key" && block.Arabic == "AR:Find the key");
+        await pipeline.DisposeAsync();
+    }
+
+    [Fact]
     public async Task Translations_are_removed_after_a_black_fullscreen_transition()
     {
         var (pipeline, grabber, _, _, overlay) = Make();
