@@ -19,7 +19,7 @@ public sealed class PipelineOptions
     /// <summary>While the picture is still changing (camera movement) the translation is never removed; this long after the last change it may be.</summary>
     public TimeSpan MotionHold { get; init; } = TimeSpan.FromMilliseconds(2500);
     /// <summary>Maximum OCR cadence in region mode. A fixed cadence prevents animated games from flooding the OCR queue.</summary>
-    public TimeSpan OcrRefreshInterval { get; init; } = TimeSpan.FromMilliseconds(450);
+    public TimeSpan OcrRefreshInterval { get; init; } = TimeSpan.FromMilliseconds(300);
 }
 
 /// <summary>
