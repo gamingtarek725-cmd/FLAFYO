@@ -625,6 +625,28 @@ public partial class MainWindow : Window
     private void Glossary_Click(object sender, RoutedEventArgs e) => new GlossaryWindow(_settings) { Owner = this }.Show();
     private void History_Click(object sender, RoutedEventArgs e) => new HistoryWindow(CurrentDictionaryFile) { Owner = this }.Show();
 
+    private void TranslationTools_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            int threads = SpeedBox.SelectedIndex == 0 ? 1 : 2;
+            int beams = SpeedBox.SelectedIndex != 0 && PreciseBox.IsChecked == true ? 3 : 1;
+            var (resolver, translator, _) = BuildTranslation(threads, beams);
+            IOcrEngine ocr = OcrEngineBox.SelectedIndex switch
+            {
+                1 => new RapidOcrEngine(),
+                2 => new RapidOcrEngine(useV6: true),
+                _ => new WindowsOcrEngine("en-US", 2)
+            };
+            var window = new TranslationToolsWindow(resolver, ocr, translator as IDisposable) { Owner = this };
+            window.Show();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "تعذّر فتح أدوات الترجمة: " + ex.Message, "FLAFYO", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private OverlayWindow EnsureOverlay()
     {
         _overlay ??= new OverlayWindow();
