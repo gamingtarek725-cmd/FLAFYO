@@ -7,19 +7,25 @@ using SkiaSharp;
 namespace Flafyo.Windows;
 
 /// <summary>
-/// Experimental PP-OCRv5 Latin OCR engine, available through the live-translation OCR selector.
-/// Windows OCR remains the safe default until a game-screenshot benchmark demonstrates a measurable improvement.
+/// Experimental PP-OCRv5 Latin and PP-OCRv6 multilingual OCR engines, available through the live-translation OCR selector.
+/// Windows OCR remains the safe default until FLAFYO-specific game-screenshot benchmarks demonstrate a measurable improvement.
 /// </summary>
 public sealed class RapidOcrEngine : IOcrEngine, IOcrLayoutEngine, IDisposable
 {
     private const string DetModel = "ch_PP-OCRv5_mobile_det.onnx";
+    private const string V6DetModel = "PP-OCRv6_det_small.onnx";
+    private const string V6RecModel = "PP-OCRv6_rec_small.onnx";
+    private const string V6KeysFile = "ppocrv6_dict.txt";
     private const string ClsModel = "ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx";
     private const string RecModel = "latin_PP-OCRv5_rec_mobile_infer.onnx";
     private const string KeysFile = "ppocrv5_latin_dict.txt";
 
+    private readonly bool _useV6;
     private readonly object _gate = new();
     private RapidOcr? _engine;
     private bool _disposed;
+
+    public RapidOcrEngine(bool useV6 = false) => _useV6 = useV6;
 
     public Task<string> RecognizeAsync(Frame frame, CancellationToken ct) =>
         Task.Run(() =>
@@ -62,9 +68,10 @@ public sealed class RapidOcrEngine : IOcrEngine, IOcrLayoutEngine, IDisposable
             ct.ThrowIfCancellationRequested();
             EnsureInitialized();
 
-            // RapidOcrNet 2.0.0 exposes a synchronous Detect API. The caller invokes this
-            // adapter from the existing background OCR workers, never from the game/UI thread.
-            var result = _engine!.Detect(bitmap, RapidOcrOptions.Default);
+            // Detect is synchronous CPU work. The caller invokes this adapter from the
+            // existing background OCR workers, never from the game/UI thread.
+            var options = _useV6 ? RapidOcrOptions.PPOCRv6 : RapidOcrOptions.Default;
+            var result = _engine!.Detect(bitmap, options);
             ct.ThrowIfCancellationRequested();
             return result;
         }
@@ -74,13 +81,17 @@ public sealed class RapidOcrEngine : IOcrEngine, IOcrLayoutEngine, IDisposable
     {
         if (_engine != null) return;
 
-        string modelDir = Path.Combine(AppContext.BaseDirectory, "models", "v5");
-        string det = Path.Combine(modelDir, DetModel);
-        string cls = Path.Combine(modelDir, ClsModel);
-        string rec = Path.Combine(modelDir, RecModel);
-        string keys = Path.Combine(modelDir, KeysFile);
+        string v5Dir = Path.Combine(AppContext.BaseDirectory, "models", "v5");
+        string v6Dir = Path.Combine(AppContext.BaseDirectory, "models", "v6");
+        string det = Path.Combine(v5Dir, DetModel);
+        string cls = Path.Combine(v5Dir, ClsModel);
+        string rec = Path.Combine(v5Dir, RecModel);
+        string keys = Path.Combine(v5Dir, KeysFile);
+        string v6Det = Path.Combine(v6Dir, V6DetModel);
+        string v6Rec = Path.Combine(v6Dir, V6RecModel);
+        string v6Keys = Path.Combine(v6Dir, V6KeysFile);
 
-        string[] required = [det, cls, rec, keys];
+        string[] required = _useV6 ? [v6Det, cls, v6Rec, v6Keys] : [det, cls, rec, keys];
         string? missing = required.FirstOrDefault(path => !File.Exists(path));
         if (missing != null)
             throw new FileNotFoundException(
@@ -90,9 +101,23 @@ public sealed class RapidOcrEngine : IOcrEngine, IOcrLayoutEngine, IDisposable
         var engine = new RapidOcr();
         try
         {
-            // Keep inference CPU-only in this prototype. This avoids reintroducing the
-            // DirectML session initialization path that previously caused access violations.
-            engine.InitModels(det, cls, rec, keys, numThread: 1);
+            // Keep inference CPU-only. This avoids reintroducing the DirectML session
+            // initialization path that previously caused access violations.
+            if (_useV6)
+            {
+                var models = RapidOcrModelSet.PPOCRv6Small with
+                {
+                    DetModelPath = v6Det,
+                    ClsModelPath = cls,
+                    RecModelPath = v6Rec,
+                    KeysPath = v6Keys
+                };
+                engine.InitModels(models, numThread: 1);
+            }
+            else
+            {
+                engine.InitModels(det, cls, rec, keys, numThread: 1);
+            }
             _engine = engine;
         }
         catch
