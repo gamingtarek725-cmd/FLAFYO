@@ -33,7 +33,7 @@ public partial class RegionSelectorWindow : Window
         Root.CaptureMouse();
     }
 
-    private void OnMove(object s, MouseEventArgs e)
+    private void OnMove(object s, System.Windows.Input.MouseEventArgs e)
     {
         if (!_dragging) return;
         var p = e.GetPosition(Root);
