@@ -7,8 +7,8 @@ using SkiaSharp;
 namespace Flafyo.Windows;
 
 /// <summary>
-/// Experimental PP-OCRv5 Latin OCR engine, available through the live-translation OCR selector.
-/// Windows OCR remains the safe default until a game-screenshot benchmark demonstrates a measurable improvement.
+/// Experimental PP-OCRv5 Latin and PP-OCRv6 multilingual OCR engines, available through the live-translation OCR selector.
+/// Windows OCR remains the safe default until FLAFYO-specific game-screenshot benchmarks demonstrate a measurable improvement.
 /// </summary>
 public sealed class RapidOcrEngine : IOcrEngine, IOcrLayoutEngine, IDisposable
 {
@@ -68,8 +68,8 @@ public sealed class RapidOcrEngine : IOcrEngine, IOcrLayoutEngine, IDisposable
             ct.ThrowIfCancellationRequested();
             EnsureInitialized();
 
-            // RapidOcrNet 2.0.0 exposes a synchronous Detect API. The caller invokes this
-            // adapter from the existing background OCR workers, never from the game/UI thread.
+            // Detect is synchronous CPU work. The caller invokes this adapter from the
+            // existing background OCR workers, never from the game/UI thread.
             var options = _useV6 ? RapidOcrOptions.PPOCRv6 : RapidOcrOptions.Default;
             var result = _engine!.Detect(bitmap, options);
             ct.ThrowIfCancellationRequested();
