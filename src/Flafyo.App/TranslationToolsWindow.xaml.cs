@@ -177,7 +177,7 @@ public partial class TranslationToolsWindow : Window
 
     private void ChooseDocument_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "المستندات|*.pdf;*.docx;*.txt|PDF|*.pdf|Word DOCX|*.docx|Text|*.txt|كل الملفات|*.*" };
+        var dialog = new OpenFileDialog { Filter = "المستندات|*.pdf;*.docx;*.rtf;*.txt|PDF|*.pdf|Word DOCX|*.docx|Rich Text RTF|*.rtf|Text|*.txt|كل الملفات|*.*" };
         if (dialog.ShowDialog(this) != true) return;
         _documentPath = dialog.FileName;
         DocumentPathText.Text = Path.GetFileName(_documentPath);
@@ -197,6 +197,14 @@ public partial class TranslationToolsWindow : Window
         string ext = Path.GetExtension(path).ToLowerInvariant();
         if (ext == ".txt")
             return File.ReadAllText(path).Replace("\r\n", "\n").Split("\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        if (ext == ".rtf")
+        {
+            var flow = new System.Windows.Documents.FlowDocument();
+            var range = new System.Windows.Documents.TextRange(flow.ContentStart, flow.ContentEnd);
+            using var rtf = File.OpenRead(path);
+            range.Load(rtf, System.Windows.DataFormats.Rtf);
+            return range.Text.Replace("\\r\\n", "\\n").Split("\\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        }
         if (ext == ".pdf")
         {
             using var pdf = PdfDocument.Open(path);
@@ -211,7 +219,7 @@ public partial class TranslationToolsWindow : Window
             return body.Descendants<Paragraph>().Select(paragraph => paragraph.InnerText.Trim())
                 .Where(text => !string.IsNullOrWhiteSpace(text)).ToList();
         }
-        throw new NotSupportedException("الصيغ المدعومة حاليًا: PDF وWord DOCX وTXT.");
+        throw new NotSupportedException("الصيغ المدعومة حاليًا: PDF النصي وWord DOCX وRTF وTXT.");
     }
 
     private async void TranslateDocument_Click(object sender, RoutedEventArgs e)
