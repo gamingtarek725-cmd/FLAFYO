@@ -1158,7 +1158,7 @@ public partial class MainWindow : Window
         // wait a little before translating so half-typed lines are not translated on their own
         var options = new PipelineOptions
         {
-            SettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 500, 2 => 220, _ => 350 })
+            SettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 350, 2 => 100, _ => 200 })
         };
         var p = new TranslationPipeline(ocr, resolver, sink, options, s => SetStatus(s));
 
@@ -1214,12 +1214,12 @@ public partial class MainWindow : Window
             Continuous = true,
             // Fullscreen scenes often contain idle character animation. Scan at a bounded cadence
             // instead of waiting for a perfectly static frame that may never arrive.
-            Interval = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 550, 2 => 250, _ => 350 }),
-            Settle = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 350, 2 => 180, _ => 250 }),
-            MaxWait = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 1600, 2 => 800, _ => 1100 }),
-            RefreshInterval = TimeSpan.FromMilliseconds(650),
+            Interval = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 450, 2 => 180, _ => 250 }),
+            Settle = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 220, 2 => 80, _ => 130 }),
+            MaxWait = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 900, 2 => 400, _ => 600 }),
+            RefreshInterval = TimeSpan.FromMilliseconds(350),
             ClearDelay = TimeSpan.FromSeconds(6),
-            TextSettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 450, 2 => 180, _ => 280 }),
+            TextSettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 220, 2 => 80, _ => 120 }),
         };
         var sp = new ScreenPipeline(_grabber!, ocr, resolver, overlay, () => area, options, s => SetStatus(s));
 
