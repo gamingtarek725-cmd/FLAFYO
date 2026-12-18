@@ -89,7 +89,7 @@
             <ProgressBar x:Name="DocumentProgress" Width="220" Height="9" Minimum="0" Maximum="100" VerticalAlignment="Center"/>
             <TextBlock x:Name="DocumentStatus" Foreground="#9AA4BD" Margin="10,0" VerticalAlignment="Center"/>
           </DockPanel>
-          <TextBlock Grid.Row="3" Text="يدعم PDF النصي وWord DOCX وTXT. ملفات PDF المصوّرة تحتاج OCR؛ ويمكن استخدام قسم ترجمة الصور لتحويل صفحة إلى نص." Foreground="#9AA4BD" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          <TextBlock Grid.Row="3" Text="يدعم PDF النصي وWord DOCX وRTF وTXT. ملفات PDF المصوّرة تحتاج OCR منفصلًا. تصدير Word ينشئ مستندًا جديدًا ويحافظ على ترتيب الفقرات، وليس تنسيق الملف الأصلي أو صوره." Foreground="#9AA4BD" TextWrapping="Wrap" Margin="0,6,0,0"/>
         </Grid>
       </TabItem>
     </TabControl>
