@@ -77,8 +77,7 @@ public partial class AppearanceWindow : Window
 
     private void FillFonts()
     {
-        var installed = new HashSet<string>(Fonts.SystemFontFamilies.Select(f => f.Source), StringComparer.OrdinalIgnoreCase);
-        var curated = new[] { "Segoe UI", "Tahoma", "Arial", "Traditional Arabic", "Simplified Arabic", "Sakkal Majalla",
+        var installed = new HashSet<string>(Fonts.SystemFontFamilies.Select(f => f.Source), StringComparer.OrdinalIgnoreCase);        var curated = new[] { "Segoe UI", "Tahoma", "Arial", "Traditional Arabic", "Simplified Arabic", "Sakkal Majalla",
                               "Arabic Typesetting", "Times New Roman", "Verdana", "Calibri", "Cambria", "Courier New", "Trebuchet MS" };
         foreach (var f in curated) if (installed.Contains(f)) FontBox.Items.Add(f);
         foreach (var f in installed.OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
@@ -157,8 +156,7 @@ public partial class AppearanceWindow : Window
         catch { return Brushes.White; }
     }
 
-    private void UpdateLivePreview()
-    {
+    private void UpdateLivePreview()    {
         try
         {
             FontFamily family;
@@ -237,4 +235,7 @@ public partial class AppearanceWindow : Window
         LoadFromStyle();
         _loading = false;
         UpdateLivePreview();
-        _changed();
+        _changed();    }
+
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+}
