@@ -173,8 +173,9 @@
                       <ComboBox x:Name="OcrEngineBox" SelectedIndex="0" SelectionChanged="OcrEngine_Changed" Margin="0,0,0,10">
                         <ComboBoxItem Content="Windows OCR — مستقر"/>
                         <ComboBoxItem Content="PP-OCRv5 — تجريبي (CPU)"/>
+                        <ComboBoxItem Content="PP-OCRv6 Small — تجريبي (CPU)"/>
                       </ComboBox>
-                      <TextBlock Text="PP-OCRv5 يقرأ النصوص الإنجليزية/اللاتينية حاليًا. دعم قراءة العربية يحتاج نموذجًا عربيًا منفصلًا." Foreground="#9AA4BD" FontSize="10" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                      <TextBlock Text="PP-OCRv5 وPP-OCRv6 Small يقرآن النصوص الإنجليزية/اللاتينية حاليًا. PP-OCRv6 أحدث ومتعدد اللغات، لكنه تجريبي ويحتاج اختبارًا على لقطات ألعابك. دعم قراءة العربية يحتاج نموذجًا عربيًا منفصلًا." Foreground="#9AA4BD" FontSize="10" Margin="0,0,0,8" TextWrapping="Wrap"/>
                       <CheckBox x:Name="OcrEnabledBox" Content="ترجمة النص الظاهر بالصورة (OCR)" IsChecked="True"
                                 Checked="TranslationSource_Changed" Unchecked="TranslationSource_Changed"/>
                       <CheckBox x:Name="AudioEnabledBox" Content="ترجمة الكلام المسموع في اللعبة" Margin="0,8,0,0"
