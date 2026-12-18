@@ -135,7 +135,7 @@ public partial class TranslationToolsWindow : Window
         catch (Exception ex) { ImagePathText.Text = "تعذر فتح الصورة: " + ex.Message; }
     }
 
-    private static Frame LoadGrayFrame(string path)
+    private static Flafyo.Core.Frame LoadGrayFrame(string path)
     {
         using var stream = File.OpenRead(path);
         var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
@@ -150,7 +150,7 @@ public partial class TranslationToolsWindow : Window
         int width = gray.PixelWidth, height = gray.PixelHeight;
         var pixels = new byte[checked(width * height)];
         gray.CopyPixels(pixels, width, 0);
-        return new Frame(1, 1, width, height, pixels, Stopwatch.GetTimestamp());
+        return new Flafyo.Core.Frame(1, 1, width, height, pixels, Stopwatch.GetTimestamp());
     }
 
     private async void TranslateImage_Click(object sender, RoutedEventArgs e)
