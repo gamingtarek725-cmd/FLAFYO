@@ -568,26 +568,35 @@ public sealed class ScreenPipeline : IAsyncDisposable
     {
         ZoneTranslation? best = null;
         double bestDistance = double.MaxValue;
+        string incomingText = TextNormalizer.Normalize(block.Text);
         foreach (var candidate in _zones)
         {
             if (claimedZones.Contains(candidate)) continue;
-            if (candidate.Block.Kind != block.Kind) continue;
             var a = candidate.Block.Box;
             var b = block.Box;
             double dx = Math.Abs((a.X + a.Width / 2d) - (b.X + b.Width / 2d));
             double dy = Math.Abs((a.Y + a.Height / 2d) - (b.Y + b.Height / 2d));
             double width = Math.Max(a.Width, b.Width);
             double height = Math.Max(a.Height, b.Height);
+            string? previousText = candidate.CandidateText;
+            bool sameText = previousText != null &&
+                (string.Equals(previousText, incomingText, StringComparison.OrdinalIgnoreCase)
+                 || TextQuality.IsJitterOf(previousText, incomingText));
 
-            // Match by screen location, not by text. This lets a dialogue zone update
-            // when the speaker's line changes while preserving unrelated HUD zones.
-            double maxX = Math.Max(64, Math.Min(240, width * 0.65));
-            // Keep adjacent lines in a quest list/dialogue box as separate zones.
-            // The tolerance still allows small OCR jitter, but must stay below typical line spacing.
-            double maxY = Math.Max(12, Math.Min(22, height * 0.65));
+            // When the OCR text is unchanged, follow that text zone across camera pans,
+            // subtle scene motion and box-position jitter. Text identity is stronger evidence
+            // than pixel geometry; the nearest matching zone wins when identical captions recur.
+            double maxX = sameText
+                ? Math.Max(520, width * 3.0)
+                : Math.Max(64, Math.Min(240, width * 0.65));
+            double maxY = sameText
+                ? Math.Max(260, height * 6.0)
+                : Math.Max(12, Math.Min(22, height * 0.65));
+            if (!sameText && candidate.Block.Kind != block.Kind) continue;
             if (dx > maxX || dy > maxY) continue;
 
             double distance = (dx / maxX) + (dy / maxY);
+            if (sameText) distance -= 4.0; // prefer text identity over a nearby, unrelated zone
             if (distance < bestDistance)
             {
                 best = candidate;
