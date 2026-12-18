@@ -104,3 +104,5 @@ dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-con
 عند الإبلاغ عن مشكلة، أرفق إصدار التطبيق، إصدار Windows، خطوات إعادة المشكلة، ورسالة الخطأ ذات الصلة. احذف أي مفاتيح API أو بيانات شخصية من السجلات قبل مشاركتها.
 
 راجع [خارطة الطريق](docs/ROADMAP.md) لمعرفة ما تم تنفيذه وما لا يزال يحتاج إلى اختبار قبول فعلي.
+
+- Minimize to the Windows notification area (Show hidden icons). Left-click the FLAFYO tray icon to select a capture region only; selecting a region never starts OCR or translation. Start translation separately with `Ctrl + Alt + T`.
