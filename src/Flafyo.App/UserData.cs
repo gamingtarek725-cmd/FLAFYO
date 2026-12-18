@@ -50,7 +50,7 @@ public sealed class AppSettings
     public bool TranslateBrands { get; set; } = false;
     public bool Precise { get; set; } = false;
     public bool HighAccuracyOcr { get; set; } = true;
-    public int OcrEngineIndex { get; set; } = 0; // 0 = Windows OCR (safe default), 1 = PP-OCRv5 (experimental).
+    public int OcrEngineIndex { get; set; } = 0; // 0 = Windows OCR (safe default), 1 = PP-OCRv5, 2 = PP-OCRv6 small (experimental).
     public bool OcrTranslation { get; set; } = true;
     public bool AudioTranslation { get; set; } = false;
     public OverlayStyle Style { get; set; } = new();
