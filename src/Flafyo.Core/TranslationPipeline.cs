@@ -169,6 +169,12 @@ public sealed class TranslationPipeline : IAsyncDisposable
                 continue;
             }
             Volatile.Write(ref st.EmptySince, 0);
+            if (st.LastOcrText != null &&
+                string.Equals(text, st.LastOcrText, StringComparison.OrdinalIgnoreCase))
+            {
+                try { OcrObserved?.Invoke(f.RegionId, raw, text, text, "", "unchanged-text"); } catch { }
+                continue; // the scene may have moved, but the recognized words are identical
+            }
             if (st.LastOcrText != null && TextQuality.IsJitterOf(text, st.LastOcrText))
             {
                 try { OcrObserved?.Invoke(f.RegionId, raw, text, text, "", "ignored-jitter"); } catch { }
