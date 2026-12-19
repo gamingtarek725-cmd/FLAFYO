@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using Forms = System.Windows.Forms;
 using Flafyo.Core;
 using Flafyo.Windows;
 
@@ -50,6 +51,96 @@ public partial class MainWindow : Window
     private bool _downloading;
     private CancellationTokenSource? _audioDownloadCts;
     private IntPtr _hwnd;
+    private Forms.NotifyIcon? _trayIcon;
+    private System.Drawing.Icon? _trayIconImage;
+    private bool _regionSelectionOpen;
+
+    private void InitializeTrayIcon()
+    {
+        try
+        {
+            var resource = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/flafyo.ico"));
+            if (resource != null)
+            {
+                using (resource.Stream)
+                    _trayIconImage = new System.Drawing.Icon(resource.Stream);
+            }
+        }
+        catch (Exception ex) { AppLog.Write("Tray icon resource could not be loaded: " + ex.Message); }
+
+        _trayIcon = new Forms.NotifyIcon
+        {
+            Icon = _trayIconImage ?? System.Drawing.SystemIcons.Application,
+            Text = "FLAFYO Game Translator",
+            Visible = false
+        };
+
+        var menu = new Forms.ContextMenuStrip();
+        menu.Items.Add("فتح FLAFYO", null, (_, _) => Dispatcher.BeginInvoke(new Action(RestoreFromTray)));
+        menu.Items.Add("تحديد منطقة الترجمة فقط", null, (_, _) => SelectRegionFromTray());
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add("خروج", null, (_, _) => Dispatcher.BeginInvoke(new Action(Close)));
+        _trayIcon.ContextMenuStrip = menu;
+        _trayIcon.MouseClick += (_, e) =>
+        {
+            if (e.Button == Forms.MouseButtons.Left)
+                SelectRegionFromTray();
+        };
+    }
+
+    private void RestoreFromTray()
+    {
+        if (_windowClosed) return;
+        ShowInTaskbar = true;
+        if (!IsVisible) Show();
+        WindowState = WindowState.Normal;
+        Activate();
+        if (_trayIcon != null) _trayIcon.Visible = false;
+    }
+
+    private void SelectRegionFromTray()
+    {
+        if (_regionSelectionOpen || _windowClosed) return;
+        _regionSelectionOpen = true;
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            try
+            {
+                var selector = new RegionSelectorWindow();
+                if (selector.ShowDialog() == true)
+                {
+                    SaveSelectedRegion(selector.SelectedRegion);
+                    _trayIcon?.ShowBalloonTip(2500, "FLAFYO",
+                        "تم حفظ المنطقة. لبدء الترجمة اضغط Ctrl + Alt + T.",
+                        Forms.ToolTipIcon.Info);
+                }
+            }
+            catch (Exception ex) { AppLog.Write(ex); }
+            finally { _regionSelectionOpen = false; }
+        }));
+    }
+
+    private void SaveSelectedRegion(System.Drawing.Rectangle region)
+    {
+        if (region.Width < 20 || region.Height < 10) return;
+        Volatile.Write(ref _regionBox, (object)region);
+        RegionText.Text = $"المنطقة: {region.Width}×{region.Height}";
+        _settings.X = region.X; _settings.Y = region.Y;
+        _settings.Width = region.Width; _settings.Height = region.Height;
+        _settings.Save();
+    }
+
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        if (WindowState != WindowState.Minimized || _allowClose || _windowClosed) return;
+
+        // Minimize to the notification area instead of leaving FLAFYO on the taskbar.
+        ShowInTaskbar = false;
+        if (_trayIcon != null) _trayIcon.Visible = true;
+        Hide();
+        WindowState = WindowState.Normal;
+    }
 
     private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyResponsiveLayout();
 
@@ -71,6 +162,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        InitializeTrayIcon();
         MainTabs.SelectedIndex = 0; // Always open on the dashboard.
         Loaded += (_, _) =>
         {
@@ -297,8 +389,7 @@ public partial class MainWindow : Window
 
     private bool _aiTested;
 
-    private void LoadAiSettingsIntoUi()
-    {
+    private void LoadAiSettingsIntoUi()    {
         AiProviderBox.SelectedIndex = Math.Clamp(_settings.AiProviderIndex, 0, 1);
         AiKeyBox.Password = _settings.AiApiKey;
         AiModelBox.Text = _settings.AiModel;
@@ -597,8 +688,7 @@ public partial class MainWindow : Window
         Volatile.Write(ref _regionBox, (object)new System.Drawing.Rectangle(p.X, p.Y, p.Width, p.Height));
         if (p.Width >= 20 && p.Height >= 10) RegionText.Text = $"المنطقة: {p.Width}×{p.Height}";
         _settings.X = p.X; _settings.Y = p.Y; _settings.Width = p.Width; _settings.Height = p.Height;
-        ModeIndexValue = Math.Clamp(p.ModeIndex, 0, 1);
-        CaptureBox.SelectedIndex = Math.Clamp(p.CaptureIndex, 0, 1);
+        ModeIndexValue = Math.Clamp(p.ModeIndex, 0, 1);        CaptureBox.SelectedIndex = Math.Clamp(p.CaptureIndex, 0, 1);
         if (_monitors.Count > 0) MonitorBox.SelectedIndex = Math.Clamp(p.MonitorIndex, 0, _monitors.Count - 1);
         SpeedBox.SelectedIndex = Math.Clamp(p.SpeedIndex, 0, 2);
         TextSizeBox.SelectedIndex = Math.Clamp(p.TextSizeIndex, 0, 2);
@@ -624,6 +714,28 @@ public partial class MainWindow : Window
     // ---- other windows ----
     private void Glossary_Click(object sender, RoutedEventArgs e) => new GlossaryWindow(_settings) { Owner = this }.Show();
     private void History_Click(object sender, RoutedEventArgs e) => new HistoryWindow(CurrentDictionaryFile) { Owner = this }.Show();
+
+    private void TranslationTools_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            int threads = SpeedBox.SelectedIndex == 0 ? 1 : 2;
+            int beams = SpeedBox.SelectedIndex != 0 && PreciseBox.IsChecked == true ? 3 : 1;
+            var (resolver, translator, _) = BuildTranslation(threads, beams);
+            IOcrEngine ocr = OcrEngineBox.SelectedIndex switch
+            {
+                1 => new RapidOcrEngine(),
+                2 => new RapidOcrEngine(useV6: true),
+                _ => new WindowsOcrEngine("en-US", 2)
+            };
+            var window = new TranslationToolsWindow(resolver, ocr, translator as IDisposable) { Owner = this };
+            window.Show();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "تعذّر فتح أدوات الترجمة: " + ex.Message, "FLAFYO", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
 
     private OverlayWindow EnsureOverlay()
     {
@@ -709,14 +821,8 @@ public partial class MainWindow : Window
         WindowState = WindowState.Minimized;
         var selector = new RegionSelectorWindow();
         bool ok = selector.ShowDialog() == true;
-        WindowState = WindowState.Normal;
-        Activate();
-        if (!ok) return;
-        var r = selector.SelectedRegion;
-        Volatile.Write(ref _regionBox, (object)r);
-        RegionText.Text = $"المنطقة: {r.Width}×{r.Height}";
-        _settings.X = r.X; _settings.Y = r.Y; _settings.Width = r.Width; _settings.Height = r.Height;
-        _settings.Save();
+        RestoreFromTray();
+        if (ok) SaveSelectedRegion(selector.SelectedRegion);
     }
 
     private void Speed_Changed(object sender, SelectionChangedEventArgs e)
@@ -875,8 +981,7 @@ public partial class MainWindow : Window
                         throw new InvalidOperationException("محرك OCR المحدد لا يدعم تحديد مواقع النصوص على الشاشة.");
                     StartScreen(layoutOcr, resolver);
                 }
-                else StartRegion(ocr, resolver);
-            }
+                else StartRegion(ocr, resolver);            }
 
             if (audioEnabled)
             {
@@ -1053,7 +1158,7 @@ public partial class MainWindow : Window
         // wait a little before translating so half-typed lines are not translated on their own
         var options = new PipelineOptions
         {
-            SettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 500, 2 => 220, _ => 350 })
+            SettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 350, 2 => 100, _ => 200 })
         };
         var p = new TranslationPipeline(ocr, resolver, sink, options, s => SetStatus(s));
 
@@ -1109,12 +1214,12 @@ public partial class MainWindow : Window
             Continuous = true,
             // Fullscreen scenes often contain idle character animation. Scan at a bounded cadence
             // instead of waiting for a perfectly static frame that may never arrive.
-            Interval = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 550, 2 => 250, _ => 350 }),
-            Settle = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 350, 2 => 180, _ => 250 }),
-            MaxWait = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 1600, 2 => 800, _ => 1100 }),
-            RefreshInterval = TimeSpan.FromMilliseconds(650),
+            Interval = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 450, 2 => 180, _ => 250 }),
+            Settle = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 220, 2 => 80, _ => 130 }),
+            MaxWait = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 900, 2 => 400, _ => 600 }),
+            RefreshInterval = TimeSpan.FromMilliseconds(350),
             ClearDelay = TimeSpan.FromSeconds(6),
-            TextSettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 450, 2 => 180, _ => 280 }),
+            TextSettleDelay = TimeSpan.FromMilliseconds(SpeedBox.SelectedIndex switch { 0 => 220, 2 => 80, _ => 120 }),
         };
         var sp = new ScreenPipeline(_grabber!, ocr, resolver, overlay, () => area, options, s => SetStatus(s));
 
@@ -1275,8 +1380,7 @@ public partial class MainWindow : Window
         {
             AppLog.Write("CloseFlow: dispatcher is shutting down; final close callback was not queued.");
             return;
-        }
-        if (_closeFinalizerQueued) return;
+        }        if (_closeFinalizerQueued) return;
 
         _closeFinalizerQueued = true;
         // Do not await an InvokeAsync continuation here. BeginInvoke at ApplicationIdle ensures
@@ -1312,6 +1416,8 @@ public partial class MainWindow : Window
     {
         _windowClosed = true;
         _watcher.Stop();
+        if (_trayIcon != null) { _trayIcon.Visible = false; _trayIcon.Dispose(); _trayIcon = null; }
+        _trayIconImage?.Dispose(); _trayIconImage = null;
         if (WindowState == WindowState.Normal && ActualWidth > 0)
         {
             _settings.WindowWidth = ActualWidth; _settings.WindowHeight = ActualHeight; _settings.Save();

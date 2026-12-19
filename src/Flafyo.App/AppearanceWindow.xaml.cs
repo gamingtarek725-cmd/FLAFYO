@@ -46,7 +46,7 @@ public partial class AppearanceWindow : Window
         try { return new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); } catch { return Brushes.White; }
     }
 
-    private static ComboBoxItem ColorItem(string name, string hex) => new()
+    private static System.Windows.Controls.ComboBoxItem ColorItem(string name, string hex) => new()
     {
         Tag = hex,
         Content = new StackPanel
@@ -60,25 +60,24 @@ public partial class AppearanceWindow : Window
         }
     };
 
-    private static void FillColors(ComboBox box, (string Name, string Hex)[] colors)
+    private static void FillColors(System.Windows.Controls.ComboBox box, (string Name, string Hex)[] colors)
     {
         foreach (var (n, h) in colors) box.Items.Add(ColorItem(n, h));
     }
 
-    private static void SelectColor(ComboBox box, string hex)
+    private static void SelectColor(System.Windows.Controls.ComboBox box, string hex)
     {
-        foreach (ComboBoxItem it in box.Items)
+        foreach (System.Windows.Controls.ComboBoxItem it in box.Items)
             if (string.Equals(it.Tag as string, hex, StringComparison.OrdinalIgnoreCase)) { box.SelectedItem = it; return; }
         var custom = ColorItem(hex, hex);
         box.Items.Add(custom); box.SelectedItem = custom;
     }
 
-    private static string ColorOf(ComboBox box, string fallback) => (box.SelectedItem as ComboBoxItem)?.Tag as string ?? fallback;
+    private static string ColorOf(System.Windows.Controls.ComboBox box, string fallback) => (box.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Tag as string ?? fallback;
 
     private void FillFonts()
     {
-        var installed = new HashSet<string>(Fonts.SystemFontFamilies.Select(f => f.Source), StringComparer.OrdinalIgnoreCase);
-        var curated = new[] { "Segoe UI", "Tahoma", "Arial", "Traditional Arabic", "Simplified Arabic", "Sakkal Majalla",
+        var installed = new HashSet<string>(Fonts.SystemFontFamilies.Select(f => f.Source), StringComparer.OrdinalIgnoreCase);        var curated = new[] { "Segoe UI", "Tahoma", "Arial", "Traditional Arabic", "Simplified Arabic", "Sakkal Majalla",
                               "Arabic Typesetting", "Times New Roman", "Verdana", "Calibri", "Cambria", "Courier New", "Trebuchet MS" };
         foreach (var f in curated) if (installed.Contains(f)) FontBox.Items.Add(f);
         foreach (var f in installed.OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase))
@@ -157,8 +156,7 @@ public partial class AppearanceWindow : Window
         catch { return Brushes.White; }
     }
 
-    private void UpdateLivePreview()
-    {
+    private void UpdateLivePreview()    {
         try
         {
             FontFamily family;
@@ -237,8 +235,7 @@ public partial class AppearanceWindow : Window
         LoadFromStyle();
         _loading = false;
         UpdateLivePreview();
-        _changed();
-    }
+        _changed();    }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }

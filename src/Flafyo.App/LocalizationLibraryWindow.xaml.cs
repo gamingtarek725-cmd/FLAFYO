@@ -8,7 +8,7 @@ using System.Windows.Controls;
 
 namespace Flafyo.Desktop;
 
-public partial class LocalizationLibraryWindow : UserControl
+public partial class LocalizationLibraryWindow : System.Windows.Controls.UserControl
 {
     public sealed class LibraryEntry
     {
@@ -57,8 +57,7 @@ public partial class LocalizationLibraryWindow : UserControl
             Subtitle = "PC · عدة مشاريع تعريب مدرجة",
             Platform = "PC",
             KindLabel = "دليل تعريبات · روابط أصحاب الأعمال",
-            Category = "تعريبات موثقة",
-            Info = "يعرض دليل Muarrab أكثر من مشروع لهذه النسخة، مع أسماء المترجمين والمنصات ونوع الترجمة. تختلف الملفات وطريقة التثبيت بين المشاريع.",
+            Category = "تعريبات موثقة",            Info = "يعرض دليل Muarrab أكثر من مشروع لهذه النسخة، مع أسماء المترجمين والمنصات ونوع الترجمة. تختلف الملفات وطريقة التثبيت بين المشاريع.",
             Install = "افتح صفحة اللعبة، واختر مشروع التعريب المناسب، ثم اتبع تعليمات فريق التعريب في صفحة التحميل. لا تستخدم تعليمات مشروع مختلف.",
             Notes = "Muarrab يوجّه إلى صفحات التحميل التابعة لأصحاب التعريبات ولا يعيد رفع الملفات. راجع توافق إصدار اللعبة قبل التثبيت.",
             SourceUrl = "https://muarrab.com/patches/resident-evil-4-ultimate-hd-edition/",
@@ -117,8 +116,7 @@ public partial class LocalizationLibraryWindow : UserControl
             Notes = "استخدم صفحة اللعبة ذاتها لتأكيد التوافق، ولا تفترض أن المثبّت يدعم كل نسخ المتاجر.",
             SourceUrl = "https://www.keys25.com/",
             SourceName = "أبو يزن",
-            IsDirectory = true
-        },
+            IsDirectory = true        },
         new()
         {
             Title = "Matrix Arabic — أداة بناء التعريب",
@@ -177,8 +175,7 @@ public partial class LocalizationLibraryWindow : UserControl
         try
         {
             var catalog = await LocalizationCatalogService.FetchAsync();
-            ApplyCatalog(catalog);
-            UpdateStatus.Text = DateTimeOffset.TryParse(catalog.GeneratedAt, out var stamp)
+            ApplyCatalog(catalog);            UpdateStatus.Text = DateTimeOffset.TryParse(catalog.GeneratedAt, out var stamp)
                 ? "آخر تحديث للمكتبة: " + stamp.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
                 : "تم تحديث المكتبة بنجاح.";
         }
@@ -237,8 +234,7 @@ public partial class LocalizationLibraryWindow : UserControl
              (_categoryFilter == "mobile" && HasPlatform(x, "Android", "iOS", "iPhone", "iPad")) ||
              (_categoryFilter == "new" && (x.KindLabel.Contains("جديد") || x.KindLabel.Contains("تحديث"))) ||
              (_categoryFilter == "directories" && x.IsDirectory)) &&
-            (string.IsNullOrWhiteSpace(query) ||
-             ContainsText(x.Title, query) ||
+            (string.IsNullOrWhiteSpace(query) ||             ContainsText(x.Title, query) ||
              ContainsText(x.Subtitle, query) ||
              ContainsText(x.SourceName, query) ||
              ContainsText(x.Info, query) ||
@@ -297,8 +293,7 @@ public partial class LocalizationLibraryWindow : UserControl
         return platforms.Any(platform => System.Text.RegularExpressions.Regex.IsMatch(
             source,
             @"(?<![A-Za-z0-9])" + System.Text.RegularExpressions.Regex.Escape(platform) + @"(?![A-Za-z0-9])",
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase));
-    }
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase));    }
 
     private static string InferPlatforms(string? summary)
     {
@@ -357,8 +352,7 @@ public partial class LocalizationLibraryWindow : UserControl
         DetailInfo.Text = "لا توجد عناصر تطابق البحث أو التصنيف الحالي.";
         InstallSteps.Text = "";
         SafetyNotes.Text = "";
-        SourceAddress.Text = "";
-        OpenSourceButton.IsEnabled = false;
+        SourceAddress.Text = "";        OpenSourceButton.IsEnabled = false;
     }
 
     private void OpenSource_Click(object sender, RoutedEventArgs e)

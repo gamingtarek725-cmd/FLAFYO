@@ -163,6 +163,29 @@ public class PipelineBehaviorTests
     public void Region_ocr_garbage_is_rejected_without_changing_general_text_quality(string s, bool expected) =>
         Assert.Equal(expected, TextQuality.LooksLikeRegionText(s));
 
+    [Fact]
+    public async Task Persistent_small_ocr_difference_is_accepted_as_a_new_dialogue()
+    {
+        var (p, ocr, tr, ov) = Make(settleMs: 20);
+        ocr.ByFrame[1] = ("Find the golden key quickly", 0);
+        ocr.ByFrame[2] = ("Find the golden kcy quickly", 0);
+        ocr.ByFrame[3] = ("Find the golden kcy quickly", 0);
+
+        p.Submit(F(1, 10));
+        Assert.True(await WaitUntil(() => ov.Shown.Contains("AR:Find the golden key quickly")));
+
+        // A single similar OCR result is treated as a possible recognition wobble.
+        p.Submit(F(2, 100));
+        await Task.Delay(80);
+        Assert.DoesNotContain("AR:Find the golden kcy quickly", ov.Shown);
+
+        // The same alternative on a second OCR pass is stable text, not jitter.
+        p.Submit(F(3, 210));
+        Assert.True(await WaitUntil(() => ov.Shown.Contains("AR:Find the golden kcy quickly")));
+        Assert.Equal(2, tr.Calls);
+        await p.DisposeAsync();
+    }
+
     [Theory]
     [InlineData("Find the golden key quickly", "Find the golden kcy quickly", true)]   // one misread letter
     [InlineData("Find the golden key", "Find the golden key now", false)]              // text grew

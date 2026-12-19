@@ -8,7 +8,7 @@ using System.Windows.Controls;
 
 namespace Flafyo.Desktop;
 
-public partial class ModsLibraryWindow : UserControl
+public partial class ModsLibraryWindow : System.Windows.Controls.UserControl
 {
     public sealed class ModEntry
     {
@@ -57,8 +57,7 @@ public partial class ModsLibraryWindow : UserControl
 
     private void BrowseGames_Click(object sender, RoutedEventArgs e)
     {
-        var games = _remoteCatalog
-            .GroupBy(x => x.Game, StringComparer.OrdinalIgnoreCase)
+        var games = _remoteCatalog            .GroupBy(x => x.Game, StringComparer.OrdinalIgnoreCase)
             .Where(g => !string.IsNullOrWhiteSpace(g.Key))
             .Select(g => new GameCard(g.Key, g.Count(), g.Select(x => x.CoverUrl).FirstOrDefault(url => !string.IsNullOrWhiteSpace(url)) ?? ""))
             .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -117,8 +116,7 @@ public partial class ModsLibraryWindow : UserControl
         }
     }
 
-    private void ApplyCatalog(ModsCatalogService.Catalog? catalog)
-    {
+    private void ApplyCatalog(ModsCatalogService.Catalog? catalog)    {
         if (catalog == null) return;
         var entries = catalog.Entries.Select(x => new ModEntry
         {
@@ -177,8 +175,7 @@ public partial class ModsLibraryWindow : UserControl
             (_gameFilter == "all" || ContainsText(x.Game, _gameFilter)) &&
             (string.IsNullOrWhiteSpace(query) ||
              ContainsText(x.Title, query) || ContainsText(x.Game, query) ||
-             ContainsText(x.Category, query) || ContainsText(x.SourceName, query) ||
-             ContainsText(x.Summary, query) || ContainsText(x.Platform, query)))
+             ContainsText(x.Category, query) || ContainsText(x.SourceName, query) ||             ContainsText(x.Summary, query) || ContainsText(x.Platform, query)))
             .OrderBy(x => _sortFilter == "popular" ? (x.DownloadCount.HasValue ? 0 : 1) : 0)
             .ThenByDescending(x => _sortFilter == "popular" ? x.DownloadCount ?? -1 : -1)
             .ThenBy(x => x.Platform, StringComparer.CurrentCultureIgnoreCase)
@@ -237,7 +234,6 @@ public partial class ModsLibraryWindow : UserControl
     {
         if (_uiReady) RefreshList();
     }
-
     private void GameFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!_uiReady || _updatingFilters) return;
@@ -297,8 +293,7 @@ public partial class ModsLibraryWindow : UserControl
     {
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
             uri.Scheme != Uri.UriSchemeHttps || !uri.IsDefaultPort ||
-            !string.IsNullOrEmpty(uri.UserInfo)) return false;
-        var allowed = new[] {
+            !string.IsNullOrEmpty(uri.UserInfo)) return false;        var allowed = new[] {
             "curseforge.com", "minecraft.net", "moddingway.com", "fifa-infinity.com", "steamcommunity.com", "farming-simulator.com", "stardewvalleywiki.com"
         };
         return allowed.Any(host => uri.Host.Equals(host, StringComparison.OrdinalIgnoreCase) ||

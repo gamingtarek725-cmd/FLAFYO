@@ -19,7 +19,7 @@ public sealed class PipelineOptions
     /// <summary>While the picture is still changing (camera movement) the translation is never removed; this long after the last change it may be.</summary>
     public TimeSpan MotionHold { get; init; } = TimeSpan.FromMilliseconds(2500);
     /// <summary>Maximum OCR cadence in region mode. A fixed cadence prevents animated games from flooding the OCR queue.</summary>
-    public TimeSpan OcrRefreshInterval { get; init; } = TimeSpan.FromMilliseconds(450);
+    public TimeSpan OcrRefreshInterval { get; init; } = TimeSpan.FromMilliseconds(300);
 }
 
 /// <summary>
@@ -35,6 +35,8 @@ public sealed class TranslationPipeline : IAsyncDisposable
         public long Version;                                   // bumps every time the recognized text really changes
         public CancellationTokenSource Cts = new();            // cancels in-flight translation of the old text
         public string? LastOcrText;
+        public string? JitterCandidateText;
+        public int JitterCandidateReadCount;
         public string? Shown;
         public string? SentenceSoFar;
         public long SentenceTicks;
@@ -169,12 +171,36 @@ public sealed class TranslationPipeline : IAsyncDisposable
                 continue;
             }
             Volatile.Write(ref st.EmptySince, 0);
+            if (st.LastOcrText != null &&
+                string.Equals(text, st.LastOcrText, StringComparison.OrdinalIgnoreCase))
+            {
+                st.JitterCandidateText = null;
+                st.JitterCandidateReadCount = 0;
+                try { OcrObserved?.Invoke(f.RegionId, raw, text, text, "", "unchanged-text"); } catch { }
+                continue; // the scene may have moved, but the recognized words are identical
+            }
             if (st.LastOcrText != null && TextQuality.IsJitterOf(text, st.LastOcrText))
             {
-                try { OcrObserved?.Invoke(f.RegionId, raw, text, text, "", "ignored-jitter"); } catch { }
-                continue;   // same text, a letter misread
+                // A one-character OCR wobble is usually noise, but a real subtitle can
+                // differ by one letter. Ignore only the first occurrence; if the same
+                // alternative is read again, treat it as a genuine text update.
+                if (string.Equals(st.JitterCandidateText, text, StringComparison.OrdinalIgnoreCase))
+                    st.JitterCandidateReadCount++;
+                else
+                {
+                    st.JitterCandidateText = text;
+                    st.JitterCandidateReadCount = 1;
+                }
+
+                if (st.JitterCandidateReadCount < 2)
+                {
+                    try { OcrObserved?.Invoke(f.RegionId, raw, text, text, "", "ignored-jitter"); } catch { }
+                    continue;
+                }
             }
 
+            st.JitterCandidateText = null;
+            st.JitterCandidateReadCount = 0;
             st.LastOcrText = text;
             var (version, token) = NewVersion(st);
             var sourceText = BuildJobText(st, text);

@@ -1,0 +1,101 @@
+<Window x:Class="Flafyo.Desktop.TranslationToolsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FLAFYO — أدوات الترجمة" Width="1100" Height="820"
+        MinWidth="820" MinHeight="620" WindowStartupLocation="CenterOwner"
+        Background="#101116" Foreground="#F3F5F8" FlowDirection="RightToLeft"
+        FontFamily="Segoe UI, Tahoma">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="15,9"/>
+      <Setter Property="Margin" Value="0,5,7,5"/>
+      <Setter Property="Background" Value="#282D3B"/>
+      <Setter Property="Foreground" Value="#F3F5F8"/>
+      <Setter Property="BorderBrush" Value="#454D61"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Padding" Value="10"/>
+      <Setter Property="Background" Value="#171A22"/>
+      <Setter Property="Foreground" Value="#F3F5F8"/>
+      <Setter Property="BorderBrush" Value="#3B4252"/>
+      <Setter Property="CaretBrush" Value="#F3F5F8"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="AcceptsReturn" Value="True"/>
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="22">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <StackPanel Margin="0,0,0,14">
+      <TextBlock Text="أدوات الترجمة" FontSize="27" FontWeight="Bold"/>
+      <TextBlock Text="ترجمة الصور والنصوص والمستندات باستخدام محرك FLAFYO الحالي." Foreground="#9AA4BD" Margin="0,5,0,0"/>
+    </StackPanel>
+    <TabControl Grid.Row="1" Background="#191B23" BorderBrush="#303542" Padding="8">
+      <TabItem Header="ترجمة النصوص">
+        <Grid Margin="12">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <TextBlock Text="النص الأصلي" FontWeight="Bold" Margin="0,0,0,7"/>
+          <TextBox x:Name="TextInputBox" Grid.Row="1" MinHeight="170"/>
+          <DockPanel Grid.Row="2" Margin="0,8">
+            <Button Content="ترجم النص" Click="TranslateText_Click" Background="#5947D8"/>
+            <Button Content="مسح" Click="ClearText_Click"/>
+            <Button Content="حفظ النتيجة" Click="SaveText_Click"/>
+            <TextBlock x:Name="TextStatus" VerticalAlignment="Center" Foreground="#9AA4BD" Margin="8,0"/>
+          </DockPanel>
+          <TextBox x:Name="TextOutputBox" Grid.Row="3" IsReadOnly="True" MinHeight="170"/>
+        </Grid>
+      </TabItem>
+      <TabItem Header="ترجمة الصور">
+        <Grid Margin="12">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="150"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <WrapPanel>
+            <Button Content="اختيار صورة" Click="ChooseImage_Click"/>
+            <Button Content="استخراج النص وترجمته" Click="TranslateImage_Click" Background="#5947D8"/>
+            <Button Content="حفظ الترجمة" Click="SaveImage_Click"/>
+            <TextBlock x:Name="ImagePathText" Foreground="#9AA4BD" VerticalAlignment="Center" Margin="8,0"/>
+          </WrapPanel>
+          <Border Grid.Row="1" Background="#11141B" BorderBrush="#303542" BorderThickness="1" CornerRadius="8" Padding="5">
+            <Image x:Name="ImagePreview" Stretch="Uniform"/>
+          </Border>
+          <TextBlock Grid.Row="2" Text="النص المستخرج والترجمة" FontWeight="Bold" Margin="0,10,0,7"/>
+          <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <TextBox x:Name="ImageSourceBox" Margin="0,0,6,0" IsReadOnly="True"/>
+            <TextBox x:Name="ImageOutputBox" Grid.Column="1" Margin="6,0,0,0" IsReadOnly="True"/>
+          </Grid>
+        </Grid>
+      </TabItem>
+      <TabItem Header="ترجمة المستندات">
+        <Grid Margin="12">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <WrapPanel>
+            <Button Content="فتح PDF / Word / TXT" Click="ChooseDocument_Click"/>
+            <Button Content="ترجمة المستند" Click="TranslateDocument_Click" Background="#5947D8"/>
+            <Button Content="حفظ TXT" Click="SaveDocumentText_Click"/>
+            <Button Content="تصدير Word" Click="SaveDocumentWord_Click"/>
+            <TextBlock x:Name="DocumentPathText" Foreground="#9AA4BD" VerticalAlignment="Center" Margin="8,0"/>
+          </WrapPanel>
+          <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <TextBox x:Name="DocumentSourceBox" Margin="0,0,6,0" IsReadOnly="True"/>
+            <TextBox x:Name="DocumentOutputBox" Grid.Column="1" Margin="6,0,0,0" IsReadOnly="True"/>
+          </Grid>
+          <DockPanel Grid.Row="2" Margin="0,8">
+            <ProgressBar x:Name="DocumentProgress" Width="220" Height="9" Minimum="0" Maximum="100" VerticalAlignment="Center"/>
+            <TextBlock x:Name="DocumentStatus" Foreground="#9AA4BD" Margin="10,0" VerticalAlignment="Center"/>
+          </DockPanel>
+          <TextBlock Grid.Row="3" Text="يدعم PDF النصي وWord DOCX وRTF وTXT. ملفات PDF المصوّرة تحتاج OCR منفصلًا. تصدير Word ينشئ مستندًا جديدًا ويحافظ على ترتيب الفقرات، وليس تنسيق الملف الأصلي أو صوره." Foreground="#9AA4BD" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        </Grid>
+      </TabItem>
+    </TabControl>
+    <DockPanel Grid.Row="2" Margin="0,12,0,0">
+      <Button x:Name="CancelButton" Content="إلغاء العملية" Click="Cancel_Click" IsEnabled="False"/>
+      <TextBlock x:Name="GlobalStatus" Foreground="#9AA4BD" VerticalAlignment="Center" Margin="10,0"/>
+    </DockPanel>
+  </Grid>
+</Window>

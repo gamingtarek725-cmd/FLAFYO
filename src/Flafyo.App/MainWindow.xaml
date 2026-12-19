@@ -47,6 +47,7 @@
           <TextBlock Text="مساحة العمل" Foreground="#687282" FontSize="10" FontWeight="Bold" Margin="4,0,0,9"/>
           <Button Style="{StaticResource NavButton}" Content="⌂   الرئيسية" Click="DashboardHome_Click"/>
           <Button Style="{StaticResource NavButton}" Content="◉   الترجمة الفورية" Click="NavigateLive_Click"/>
+          <Button Style="{StaticResource NavButton}" Content="文   ترجمة الصور والنصوص والمستندات" Click="TranslationTools_Click"/>
           <Button Style="{StaticResource NavButton}" Content="▤   تعريب ملفات الألعاب — قريبًا" Click="DashboardFiles_Click"/>
           <Button Style="{StaticResource NavButton}" Content="▦   مكتبة التعريبات" Click="DashboardLibrary_Click"/>
           <Button Style="{StaticResource NavButton}" Content="▧   مكتبة المودات" Click="DashboardMods_Click"/>
