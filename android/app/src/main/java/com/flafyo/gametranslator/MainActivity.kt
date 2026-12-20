@@ -42,6 +42,7 @@ import com.flafyo.gametranslator.ocr.OcrEngineId
 class MainActivity : ComponentActivity() {
     private val captureStatus = mutableStateOf("التقاط الشاشة متوقف")
     private val recognizedText = mutableStateOf("النص المستخرج من الشاشة سيظهر هنا بعد بدء الالتقاط.")
+    private val translatedText = mutableStateOf("الترجمة العربية ستظهر هنا بعد تجهيز نموذج الترجمة.")
     private val ocrStatus = mutableStateOf("في انتظار إطار الشاشة الأول")
 
     private val ocrReceiver = object : BroadcastReceiver() {
@@ -50,6 +51,8 @@ class MainActivity : ComponentActivity() {
             val error = intent.getStringExtra(ScreenCaptureService.EXTRA_OCR_ERROR)
             val text = intent.getStringExtra(ScreenCaptureService.EXTRA_OCR_TEXT).orEmpty()
             val engine = intent.getStringExtra(ScreenCaptureService.EXTRA_OCR_ENGINE)
+            val translated = intent.getStringExtra(ScreenCaptureService.EXTRA_TRANSLATED_TEXT)
+            if (translated != null) translatedText.value = translated
             if (error != null) {
                 ocrStatus.value = "خطأ OCR: $error"
             } else {
@@ -83,6 +86,7 @@ class MainActivity : ComponentActivity() {
                     captureStatus = captureStatus.value,
                     ocrStatus = ocrStatus.value,
                     recognizedText = recognizedText.value,
+                    translatedText = translatedText.value,
                     onEngineSelected = { engine ->
                         preferences.edit().putString(ScreenCaptureService.KEY_ENGINE, engine).apply()
                     },
@@ -183,6 +187,7 @@ private fun OcrSetupScreen(
     captureStatus: String,
     ocrStatus: String,
     recognizedText: String,
+    translatedText: String,
     onEngineSelected: (String) -> Unit,
     onLanguageSelected: (String) -> Unit,
     onStartCapture: (String) -> Unit,
@@ -300,10 +305,20 @@ private fun OcrSetupScreen(
                 lineHeight = 21.sp,
                 modifier = Modifier.fillMaxWidth().padding(12.dp)
             )
+            Spacer(Modifier.height(14.dp))
+            Text("الترجمة العربية (Offline)", color = Color(0xFF00D9A5), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                translatedText,
+                color = Color.White,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                modifier = Modifier.fillMaxWidth().padding(12.dp)
+            )
 
             Spacer(Modifier.height(18.dp))
             Text(
-                "النافذة العائمة تعرض النص المستخرج فقط في هذه المرحلة؛ الترجمة الفعلية وتحديد منطقة القراءة ما زالا قيد التطوير.",
+                "الترجمة تستخدم نموذج ML Kit يتم تنزيله عند أول تشغيل، وبعدها تعمل على الجهاز. يلزم اتصال بالإنترنت لتنزيل النموذج أول مرة. تحديد منطقة القراءة ما زال قيد التطوير.",
                 color = Color(0xFF8793A5), fontSize = 12.sp, lineHeight = 18.sp
             )
         }
