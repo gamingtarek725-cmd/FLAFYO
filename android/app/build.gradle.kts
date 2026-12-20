@@ -48,6 +48,11 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.activity:activity-compose:1.10.1")
 
+    // OCR engines: Play-services delivered ML Kit + downloadable local Tesseract language packs.
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.2")
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
     val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
