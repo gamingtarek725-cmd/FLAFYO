@@ -6,8 +6,11 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
+import android.media.Image
 import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
@@ -18,12 +21,22 @@ import android.os.IBinder
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
-import com.flafyo.gametranslator.R
+import com.flafyo.gametranslator.ocr.OcrEngine
+import com.flafyo.gametranslator.ocr.OcrEngineFactory
+import com.flafyo.gametranslator.ocr.OcrEngineId
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import java.nio.ByteBuffer
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Owns the user-approved MediaProjection session.
- * Frames are acquired and immediately closed for now; OCR/frame scheduling is
- * intentionally kept out of the capture service until the pipeline is added.
+ * Owns the user-approved MediaProjection session and throttles OCR work.
+ * Frames are copied before the Image is closed; only one OCR job may run at a time.
  */
 class ScreenCaptureService : Service() {
     private var projection: MediaProjection? = null
@@ -31,6 +44,10 @@ class ScreenCaptureService : Service() {
     private var imageReader: ImageReader? = null
     private var workerThread: HandlerThread? = null
     private var workerHandler: Handler? = null
+    private var ocrScope: CoroutineScope? = null
+    private var ocrEngine: OcrEngine? = null
+    private var lastOcrAt = 0L
+    private val ocrInFlight = AtomicBoolean(false)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -68,6 +85,19 @@ class ScreenCaptureService : Service() {
 
     private fun startProjection(resultCode: Int, data: Intent) {
         if (projection != null) return
+
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val engineId = runCatching {
+            OcrEngineId.valueOf(prefs.getString(KEY_ENGINE, OcrEngineId.ML_KIT.name)!!)
+        }.getOrDefault(OcrEngineId.ML_KIT)
+        val language = prefs.getString(KEY_LANGUAGE, "eng") ?: "eng"
+        ocrEngine = runCatching { OcrEngineFactory.create(applicationContext, engineId) }
+            .getOrElse {
+                sendOcrResult("", "محرك OCR غير متاح: ${it.message}")
+                null
+            }
+        ocrScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = manager.getMediaProjection(resultCode, data).also { media ->
             media.registerCallback(projectionCallback, Handler(mainLooper))
@@ -79,9 +109,59 @@ class ScreenCaptureService : Service() {
 
         workerThread = HandlerThread("FlafyoScreenFrames").also { it.start() }
         workerHandler = Handler(workerThread!!.looper)
-        imageReader = ImageReader.newInstance(metrics.widthPixels, metrics.heightPixels, android.graphics.PixelFormat.RGBA_8888, 2).also { reader ->
+        imageReader = ImageReader.newInstance(
+            metrics.widthPixels,
+            metrics.heightPixels,
+            PixelFormat.RGBA_8888,
+            2
+        ).also { reader ->
             reader.setOnImageAvailableListener({ source ->
-                source.acquireLatestImage()?.close()
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now - lastOcrAt < OCR_INTERVAL_MS || !ocrInFlight.compareAndSet(false, true)) {
+                    source.acquireLatestImage()?.close()
+                    return@setOnImageAvailableListener
+                }
+
+                val image = source.acquireLatestImage() ?: run {
+                    ocrInFlight.set(false)
+                    return@setOnImageAvailableListener
+                }
+                val bitmap = try {
+                    imageToBitmap(image)
+                } catch (error: Exception) {
+                    sendOcrResult("", "تعذر تجهيز صورة الشاشة: ${error.message}")
+                    null
+                } finally {
+                    image.close()
+                }
+
+                if (bitmap == null) {
+                    ocrInFlight.set(false)
+                    return@setOnImageAvailableListener
+                }
+
+                lastOcrAt = now
+                val engine = ocrEngine
+                val scope = ocrScope
+                if (engine == null || scope == null) {
+                    bitmap.recycle()
+                    ocrInFlight.set(false)
+                    return@setOnImageAvailableListener
+                }
+
+                scope.launch {
+                    try {
+                        val result = engine.recognize(bitmap, language)
+                        sendOcrResult(result.text, null, result.engine.name)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        sendOcrResult("", error.message ?: "فشل OCR", engine.id.name)
+                    } finally {
+                        if (!bitmap.isRecycled) bitmap.recycle()
+                        ocrInFlight.set(false)
+                    }
+                }
             }, workerHandler)
         }
 
@@ -97,7 +177,44 @@ class ScreenCaptureService : Service() {
         )
     }
 
+    /**
+     * ImageReader RGBA buffers may include row padding. Copy into a padded bitmap
+     * using rowStride/pixelStride, then crop to the actual display width.
+     */
+    private fun imageToBitmap(image: Image): Bitmap {
+        require(image.format == PixelFormat.RGBA_8888) { "صيغة إطار الشاشة غير مدعومة" }
+        val plane = image.planes.first()
+        val pixelStride = plane.pixelStride
+        val rowStride = plane.rowStride
+        require(pixelStride >= 4 && rowStride >= image.width * pixelStride) {
+            "بيانات إطار الشاشة غير صالحة"
+        }
+
+        val paddedWidth = rowStride / pixelStride
+        val paddedBitmap = Bitmap.createBitmap(paddedWidth, image.height, Bitmap.Config.ARGB_8888)
+        val buffer: ByteBuffer = plane.buffer
+        buffer.rewind()
+        paddedBitmap.copyPixelsFromBuffer(buffer)
+        val cropped = Bitmap.createBitmap(paddedBitmap, 0, 0, image.width, image.height)
+        paddedBitmap.recycle()
+        return cropped
+    }
+
+    private fun sendOcrResult(text: String, error: String?, engine: String? = null) {
+        sendBroadcast(Intent(ACTION_OCR_RESULT).apply {
+            setPackage(packageName)
+            putExtra(EXTRA_OCR_TEXT, text)
+            putExtra(EXTRA_OCR_ERROR, error)
+            putExtra(EXTRA_OCR_ENGINE, engine)
+        })
+    }
+
     private fun stopCapture() {
+        ocrScope?.cancel()
+        ocrScope = null
+        ocrEngine = null
+        ocrInFlight.set(false)
+
         virtualDisplay?.release()
         virtualDisplay = null
         imageReader?.setOnImageAvailableListener(null, null)
@@ -130,7 +247,7 @@ class ScreenCaptureService : Service() {
         NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_view)
             .setContentTitle("FLAFYO Game Translator")
-            .setContentText("التقاط الشاشة مفعّل — اضغط إيقاف من التطبيق لإنهائه")
+            .setContentText("التقاط الشاشة وقراءة النصوص مفعّلان")
             .setOngoing(true)
             .build()
 
@@ -142,8 +259,16 @@ class ScreenCaptureService : Service() {
     companion object {
         const val ACTION_START = "com.flafyo.gametranslator.capture.START"
         const val ACTION_STOP = "com.flafyo.gametranslator.capture.STOP"
+        const val ACTION_OCR_RESULT = "com.flafyo.gametranslator.capture.OCR_RESULT"
         const val EXTRA_RESULT_CODE = "capture_result_code"
         const val EXTRA_RESULT_DATA = "capture_result_data"
+        const val EXTRA_OCR_TEXT = "ocr_text"
+        const val EXTRA_OCR_ERROR = "ocr_error"
+        const val EXTRA_OCR_ENGINE = "ocr_engine"
+        const val PREFS_NAME = "flafyo_ocr_settings"
+        const val KEY_ENGINE = "selected_engine"
+        const val KEY_LANGUAGE = "selected_language"
+        private const val OCR_INTERVAL_MS = 900L
         private const val CHANNEL_ID = "flafyo_screen_capture"
         private const val NOTIFICATION_ID = 4107
     }
