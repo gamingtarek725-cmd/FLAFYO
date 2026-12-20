@@ -8,6 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.PixelFormat
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.Image
@@ -20,6 +23,9 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.util.DisplayMetrics
 import android.view.WindowManager
+import android.view.Gravity
+import android.view.View
+import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import com.flafyo.gametranslator.ocr.OcrEngine
 import com.flafyo.gametranslator.ocr.OcrEngineFactory
@@ -48,6 +54,8 @@ class ScreenCaptureService : Service() {
     private var ocrEngine: OcrEngine? = null
     private var lastOcrAt = 0L
     private val ocrInFlight = AtomicBoolean(false)
+    private var overlayView: TextView? = null
+    private var overlayWindowManager: WindowManager? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -97,6 +105,7 @@ class ScreenCaptureService : Service() {
                 null
             }
         ocrScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        showOcrOverlay()
 
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = manager.getMediaProjection(resultCode, data).also { media ->
@@ -200,7 +209,66 @@ class ScreenCaptureService : Service() {
         return cropped
     }
 
+    private fun showOcrOverlay() {
+        if (!android.provider.Settings.canDrawOverlays(this) || overlayView != null) return
+        val density = resources.displayMetrics.density
+        val label = TextView(this).apply {
+            text = "FLAFYO  •  في انتظار النص..."
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding((14 * density).toInt(), (10 * density).toInt(), (14 * density).toInt(), (10 * density).toInt())
+            maxLines = 4
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            background = GradientDrawable().apply {
+                setColor(0xE817202C.toInt())
+                cornerRadius = 14 * density
+                setStroke((1 * density).toInt(), 0xFF00D9A5.toInt())
+            }
+            alpha = 0.94f
+        }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            y = (28 * density).toInt()
+        }
+        overlayWindowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        runCatching {
+            overlayWindowManager?.addView(label, params)
+            overlayView = label
+        }.onFailure {
+            sendOcrResult("", "تعذر إظهار النافذة العائمة: ${it.message}")
+        }
+    }
+
+    private fun updateOcrOverlay(text: String, error: String?) {
+        Handler(mainLooper).post {
+            val label = overlayView ?: return@post
+            label.text = when {
+                error != null -> "FLAFYO  •  $error"
+                text.isBlank() -> "FLAFYO  •  لم يتم العثور على نص"
+                else -> "FLAFYO  •  $text"
+            }
+        }
+    }
+
+    private fun removeOcrOverlay() {
+        val view = overlayView ?: return
+        runCatching { overlayWindowManager?.removeView(view) }
+        overlayView = null
+        overlayWindowManager = null
+    }
+
     private fun sendOcrResult(text: String, error: String?, engine: String? = null) {
+        updateOcrOverlay(text, error)
         sendBroadcast(Intent(ACTION_OCR_RESULT).apply {
             setPackage(packageName)
             putExtra(EXTRA_OCR_TEXT, text)
@@ -214,6 +282,7 @@ class ScreenCaptureService : Service() {
         ocrScope = null
         ocrEngine = null
         ocrInFlight.set(false)
+        removeOcrOverlay()
 
         virtualDisplay?.release()
         virtualDisplay = null
