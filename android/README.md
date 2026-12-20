@@ -1,54 +1,45 @@
 # FLAFYO GAME TRANSLATOR — Android Edition
 
-This is a native Android application project. It is intentionally isolated under `/android` and does not replace, modify, or build the Windows WPF application.
+Native Android project isolated under `/android`. Windows WPF source and Windows release workflows remain unchanged.
 
-## Source baseline
+## Current branch and platform
 
 - Repository: `gamingtarek725-cmd/FLAFYO`
-- Desktop reference branch: `feature/translation-tools-and-text-stability`
 - Android work branch: `android/native-foundation`
-- Android package: `com.flafyo.gametranslator`
-- Minimum Android version: Android 8.0 (API 26)
-- Initial target SDK: API 35
-- Language/UI: Kotlin + Jetpack Compose
+- Package: `com.flafyo.gametranslator`
+- Kotlin + Jetpack Compose
+- Minimum Android: API 26
+- Java: 17
 
-## Current status
+## OCR engines
 
-**Foundation only — not a feature-complete app and not yet verified as a buildable APK.**
+The Android OCR layer now has a common engine interface and two integrated providers:
 
-The current source contains:
-- A separate Android Gradle project and app module.
-- A native launcher activity and initial dark FLAFYO theme.
-- Platform permission declarations reserved for later user-approved screen-capture and overlay flows.
+1. **Google ML Kit Text Recognition (unbundled / Play services delivered):** intended for Latin-script game text. The model may be downloaded by Google Play services on first use. It is not an Arabic-script recognizer.
+2. **Tesseract 5 via Tesseract4Android:** on-device engine. Language data is kept outside the APK under the app-private `files/tesseract/tessdata` directory. English (`eng`) and Arabic (`ara`) require their respective trained-data files to be installed before recognition.
 
-Not implemented yet:
-- MediaProjection capture service and capture-consent flow.
-- OCR engine and region selection.
-- Translation overlay and touch/input behavior.
-- Offline translation runtime and downloadable model packs.
-- Dictionary, glossary, cache, and history persistence.
-- Text, image, PDF, DOCX, RTF, and TXT tools.
-- Performance profiles, diagnostics, and acceptance tests.
+**PaddleOCR is listed as a future third provider, not active or selectable yet.** It will only be enabled after Android model packaging, runtime compatibility, and device performance are verified.
 
-## Architecture plan
+The current screen provides engine selection. The OCR providers are wired at code level, but the complete capture-to-OCR user flow and model/language download manager are not finished. Do not treat OCR as fully verified until CI builds successfully and image-based tests pass on Android devices.
 
-1. **Android platform layer:** MediaProjection foreground service, capture lifecycle, Android permission flows, and overlay window service.
-2. **OCR layer:** Android-compatible on-device OCR with line/box coordinates, image preprocessing, region crop support, and language-pack availability checks.
-3. **Portable translation core:** Port the platform-neutral FLAFYO rules (normalization, text quality, dictionary/phrasebook lookup, idiom rewriting, title protection, cache, and bounded latest-text queue) into Kotlin with parity tests against desktop fixtures.
-4. **Offline inference:** Evaluate ONNX Runtime Android compatibility and model graph/tokenizer requirements. Do not advertise a model as available until an actual English-to-Arabic inference test passes on physical Android hardware.
-5. **User data:** Room/DataStore-backed history, settings, dictionaries, and per-game profiles; safe model download, checksum verification, pause/resume, and deletion.
-6. **Tools:** Android document picker and format-specific extractors; image OCR; text translation; export to TXT/DOCX where supported.
-7. **Verification:** Unit tests, emulator tests, and physical-device acceptance for capture, overlay, game input, battery/thermal impact, memory, and end-to-end latency.
+## Still to implement
+
+- MediaProjection consent flow and foreground capture service.
+- Region selection and continuous frame processing.
+- Download, checksum, pause/resume, and deletion for Tesseract language packs.
+- ML Kit model availability/download status and graceful fallback.
+- PaddleOCR Android provider and downloadable model pack.
+- Floating translation overlay that does not block game touch input.
+- Offline English-to-Arabic translation runtime and downloadable model packs.
+- Dictionary, history, per-game settings, text/image/document tools.
+- Unit, emulator, and physical-device acceptance tests for accuracy, latency, memory, battery, and touch behavior.
 
 ## Build
 
-Open the `android` directory in Android Studio, install the Android SDK platform/build tools required by the Gradle configuration, sync Gradle, then build the debug APK from **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
-
-The first build must be verified before an APK is distributed. A successful source commit or CI configuration alone is not evidence that the APK installs or that runtime features work.
+Open `android/` in Android Studio and build `:app:assembleDebug`. GitHub Actions is configured to build and publish a debug APK artifact on Android-branch changes. A successful CI build does not by itself prove the runtime OCR or game overlay works.
 
 ## Isolation rules
 
-- Keep Windows source files and Windows release workflows unchanged.
-- Make Android changes only under `android/` on the Android work branch.
-- Do not merge any pull request without explicit owner approval.
-- Keep feature status tied to test evidence, not implementation claims.
+- Keep all Android changes on `android/native-foundation` under `android/`.
+- Do not modify Windows source files or Windows release workflows.
+- Do not merge into the default branch without explicit owner approval.
