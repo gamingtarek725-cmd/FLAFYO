@@ -7,26 +7,35 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.flafyo.gametranslator.ocr.OcrEngineId
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             FlafyoAndroidTheme {
-                FoundationScreen()
+                OcrSetupScreen()
             }
         }
     }
@@ -46,50 +55,95 @@ private fun FlafyoAndroidTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun FoundationScreen() {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = Color(0xFF080B12)
-    ) {
+private fun OcrSetupScreen() {
+    var selectedEngine = rememberSaveable { mutableStateOf(OcrEngineId.ML_KIT.name) }
+
+    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080B12)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(22.dp),
             horizontalAlignment = Alignment.Start,
             verticalArrangement = Arrangement.Center
         ) {
+            Text("FLAFYO", color = Color(0xFF00D9A5), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text("GAME TRANSLATOR", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Android Edition", color = Color(0xFF4DE1FF), fontSize = 17.sp)
+            Spacer(Modifier.height(26.dp))
+            Text("اختار محرك قراءة النصوص OCR", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
             Text(
-                text = "FLAFYO",
-                color = Color(0xFF00D9A5),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
+                "تقدر تغيّر المحرك حسب اللغة وسرعة جهازك. المحركات تحتاج إعداد حزمها قبل بدء الترجمة من الشاشة.",
+                color = Color(0xFFB9C4D3), fontSize = 14.sp, lineHeight = 21.sp
+            )
+            Spacer(Modifier.height(18.dp))
+
+            EngineChoice(
+                title = "Google ML Kit",
+                description = "مناسب لقراءة النصوص اللاتينية بسرعة. يعتمد على Google Play services وقد يحتاج تنزيل النموذج أول مرة.",
+                selected = selectedEngine.value == OcrEngineId.ML_KIT.name,
+                enabled = true,
+                onClick = { selectedEngine.value = OcrEngineId.ML_KIT.name }
             )
             Spacer(Modifier.height(10.dp))
-            Text(
-                text = "GAME TRANSLATOR",
-                color = Color.White,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.ExtraBold
+            EngineChoice(
+                title = "Tesseract OCR 5",
+                description = "محرك محلي يعمل دون إنترنت بعد تنزيل ملفات اللغة. يدعم الإنجليزية والعربية عند تثبيت eng وara.",
+                selected = selectedEngine.value == OcrEngineId.TESSERACT.name,
+                enabled = true,
+                onClick = { selectedEngine.value = OcrEngineId.TESSERACT.name }
             )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = "Android Edition",
-                color = Color(0xFF4DE1FF),
-                fontSize = 18.sp
+            Spacer(Modifier.height(10.dp))
+            EngineChoice(
+                title = "PaddleOCR",
+                description = "مخطط لإضافته كمحرك ثالث بعد تجهيز نماذج Android واختبار الأداء والحجم.",
+                selected = false,
+                enabled = false,
+                onClick = {}
             )
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(20.dp))
             Text(
-                text = "مشروع Android مستقل قيد التأسيس. لم يتم تفعيل OCR أو التقاط الشاشة أو الترجمة بعد.",
-                color = Color(0xFFD7DEE9),
-                fontSize = 15.sp,
-                lineHeight = 23.sp
+                "المحرك المحدد: " + if (selectedEngine.value == OcrEngineId.ML_KIT.name) "Google ML Kit" else "Tesseract OCR 5",
+                color = Color(0xFF00D9A5), fontSize = 14.sp, fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                text = "Foundation  •  v0.1.0-dev",
-                color = Color(0xFF8793A5),
-                fontSize = 12.sp
+                "حالة التطوير: واجهة اختيار المحركات وربط المكتبات قيد التجهيز. التقاط الشاشة والترجمة العائمة وتنزيل حزم اللغات لم تُفعّل بعد.",
+                color = Color(0xFF8793A5), fontSize = 12.sp, lineHeight = 18.sp
             )
+        }
+    }
+}
+
+@Composable
+private fun EngineChoice(
+    title: String,
+    description: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (selected) Color(0xFF123D38) else Color(0xFF151E2B),
+            contentColor = Color.White,
+            disabledContainerColor = Color(0xFF10151D),
+            disabledContentColor = Color(0xFF758092)
+        )
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+            Text(
+                text = (if (selected) "✓  " else "") + title,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(description, fontSize = 12.sp, lineHeight = 17.sp)
         }
     }
 }
