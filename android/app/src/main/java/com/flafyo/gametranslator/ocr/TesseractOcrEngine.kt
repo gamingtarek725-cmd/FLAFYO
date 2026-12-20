@@ -30,7 +30,7 @@ class TesseractOcrEngine(context: Context) : OcrEngine {
                     "تعذر تشغيل Tesseract. تحقق من سلامة حزمة اللغة."
                 }
                 api.setImage(bitmap)
-                OcrResult(api.utF8Text.orEmpty(), id)
+                OcrResult(api.getUTF8Text().orEmpty(), id)
             } finally {
                 api.recycle()
             }
