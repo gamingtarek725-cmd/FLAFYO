@@ -70,12 +70,7 @@ class ScreenCaptureService : Service() {
         if (projection != null) return
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = manager.getMediaProjection(resultCode, data).also { media ->
-            media.registerCallback(object : MediaProjection.Callback() {
-                override fun onStop() {
-                    stopCapture()
-                    stopSelf()
-                }
-            }, Handler(mainLooper))
+            media.registerCallback(projectionCallback, Handler(mainLooper))
         }
 
         val metrics = DisplayMetrics()
