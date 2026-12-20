@@ -30,6 +30,7 @@ import androidx.core.app.NotificationCompat
 import com.flafyo.gametranslator.ocr.OcrEngine
 import com.flafyo.gametranslator.ocr.OcrEngineFactory
 import com.flafyo.gametranslator.ocr.OcrEngineId
+import com.flafyo.gametranslator.translation.OfflineTranslator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +53,9 @@ class ScreenCaptureService : Service() {
     private var workerHandler: Handler? = null
     private var ocrScope: CoroutineScope? = null
     private var ocrEngine: OcrEngine? = null
+    private var offlineTranslator: OfflineTranslator? = null
+    private val translationInFlight = AtomicBoolean(false)
+    @Volatile private var lastTranslationSource: String = ""
     private var lastOcrAt = 0L
     private val ocrInFlight = AtomicBoolean(false)
     private var overlayView: TextView? = null
@@ -105,6 +109,8 @@ class ScreenCaptureService : Service() {
                 null
             }
         ocrScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        offlineTranslator = OfflineTranslator()
+        lastTranslationSource = ""
         showOcrOverlay()
 
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -162,6 +168,29 @@ class ScreenCaptureService : Service() {
                     try {
                         val result = engine.recognize(bitmap, language)
                         sendOcrResult(result.text, null, result.engine.name)
+                        val sourceText = result.text.trim()
+                        val translator = offlineTranslator
+                        val activeScope = ocrScope
+                        if (sourceText.isNotBlank() && sourceText != lastTranslationSource &&
+                            translator != null && activeScope != null &&
+                            translationInFlight.compareAndSet(false, true)
+                        ) {
+                            lastTranslationSource = sourceText
+                            activeScope.launch {
+                                try {
+                                    val translated = translator.translate(sourceText)
+                                    sendOcrResult(sourceText, null, result.engine.name, translated)
+                                } catch (error: Exception) {
+                                    sendOcrResult(
+                                        sourceText,
+                                        "تعذر تجهيز/تشغيل نموذج الترجمة: " + (error.message ?: "خطأ غير معروف"),
+                                        result.engine.name
+                                    )
+                                } finally {
+                                    translationInFlight.set(false)
+                                }
+                            }
+                        }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (error: Exception) {
@@ -249,11 +278,12 @@ class ScreenCaptureService : Service() {
         }
     }
 
-    private fun updateOcrOverlay(text: String, error: String?) {
+    private fun updateOcrOverlay(text: String, error: String?, translatedText: String? = null) {
         Handler(mainLooper).post {
             val label = overlayView ?: return@post
             label.text = when {
                 error != null -> "FLAFYO  •  $error"
+                !translatedText.isNullOrBlank() -> "FLAFYO  •  $translatedText"
                 text.isBlank() -> "FLAFYO  •  لم يتم العثور على نص"
                 else -> "FLAFYO  •  $text"
             }
@@ -267,13 +297,19 @@ class ScreenCaptureService : Service() {
         overlayWindowManager = null
     }
 
-    private fun sendOcrResult(text: String, error: String?, engine: String? = null) {
-        updateOcrOverlay(text, error)
+    private fun sendOcrResult(
+        text: String,
+        error: String?,
+        engine: String? = null,
+        translatedText: String? = null
+    ) {
+        updateOcrOverlay(text, error, translatedText)
         sendBroadcast(Intent(ACTION_OCR_RESULT).apply {
             setPackage(packageName)
             putExtra(EXTRA_OCR_TEXT, text)
             putExtra(EXTRA_OCR_ERROR, error)
             putExtra(EXTRA_OCR_ENGINE, engine)
+            putExtra(EXTRA_TRANSLATED_TEXT, translatedText)
         })
     }
 
@@ -281,6 +317,10 @@ class ScreenCaptureService : Service() {
         ocrScope?.cancel()
         ocrScope = null
         ocrEngine = null
+        offlineTranslator?.close()
+        offlineTranslator = null
+        translationInFlight.set(false)
+        lastTranslationSource = ""
         ocrInFlight.set(false)
         removeOcrOverlay()
 
@@ -334,6 +374,7 @@ class ScreenCaptureService : Service() {
         const val EXTRA_OCR_TEXT = "ocr_text"
         const val EXTRA_OCR_ERROR = "ocr_error"
         const val EXTRA_OCR_ENGINE = "ocr_engine"
+        const val EXTRA_TRANSLATED_TEXT = "translated_text"
         const val PREFS_NAME = "flafyo_ocr_settings"
         const val KEY_ENGINE = "selected_engine"
         const val KEY_LANGUAGE = "selected_language"
