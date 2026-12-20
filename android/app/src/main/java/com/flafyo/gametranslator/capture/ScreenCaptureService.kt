@@ -390,7 +390,8 @@ class ScreenCaptureService : Service() {
         const val EXTRA_TRANSLATED_TEXT = "translated_text"
         const val PREFS_NAME = "flafyo_ocr_settings"
         const val KEY_ENGINE = "selected_engine"
-        const val KEY_LANGUAGE = "selected_language"\n        const val KEY_CENTER_REGION = "ocr_center_region"
+        const val KEY_LANGUAGE = "selected_language"
+        const val KEY_CENTER_REGION = "ocr_center_region"
         private const val OCR_INTERVAL_MS = 900L
         private const val CHANNEL_ID = "flafyo_screen_capture"
         private const val NOTIFICATION_ID = 4107
