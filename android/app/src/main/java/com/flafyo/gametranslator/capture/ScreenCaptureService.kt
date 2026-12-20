@@ -142,7 +142,20 @@ class ScreenCaptureService : Service() {
                     return@setOnImageAvailableListener
                 }
                 val bitmap = try {
-                    imageToBitmap(image)
+                    val fullFrame = imageToBitmap(image)
+                    val centerOnly = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                        .getBoolean(KEY_CENTER_REGION, false)
+                    if (centerOnly) {
+                        val cropWidth = (fullFrame.width * 0.5f).toInt().coerceAtLeast(1)
+                        val cropHeight = (fullFrame.height * 0.5f).toInt().coerceAtLeast(1)
+                        val left = (fullFrame.width - cropWidth) / 2
+                        val top = (fullFrame.height - cropHeight) / 2
+                        Bitmap.createBitmap(fullFrame, left, top, cropWidth, cropHeight).also {
+                            fullFrame.recycle()
+                        }
+                    } else {
+                        fullFrame
+                    }
                 } catch (error: Exception) {
                     sendOcrResult("", "تعذر تجهيز صورة الشاشة: ${error.message}")
                     null
@@ -377,7 +390,7 @@ class ScreenCaptureService : Service() {
         const val EXTRA_TRANSLATED_TEXT = "translated_text"
         const val PREFS_NAME = "flafyo_ocr_settings"
         const val KEY_ENGINE = "selected_engine"
-        const val KEY_LANGUAGE = "selected_language"
+        const val KEY_LANGUAGE = "selected_language"\n        const val KEY_CENTER_REGION = "ocr_center_region"
         private const val OCR_INTERVAL_MS = 900L
         private const val CHANNEL_ID = "flafyo_screen_capture"
         private const val NOTIFICATION_ID = 4107
