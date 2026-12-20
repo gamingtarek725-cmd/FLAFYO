@@ -73,16 +73,21 @@ class MainActivity : ComponentActivity() {
             ScreenCaptureService.KEY_ENGINE,
             OcrEngineId.ML_KIT.name
         ) ?: OcrEngineId.ML_KIT.name
+        val initialLanguage = preferences.getString(ScreenCaptureService.KEY_LANGUAGE, "eng") ?: "eng"
 
         setContent {
             FlafyoAndroidTheme {
                 OcrSetupScreen(
                     initialEngine = initialEngine,
+                    initialLanguage = initialLanguage,
                     captureStatus = captureStatus.value,
                     ocrStatus = ocrStatus.value,
                     recognizedText = recognizedText.value,
                     onEngineSelected = { engine ->
                         preferences.edit().putString(ScreenCaptureService.KEY_ENGINE, engine).apply()
+                    },
+                    onLanguageSelected = { language ->
+                        preferences.edit().putString(ScreenCaptureService.KEY_LANGUAGE, language).apply()
                     },
                     onStartCapture = { engine -> requestScreenCapture(engine) },
                     onStopCapture = { stopScreenCapture() }
@@ -174,14 +179,17 @@ private fun FlafyoAndroidTheme(content: @Composable () -> Unit) {
 @Composable
 private fun OcrSetupScreen(
     initialEngine: String,
+    initialLanguage: String,
     captureStatus: String,
     ocrStatus: String,
     recognizedText: String,
     onEngineSelected: (String) -> Unit,
+    onLanguageSelected: (String) -> Unit,
     onStartCapture: (String) -> Unit,
     onStopCapture: () -> Unit
 ) {
     val selectedEngine = rememberSaveable { mutableStateOf(initialEngine) }
+    val selectedLanguage = rememberSaveable { mutableStateOf(initialLanguage) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080B12)) {
         Column(
@@ -197,6 +205,32 @@ private fun OcrSetupScreen(
             Text("GAME TRANSLATOR", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
             Text("Android Edition", color = Color(0xFF4DE1FF), fontSize = 17.sp)
             Spacer(Modifier.height(26.dp))
+            Text("لغة النص داخل اللعبة", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            EngineChoice(
+                title = "English",
+                description = "قراءة النصوص الإنجليزية.",
+                selected = selectedLanguage.value == "eng",
+                enabled = true,
+                onClick = {
+                    selectedLanguage.value = "eng"
+                    onLanguageSelected("eng")
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            EngineChoice(
+                title = "العربية",
+                description = "يتطلب Tesseract مع ملف اللغة العربية. اختيار العربية يحدد Tesseract تلقائياً.",
+                selected = selectedLanguage.value == "ara",
+                enabled = true,
+                onClick = {
+                    selectedLanguage.value = "ara"
+                    selectedEngine.value = OcrEngineId.TESSERACT.name
+                    onLanguageSelected("ara")
+                    onEngineSelected(OcrEngineId.TESSERACT.name)
+                }
+            )
+            Spacer(Modifier.height(20.dp))
             Text("اختار محرك قراءة النصوص OCR", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text(
