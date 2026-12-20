@@ -1,10 +1,11 @@
 package com.flafyo.gametranslator
 
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.projection.MediaProjectionManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -38,21 +39,61 @@ import com.flafyo.gametranslator.ocr.OcrEngineId
 
 class MainActivity : ComponentActivity() {
     private val captureStatus = mutableStateOf("التقاط الشاشة متوقف")
+    private val recognizedText = mutableStateOf("النص المستخرج من الشاشة سيظهر هنا بعد بدء الالتقاط.")
+    private val ocrStatus = mutableStateOf("في انتظار إطار الشاشة الأول")
+
+    private val ocrReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != ScreenCaptureService.ACTION_OCR_RESULT) return
+            val error = intent.getStringExtra(ScreenCaptureService.EXTRA_OCR_ERROR)
+            val text = intent.getStringExtra(ScreenCaptureService.EXTRA_OCR_TEXT).orEmpty()
+            val engine = intent.getStringExtra(ScreenCaptureService.EXTRA_OCR_ENGINE)
+            if (error != null) {
+                ocrStatus.value = "خطأ OCR: $error"
+            } else {
+                recognizedText.value = text.ifBlank { "لم يتم العثور على نص في الإطار الحالي." }
+                ocrStatus.value = "المحرك: ${engine ?: "غير معروف"}"
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ContextCompat.registerReceiver(
+            this,
+            ocrReceiver,
+            IntentFilter(ScreenCaptureService.ACTION_OCR_RESULT),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+
+        val preferences = getSharedPreferences(ScreenCaptureService.PREFS_NAME, Context.MODE_PRIVATE)
+        val initialEngine = preferences.getString(
+            ScreenCaptureService.KEY_ENGINE,
+            OcrEngineId.ML_KIT.name
+        ) ?: OcrEngineId.ML_KIT.name
+
         setContent {
             FlafyoAndroidTheme {
                 OcrSetupScreen(
+                    initialEngine = initialEngine,
                     captureStatus = captureStatus.value,
-                    onStartCapture = { requestScreenCapture() },
+                    ocrStatus = ocrStatus.value,
+                    recognizedText = recognizedText.value,
+                    onEngineSelected = { engine ->
+                        preferences.edit().putString(ScreenCaptureService.KEY_ENGINE, engine).apply()
+                    },
+                    onStartCapture = { engine -> requestScreenCapture(engine) },
                     onStopCapture = { stopScreenCapture() }
                 )
             }
         }
     }
 
-    private fun requestScreenCapture() {
+    private fun requestScreenCapture(engine: String) {
+        getSharedPreferences(ScreenCaptureService.PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(ScreenCaptureService.KEY_ENGINE, engine)
+            .apply()
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         @Suppress("DEPRECATION")
         startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_CAPTURE)
@@ -73,7 +114,7 @@ class MainActivity : ComponentActivity() {
             putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
         }
         ContextCompat.startForegroundService(this, serviceIntent)
-        captureStatus.value = "جلسة التقاط الشاشة نشطة"
+        captureStatus.value = "جلسة التقاط الشاشة نشطة — قراءة النص كل فترة قصيرة"
     }
 
     private fun stopScreenCapture() {
@@ -81,6 +122,11 @@ class MainActivity : ComponentActivity() {
             action = ScreenCaptureService.ACTION_STOP
         })
         captureStatus.value = "تم إرسال طلب إيقاف التقاط الشاشة"
+    }
+
+    override fun onDestroy() {
+        runCatching { unregisterReceiver(ocrReceiver) }
+        super.onDestroy()
     }
 
     companion object {
@@ -103,11 +149,15 @@ private fun FlafyoAndroidTheme(content: @Composable () -> Unit) {
 
 @Composable
 private fun OcrSetupScreen(
+    initialEngine: String,
     captureStatus: String,
-    onStartCapture: () -> Unit,
+    ocrStatus: String,
+    recognizedText: String,
+    onEngineSelected: (String) -> Unit,
+    onStartCapture: (String) -> Unit,
     onStopCapture: () -> Unit
 ) {
-    val selectedEngine = rememberSaveable { mutableStateOf(OcrEngineId.ML_KIT.name) }
+    val selectedEngine = rememberSaveable { mutableStateOf(initialEngine) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080B12)) {
         Column(
@@ -126,7 +176,7 @@ private fun OcrSetupScreen(
             Text("اختار محرك قراءة النصوص OCR", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text(
-                "تقدر تغيّر المحرك حسب اللغة وسرعة جهازك. المحركات تحتاج إعداد حزمها قبل بدء الترجمة من الشاشة.",
+                "تقدر تغيّر المحرك حسب اللغة وسرعة جهازك. اختيار المحرك بيتحفظ تلقائياً.",
                 color = Color(0xFFB9C4D3), fontSize = 14.sp, lineHeight = 21.sp
             )
             Spacer(Modifier.height(18.dp))
@@ -136,39 +186,45 @@ private fun OcrSetupScreen(
                 description = "مناسب لقراءة النصوص اللاتينية بسرعة. يعتمد على Google Play services وقد يحتاج تنزيل النموذج أول مرة.",
                 selected = selectedEngine.value == OcrEngineId.ML_KIT.name,
                 enabled = true,
-                onClick = { selectedEngine.value = OcrEngineId.ML_KIT.name }
+                onClick = {
+                    selectedEngine.value = OcrEngineId.ML_KIT.name
+                    onEngineSelected(OcrEngineId.ML_KIT.name)
+                }
             )
             Spacer(Modifier.height(10.dp))
             EngineChoice(
                 title = "Tesseract OCR 5",
-                description = "محرك محلي يعمل دون إنترنت بعد تثبيت ملفات اللغة العربية أو الإنجليزية.",
+                description = "محرك محلي يدعم العربية والإنجليزية بعد تثبيت ملفات اللغة داخل التطبيق.",
                 selected = selectedEngine.value == OcrEngineId.TESSERACT.name,
                 enabled = true,
-                onClick = { selectedEngine.value = OcrEngineId.TESSERACT.name }
+                onClick = {
+                    selectedEngine.value = OcrEngineId.TESSERACT.name
+                    onEngineSelected(OcrEngineId.TESSERACT.name)
+                }
             )
             Spacer(Modifier.height(10.dp))
             EngineChoice(
                 title = "PaddleOCR",
-                description = "مخطط لإضافته بعد تجهيز نماذج Android واختبار الأداء والحجم.",
+                description = "مخطط لإضافته بعد تجهيز نماذج Android واختبار الأداء والحجم؛ غير متاح للاختيار حالياً.",
                 selected = false,
                 enabled = false,
                 onClick = {}
             )
 
             Spacer(Modifier.height(24.dp))
-            Text("التقاط الشاشة", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text("التقاط الشاشة وقراءة النص", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             Text(
-                "Android سيطلب موافقتك قبل مشاركة الشاشة. يمكنك إيقاف الالتقاط من هنا أو من إشعار التطبيق.",
+                "Android سيطلب موافقتك قبل مشاركة الشاشة. تتم معالجة إطار واحد في كل مرة لتقليل استهلاك المعالج.",
                 color = Color(0xFFB9C4D3), fontSize = 13.sp, lineHeight = 19.sp
             )
             Spacer(Modifier.height(10.dp))
             Text(captureStatus, color = Color(0xFF00D9A5), fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
             Button(
-                onClick = onStartCapture,
+                onClick = { onStartCapture(selectedEngine.value) },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF123D38))
-            ) { Text("السماح بالتقاط الشاشة") }
+            ) { Text("السماح بالتقاط الشاشة وبدء OCR") }
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = onStopCapture,
@@ -176,9 +232,20 @@ private fun OcrSetupScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4A2630))
             ) { Text("إيقاف التقاط الشاشة") }
 
+            Spacer(Modifier.height(20.dp))
+            Text(ocrStatus, color = Color(0xFF4DE1FF), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                recognizedText,
+                color = Color.White,
+                fontSize = 14.sp,
+                lineHeight = 21.sp,
+                modifier = Modifier.fillMaxWidth().padding(12.dp)
+            )
+
             Spacer(Modifier.height(18.dp))
             Text(
-                "المرحلة الحالية: اختيار OCR وخدمة التقاط الشاشة قيد التطوير. لم يتم توصيل إطارات الشاشة بمحرك OCR أو نافذة الترجمة بعد.",
+                "ملاحظة: هذه المرحلة تستخرج النص من الشاشة فقط. الترجمة الفعلية والنافذة العائمة وتحديد منطقة القراءة لم تُدمج بعد.",
                 color = Color(0xFF8793A5), fontSize = 12.sp, lineHeight = 18.sp
             )
         }
