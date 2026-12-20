@@ -95,6 +95,9 @@ class MainActivity : ComponentActivity() {
                     onLanguageSelected = { language ->
                         preferences.edit().putString(ScreenCaptureService.KEY_LANGUAGE, language).apply()
                     },
+                    onRegionSelected = { center ->
+                        preferences.edit().putBoolean(ScreenCaptureService.KEY_CENTER_REGION, center).apply()
+                    },
                     onStartCapture = { engine -> requestScreenCapture(engine) },
                     onStopCapture = { stopScreenCapture() }
                 )
@@ -186,17 +189,20 @@ private fun FlafyoAndroidTheme(content: @Composable () -> Unit) {
 private fun OcrSetupScreen(
     initialEngine: String,
     initialLanguage: String,
+    initialCenterRegion: Boolean,
     captureStatus: String,
     ocrStatus: String,
     recognizedText: String,
     translatedText: String,
     onEngineSelected: (String) -> Unit,
     onLanguageSelected: (String) -> Unit,
+    onRegionSelected: (Boolean) -> Unit,
     onStartCapture: (String) -> Unit,
     onStopCapture: () -> Unit
 ) {
     val selectedEngine = rememberSaveable { mutableStateOf(initialEngine) }
-    val selectedLanguage = rememberSaveable { mutableStateOf(initialLanguage) }\n    val centerOnly = rememberSaveable { mutableStateOf(initialCenterRegion) }
+    val selectedLanguage = rememberSaveable { mutableStateOf(initialLanguage) }
+    val centerOnly = rememberSaveable { mutableStateOf(initialCenterRegion) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080B12)) {
         Column(
@@ -349,7 +355,7 @@ private fun OcrSetupScreen(
 
             Spacer(Modifier.height(18.dp))
             Text(
-                "الترجمة تستخدم نموذج ML Kit يتم تنزيله عند أول تشغيل، وبعدها تعمل على الجهاز. يلزم اتصال بالإنترنت لتنزيل النموذج أول مرة. تحديد منطقة القراءة ما زال قيد التطوير.",
+                "الترجمة تستخدم نموذج ML Kit يتم تنزيله عند أول تشغيل. منطقة OCR قابلة للتبديل بين الشاشة كاملة ومنتصف الشاشة.",
                 color = Color(0xFF8793A5), fontSize = 12.sp, lineHeight = 18.sp
             )
         }
