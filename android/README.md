@@ -20,13 +20,13 @@ The Android OCR layer now has a common engine interface and two integrated provi
 
 **PaddleOCR is listed as a future third provider, not active or selectable yet.** It will only be enabled after Android model packaging, runtime compatibility, and device performance are verified.
 
-The current screen provides engine selection. The OCR providers are wired at code level, but the complete capture-to-OCR user flow and model/language download manager are not finished. Do not treat OCR as fully verified until CI builds successfully and image-based tests pass on Android devices.
+The current screen provides engine selection. The OCR providers are wired at code level. A checksum-verified Tesseract language-pack installer is present; callers must supply a pinned SHA-256 and expected byte size before a pack can be installed. A user-consented MediaProjection foreground service and start/stop controls are also present. The service currently acquires and closes frames safely; it does not yet pass frames into OCR. Do not treat OCR capture or live translation as complete until that pipeline is implemented and image-based tests pass on Android devices.
 
 ## Still to implement
 
-- MediaProjection consent flow and foreground capture service.
+- Connect MediaProjection frames to the selected OCR engine with throttling and lifecycle-safe processing.
 - Region selection and continuous frame processing.
-- Download, checksum, pause/resume, and deletion for Tesseract language packs.
+- Ship pinned Arabic/English Tesseract pack metadata and add pause/resume for large language downloads.
 - ML Kit model availability/download status and graceful fallback.
 - PaddleOCR Android provider and downloadable model pack.
 - Floating translation overlay that does not block game touch input.
