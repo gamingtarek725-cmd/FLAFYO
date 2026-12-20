@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
     private val recognizedText = mutableStateOf("النص المستخرج من الشاشة سيظهر هنا بعد بدء الالتقاط.")
     private val translatedText = mutableStateOf("الترجمة العربية ستظهر هنا بعد تجهيز نموذج الترجمة.")
     private val ocrStatus = mutableStateOf("في انتظار إطار الشاشة الأول")
+    private val centerRegion = mutableStateOf(false)
 
     private val ocrReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -83,6 +84,7 @@ class MainActivity : ComponentActivity() {
                 OcrSetupScreen(
                     initialEngine = initialEngine,
                     initialLanguage = initialLanguage,
+                    initialCenterRegion = preferences.getBoolean(ScreenCaptureService.KEY_CENTER_REGION, false),
                     captureStatus = captureStatus.value,
                     ocrStatus = ocrStatus.value,
                     recognizedText = recognizedText.value,
@@ -194,7 +196,7 @@ private fun OcrSetupScreen(
     onStopCapture: () -> Unit
 ) {
     val selectedEngine = rememberSaveable { mutableStateOf(initialEngine) }
-    val selectedLanguage = rememberSaveable { mutableStateOf(initialLanguage) }
+    val selectedLanguage = rememberSaveable { mutableStateOf(initialLanguage) }\n    val centerOnly = rememberSaveable { mutableStateOf(initialCenterRegion) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080B12)) {
         Column(
@@ -275,9 +277,38 @@ private fun OcrSetupScreen(
             )
 
             Spacer(Modifier.height(24.dp))
+            Text("منطقة قراءة النص OCR", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "اختار قراءة الشاشة كاملة أو التركيز على منتصف الشاشة لتقليل النصوص غير المهمة.",
+                color = Color(0xFFB9C4D3), fontSize = 13.sp, lineHeight = 19.sp
+            )
+            Spacer(Modifier.height(8.dp))
+            EngineChoice(
+                title = "الشاشة كاملة",
+                description = "قراءة كل مساحة اللعبة.",
+                selected = !centerOnly.value,
+                enabled = true,
+                onClick = {
+                    centerOnly.value = false
+                    onRegionSelected(false)
+                }
+            )
+            Spacer(Modifier.height(8.dp))
+            EngineChoice(
+                title = "منتصف الشاشة",
+                description = "قراءة المنطقة الوسطى فقط (نصف العرض ونصف الارتفاع).",
+                selected = centerOnly.value,
+                enabled = true,
+                onClick = {
+                    centerOnly.value = true
+                    onRegionSelected(true)
+                }
+            )
+            Spacer(Modifier.height(20.dp))
             Text("التقاط الشاشة وقراءة النص", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             Text(
-                "Android سيطلب موافقتك قبل مشاركة الشاشة. تتم معالجة إطار واحد في كل مرة لتقليل استهلاك المعالج.",
+                "Android سيطلب موافقتك قبل مشاركة الشاشة. تتم معالجة إطار واحد في كل مرة لتقليل استهلاك المعالج. منطقة القراءة المختارة تطبق قبل OCR.",
                 color = Color(0xFFB9C4D3), fontSize = 13.sp, lineHeight = 19.sp
             )
             Spacer(Modifier.height(10.dp))
