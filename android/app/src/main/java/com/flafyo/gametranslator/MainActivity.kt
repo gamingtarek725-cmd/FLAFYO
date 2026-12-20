@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.projection.MediaProjectionManager
+import android.net.Uri
+import android.provider.Settings
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -94,14 +96,35 @@ class MainActivity : ComponentActivity() {
             .edit()
             .putString(ScreenCaptureService.KEY_ENGINE, engine)
             .apply()
+        if (!Settings.canDrawOverlays(this)) {
+            captureStatus.value = "اسمح بظهور النافذة العائمة ثم ارجع للتطبيق"
+            @Suppress("DEPRECATION")
+            startActivityForResult(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+                REQUEST_OVERLAY
+            )
+            return
+        }
+        requestProjectionPermission()
+    }
+
+    private fun requestProjectionPermission() {
         val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         @Suppress("DEPRECATION")
         startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_CAPTURE)
     }
 
-    @Deprecated("Uses the platform MediaProjection consent activity")
+    @Deprecated("Uses platform permission activities")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_OVERLAY) {
+            if (Settings.canDrawOverlays(this)) {
+                requestProjectionPermission()
+            } else {
+                captureStatus.value = "لم يتم منح إذن النافذة العائمة"
+            }
+            return
+        }
         if (requestCode != REQUEST_CAPTURE) return
         if (resultCode != Activity.RESULT_OK || data == null) {
             captureStatus.value = "تم إلغاء إذن التقاط الشاشة"
@@ -114,7 +137,7 @@ class MainActivity : ComponentActivity() {
             putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
         }
         ContextCompat.startForegroundService(this, serviceIntent)
-        captureStatus.value = "جلسة التقاط الشاشة نشطة — قراءة النص كل فترة قصيرة"
+        captureStatus.value = "التقاط الشاشة نشط — نافذة OCR عائمة أعلى الشاشة"
     }
 
     private fun stopScreenCapture() {
@@ -131,6 +154,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val REQUEST_CAPTURE = 4108
+        private const val REQUEST_OVERLAY = 4109
     }
 }
 
@@ -245,7 +269,7 @@ private fun OcrSetupScreen(
 
             Spacer(Modifier.height(18.dp))
             Text(
-                "ملاحظة: هذه المرحلة تستخرج النص من الشاشة فقط. الترجمة الفعلية والنافذة العائمة وتحديد منطقة القراءة لم تُدمج بعد.",
+                "النافذة العائمة تعرض النص المستخرج فقط في هذه المرحلة؛ الترجمة الفعلية وتحديد منطقة القراءة ما زالا قيد التطوير.",
                 color = Color(0xFF8793A5), fontSize = 12.sp, lineHeight = 18.sp
             )
         }
