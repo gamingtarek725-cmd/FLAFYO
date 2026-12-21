@@ -116,7 +116,7 @@ class ScreenCaptureService : Service() {
                 null
             }
         ocrScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        offlineTranslator = OfflineTranslator()
+        offlineTranslator = OfflineTranslator(applicationContext)
         lastTranslationSource = ""
         showOcrOverlay()
 
