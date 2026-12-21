@@ -5,7 +5,7 @@ namespace Flafyo.Core;
 
 /// <summary>
 /// TEMPORARY translator (needs internet) using the free MyMemory API, so the app works end-to-end today.
-/// It will be replaced by an offline model in a later phase. Texts are cut to 450 chars (API limit).
+/// It is a network fallback; requests are split at Unicode boundaries to stay below the provider byte limit.
 /// </summary>
 public sealed class OnlineTranslator : ITranslator, IDisposable
 {
@@ -34,7 +34,7 @@ public sealed class OnlineTranslator : ITranslator, IDisposable
         return string.Join(" ", translated.Where(part => !string.IsNullOrWhiteSpace(part)));
     }
 
-    internal static IReadOnlyList<string> SplitUtf8(string text, int maxBytes)
+    public static IReadOnlyList<string> SplitUtf8(string text, int maxBytes)
     {
         if (maxBytes < 4) throw new ArgumentOutOfRangeException(nameof(maxBytes));
         var chunks = new List<string>();
