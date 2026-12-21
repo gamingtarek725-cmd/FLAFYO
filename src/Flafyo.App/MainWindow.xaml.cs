@@ -644,7 +644,7 @@ public partial class MainWindow : Window
         MadladButton.IsEnabled = false;
         LightRemoveButton.Visibility = light ? Visibility.Visible : Visibility.Collapsed;
         HeavyRemoveButton.Visibility = heavy ? Visibility.Visible : Visibility.Collapsed;
-        bool canRemove = !_downloading && _pipeline == null && _screen == null;
+        bool canRemove = !_downloading && !_startingTranslation && _pipeline == null && _screen == null && _audio == null;
         LightRemoveButton.IsEnabled = canRemove;
         HeavyRemoveButton.IsEnabled = canRemove;
     }
@@ -669,7 +669,7 @@ public partial class MainWindow : Window
 
     private async Task RemovePackAsync(LanguagePack pack, TextBlock status)
     {
-        if (_downloading || _pipeline != null || _screen != null)
+        if (_downloading || _startingTranslation || _pipeline != null || _screen != null || _audio != null)
         {
             status.Text = _settings.UiLanguage == "en"
                 ? "Stop translation before removing a model pack."
