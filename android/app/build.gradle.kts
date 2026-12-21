@@ -12,8 +12,8 @@ android {
         applicationId = "com.flafyo.gametranslator"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-dev"
+        versionCode = 2
+        versionName = "0.2.0-dev"
         // Ship only Android phone ABIs; omit x86 emulator libraries from the installable APK.
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
