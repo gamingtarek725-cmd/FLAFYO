@@ -30,6 +30,7 @@ import androidx.core.app.NotificationCompat
 import com.flafyo.gametranslator.ocr.OcrEngine
 import com.flafyo.gametranslator.ocr.OcrEngineFactory
 import com.flafyo.gametranslator.ocr.OcrEngineId
+import com.flafyo.gametranslator.ocr.MlKitOcrEngine
 import com.flafyo.gametranslator.translation.OfflineTranslator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -501,6 +502,7 @@ class ScreenCaptureService : Service() {
     private fun stopCapture() {
         ocrScope?.cancel()
         ocrScope = null
+        (ocrEngine as? MlKitOcrEngine)?.close()
         ocrEngine = null
         offlineTranslator?.close()
         offlineTranslator = null
