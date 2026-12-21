@@ -1,18 +1,23 @@
 # FLAFYO Global Localization and Monetization Plan
 
-Status: approved product requirements; implementation and acceptance testing are pending.
+Status: partially implemented on the feature branch; release acceptance testing is still pending.
 
 Target branch: `feature/global-localization-monetization`
 Baseline: `feature/translation-tools-and-text-stability` at `1a3d2ea66cce5b0343eb598fd6d90ba3b29a4184`.
 
 ## 1. Global language support
 
-- Keep source language and target language independently selectable.
-- Add automatic source-language detection only for OCR/translation providers that expose reliable detection; allow manual override.
-- Build a language capability registry rather than hard-coding language lists in UI.
+- Implemented: independent, persisted source/target selectors for 12 initial languages (English, Arabic, Spanish, French, German, Italian, Portuguese, Russian, Japanese, Korean, Simplified Chinese, Turkish).
+- Implemented: shared capability catalog maps those languages to NLLB language tokens and Windows OCR locale tags.
+- Implemented: NLLB offline routing for listed pairs when the Heavy pack is installed; the smaller Marian pack remains English → Arabic only; unsupported/offline-unavailable pairs route to the online translator.
+- Implemented: Windows OCR now requests the selected source-language OCR pack and reports a missing requested pack instead of silently using a different language.
+- Implemented: safe removal controls for installed Light and Heavy model packs, disabled while translation is running.
+- Implemented: online request chunking respects the provider's UTF-8 byte limit without cutting Unicode code points.
+- Not implemented: reliable automatic source-language detection. The current MyMemory REST specification requires a concrete language pair and does not document a supported auto-detect source value; do not expose a fake auto-detect selector.
+- Build on the new TranslationLanguageCatalog; use it as the single source for selector entries, engine codes, OCR locale tags, script direction, and future capability expansion.
 - Each language entry must declare support separately for OCR, local/offline translation, online translation, UI localization, and text direction.
 - Show only capabilities that are actually available for the installed engine/provider. Do not imply that every language pair works offline.
-- Add downloadable, versioned language/model packs with disk-size, source, license, checksum, compatibility, and uninstall metadata.
+- Partially implemented: Light and Heavy downloadable model packs with integrity/compatibility checks and uninstall controls. Version/license metadata and broader language-pack manifest management remain to be completed.
 - Preserve game glossary terms and per-game profiles across language changes.
 - Initial language rollout should prioritize common game languages and test each language with real screenshots and translation fixtures before marking it supported.
 - Support broad multilingual text rendering, Unicode, RTL/LTR mixing, punctuation, and fallback fonts.
@@ -21,8 +26,8 @@ Baseline: `feature/translation-tools-and-text-stability` at `1a3d2ea66cce5b0343e
 
 - Add an in-app UI language selector with Arabic and English as the first complete interfaces.
 - Move user-visible strings into resource catalogs; do not duplicate business logic or create two separate application builds.
-- Arabic interface: right-to-left layout and Arabic typography.
-- English interface: left-to-right layout and natural English labels, navigation, dialogs, errors, and onboarding.
+- Arabic interface: right-to-left layout and Arabic typography (existing base UI).
+- English interface: left-to-right shell and PlayStation/language controls are partially localized; full translation of every screen, dialog, error, and onboarding string remains pending.
 - Persist the selected UI language and apply it consistently after restart.
 - Translation source/target language settings must remain independent from the UI language.
 - Add localization tests for missing keys, fallback behavior, RTL/LTR layout, and mixed-script text.
@@ -62,7 +67,17 @@ Baseline: `feature/translation-tools-and-text-stability` at `1a3d2ea66cce5b0343e
 - Select a Windows-compatible rewarded-ad provider only after verifying SDK support, policy compliance, payout eligibility, and real test-ad behavior. If no suitable provider is verified, keep rewarded ads disabled rather than simulating rewards.
 - Select a subscription/payment route only after validating Windows distribution requirements and the user's ability to receive payouts in their jurisdiction.
 
-## 5. Acceptance criteria
+## 5. Current implementation notes
+
+- The initial translation selector currently exposes 12 languages. This is a shortlist for the existing NLLB tokenizer codes and online language codes, not a promise of equal quality for every language pair.
+- Offline NLLB requires the Heavy pack (roughly 0.9 GB as currently estimated by the app). Offline Marian is only English → Arabic.
+- Windows OCR requires the corresponding Windows OCR language capability to be installed. PP-OCRv5 is Latin-oriented; PP-OCRv6 Small remains experimental and needs game-screenshot validation for each script.
+- MyMemory's published request limit is byte-based; the client now splits requests at Unicode scalar boundaries before sending.
+- Automatic source-language detection is deliberately absent until a reliable detector is integrated. The current MyMemory REST API spec requires a language pair; it must not be assumed to support an autodetect source.
+- Model-pack removal is implemented for Light and Heavy, but pack update/version management is not complete.
+- PS Remote Play still relies on a manually selected desktop capture region. Automatic window capture and actual console testing remain pending.
+
+## 6. Acceptance criteria
 
 - Arabic and English UI catalogs cover every visible screen, dialog, notification, and error.
 - Switching UI language does not change source/target translation languages or game profiles.
@@ -73,7 +88,7 @@ Baseline: `feature/translation-tools-and-text-stability` at `1a3d2ea66cce5b0343e
 - No feature is called complete until automated tests and the applicable manual Windows acceptance tests pass.
 - Existing Windows translation reliability, OCR quality settings, profiles, history, and user data must not regress.
 
-## 6. Explicit limitations
+## 7. Explicit limitations
 
 - “Any language in any game” is a product direction, not a blanket compatibility guarantee. OCR accuracy depends on script, font, resolution, effects, and rendering; translation quality depends on model/provider and language pair.
 - Offline language coverage depends on available, legally distributable model packs and the user's hardware/storage.
