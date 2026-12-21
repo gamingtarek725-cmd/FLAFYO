@@ -897,7 +897,8 @@ public partial class MainWindow : Window
             {
                 1 => new RapidOcrEngine(),
                 2 => new RapidOcrEngine(useV6: true),
-                _ => new WindowsOcrEngine("en-US", 2)
+                _ => new WindowsOcrEngine(
+                    TranslationLanguageCatalog.TryGetWindowsOcrTag(_settings.SourceLanguage, out var tag) ? tag : "en-US", 2)
             };
             var window = new TranslationToolsWindow(resolver, ocr, translator as IDisposable) { Owner = this };
             window.Show();
@@ -1012,15 +1013,6 @@ public partial class MainWindow : Window
     private int TextScale() => TextSizeBox.SelectedIndex switch { 0 => 1, 2 => 3, _ => 2 };
 
     // ---- the translator (shared by region mode, screen mode and game files) ----
-    private static readonly IReadOnlyDictionary<string, string> NllbLanguageCodes =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["en"] = "eng_Latn", ["ar"] = "arb_Arab", ["es"] = "spa_Latn",
-            ["fr"] = "fra_Latn", ["de"] = "deu_Latn", ["it"] = "ita_Latn",
-            ["pt"] = "por_Latn", ["ru"] = "rus_Cyrl", ["ja"] = "jpn_Jpan",
-            ["ko"] = "kor_Hang", ["zh-CN"] = "zho_Hans", ["tr"] = "tur_Latn"
-        };
-
     private (TranslationResolver Resolver, ITranslator Translator, string Mode) BuildTranslation(int threads, int beams, Action<string>? onEngine = null)
     {
         string source = string.IsNullOrWhiteSpace(_settings.SourceLanguage) ? "en" : _settings.SourceLanguage;
@@ -1050,8 +1042,8 @@ public partial class MainWindow : Window
         }
 
         // NLLB supports the listed multilingual pairs. The smaller Marian pack is English → Arabic only.
-        if (NllbLanguageCodes.TryGetValue(source, out var nllbSource) &&
-            NllbLanguageCodes.TryGetValue(target, out var nllbTarget) &&
+        if (TranslationLanguageCatalog.TryGetNllbCode(source, out var nllbSource) &&
+            TranslationLanguageCatalog.TryGetNllbCode(target, out var nllbTarget) &&
             LanguagePack.Heavy.IsInstalled() &&
             (source != "en" || target != "ar" || PackBox.SelectedIndex == 1))
         {
@@ -1171,12 +1163,16 @@ public partial class MainWindow : Window
                     int ocrScale = screen
                         ? (_settings.HighAccuracyOcr ? 2 : 1)
                         : TextScale();
-                    var windowsOcr = new WindowsOcrEngine("en-US", ocrScale)
+                    if (!TranslationLanguageCatalog.TryGetWindowsOcrTag(_settings.SourceLanguage, out var ocrLanguageTag))
+                        throw new InvalidOperationException("لغة OCR المحددة غير موجودة في سجل قدرات FLAFYO.");
+                    var windowsOcr = new WindowsOcrEngine(ocrLanguageTag, ocrScale)
                     {
                         EnhancedRecognition = _settings.HighAccuracyOcr
                     };
-                    if (!windowsOcr.IsAvailable)
-                        throw new InvalidOperationException("حزمة OCR الإنجليزية غير مثبتة. أضف English من إعدادات لغة Windows.");
+                    if (!windowsOcr.IsAvailable || !windowsOcr.IsRequestedLanguageAvailable)
+                        throw new InvalidOperationException((_settings.UiLanguage == "en"
+                            ? $"The Windows OCR language pack {ocrLanguageTag} is not installed. Add that language's OCR capability in Windows Settings, or choose another OCR engine."
+                            : $"حزمة OCR الخاصة باللغة {ocrLanguageTag} غير مثبتة في Windows. أضف ميزة OCR لهذه اللغة من إعدادات Windows أو اختر محرك OCR آخر."));
                     if (screen) windowsOcr.AutoInvert = false; // Whole-screen images contain both light and dark text.
                     ocr = windowsOcr;
                 }
