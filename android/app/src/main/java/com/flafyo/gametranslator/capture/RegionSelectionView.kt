@@ -6,13 +6,13 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
 /**
  * Full-screen touch layer used only while the user chooses an OCR region.
- * Coordinates are returned in the overlay's pixel coordinate space.
+ * Coordinates are normalized to 0..10000 so they remain aligned if Android
+ * reports slightly different overlay and MediaProjection dimensions.
  */
 internal class RegionSelectionView(
     context: Context,
@@ -83,10 +83,10 @@ internal class RegionSelectionView(
                 val minimum = 36f * density
                 if (rect.width() >= minimum && rect.height() >= minimum) {
                     onSelected(
-                        rect.left.toInt().coerceIn(0, width - 1),
-                        rect.top.toInt().coerceIn(0, height - 1),
-                        rect.right.toInt().coerceIn(1, width),
-                        rect.bottom.toInt().coerceIn(1, height)
+                        (rect.left / width * 10000f).toInt().coerceIn(0, 9999),
+                        (rect.top / height * 10000f).toInt().coerceIn(0, 9999),
+                        (rect.right / width * 10000f).toInt().coerceIn(1, 10000),
+                        (rect.bottom / height * 10000f).toInt().coerceIn(1, 10000)
                     )
                 } else {
                     invalidate()
