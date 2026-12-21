@@ -1170,11 +1170,12 @@ public partial class MainWindow : Window
             StatusText.Text = "فعّل OCR أو ترجمة الصوت على الأقل.";
             return;
         }
-        if (ocrEnabled && !screen && _settings.PlayStationRemotePlayMode && TryGetRemotePlayClientBounds() is null)
+        if (ocrEnabled && !screen && _settings.PlayStationRemotePlayMode &&
+            TryGetRemotePlayClientBounds() is null && (Region.Width < 20 || Region.Height < 10))
         {
             StatusText.Text = _settings.UiLanguage == "en"
-                ? "Open Sony PS Remote Play, connect your console, and keep its game window visible before starting translation."
-                : "افتح PS Remote Play الرسمي واربط الجهاز واترك نافذة اللعبة ظاهرة قبل بدء الترجمة.";
+                ? "Open Sony PS Remote Play and keep its game window visible, or select a manual desktop region."
+                : "افتح PS Remote Play الرسمي واترك نافذة اللعبة ظاهرة، أو حدد منطقة التقاط يدويًا.";
             return;
         }
         if (ocrEnabled && !screen && !_settings.PlayStationRemotePlayMode && (Region.Width < 20 || Region.Height < 10))
