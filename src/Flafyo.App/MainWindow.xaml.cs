@@ -23,6 +23,11 @@ public partial class MainWindow : Window
     [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint modifiers, uint vk);
     [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
     [DllImport("user32.dll")] private static extern int GetSystemMetrics(int index);
+    [StructLayout(LayoutKind.Sequential)] private struct NativeRect { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll", SetLastError = true)] private static extern bool GetClientRect(IntPtr hwnd, out NativeRect rect);
+    [DllImport("user32.dll", SetLastError = true)] private static extern bool ClientToScreen(IntPtr hwnd, ref System.Drawing.Point point);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hwnd);
 
     private object _regionBox = System.Drawing.Rectangle.Empty;   // boxed so reads/writes are atomic across threads
     private volatile int _intervalMs = 200;
@@ -393,6 +398,42 @@ public partial class MainWindow : Window
 
     private System.Drawing.Rectangle Region => (System.Drawing.Rectangle)Volatile.Read(ref _regionBox);
     private bool ScreenMode => ModeIndexValue == 1;
+
+    /// <summary>
+    /// Tracks the visible client area of Sony's official Remote Play window.
+    /// This follows move/resize changes, but still captures desktop pixels and cannot see an occluded/minimized window.
+    /// </summary>
+    private System.Drawing.Rectangle? TryGetRemotePlayClientBounds()
+    {
+        try
+        {
+            foreach (var process in Process.GetProcessesByName("RemotePlay"))
+            {
+                using (process)
+                {
+                    IntPtr hwnd = process.MainWindowHandle;
+                    if (hwnd == IntPtr.Zero || !IsWindowVisible(hwnd) || IsIconic(hwnd)) continue;
+                    if (!GetClientRect(hwnd, out var rect)) continue;
+
+                    var topLeft = new System.Drawing.Point(rect.Left, rect.Top);
+                    var bottomRight = new System.Drawing.Point(rect.Right, rect.Bottom);
+                    if (!ClientToScreen(hwnd, ref topLeft) || !ClientToScreen(hwnd, ref bottomRight)) continue;
+
+                    var bounds = System.Drawing.Rectangle.FromLTRB(topLeft.X, topLeft.Y, bottomRight.X, bottomRight.Y);
+                    if (bounds.Width >= 160 && bounds.Height >= 90) return bounds;
+                }
+            }
+        }
+        catch (Exception ex) { AppLog.Write("Remote Play client bounds: " + ex.Message); }
+        return null;
+    }
+
+    private System.Drawing.Rectangle CurrentCaptureRegion()
+    {
+        if (_settings.PlayStationRemotePlayMode)
+            return TryGetRemotePlayClientBounds() ?? System.Drawing.Rectangle.Empty;
+        return Region;
+    }
 
     private int ModeIndexValue
     {
@@ -1129,7 +1170,14 @@ public partial class MainWindow : Window
             StatusText.Text = "فعّل OCR أو ترجمة الصوت على الأقل.";
             return;
         }
-        if (ocrEnabled && !screen && (Region.Width < 20 || Region.Height < 10))
+        if (ocrEnabled && !screen && _settings.PlayStationRemotePlayMode && TryGetRemotePlayClientBounds() is null)
+        {
+            StatusText.Text = _settings.UiLanguage == "en"
+                ? "Open Sony PS Remote Play, connect your console, and keep its game window visible before starting translation."
+                : "افتح PS Remote Play الرسمي واربط الجهاز واترك نافذة اللعبة ظاهرة قبل بدء الترجمة.";
+            return;
+        }
+        if (ocrEnabled && !screen && !_settings.PlayStationRemotePlayMode && (Region.Width < 20 || Region.Height < 10))
         {
             StatusText.Text = "اختر منطقة النص أولًا (الزر الأول).";
             return;
@@ -1384,7 +1432,8 @@ public partial class MainWindow : Window
 
     private void StartRegion(IOcrEngine ocr, TranslationResolver resolver)
     {
-        var sink = new WpfRegionOverlaySink(EnsureScreenWindow(), () => Region, () => _settings.Style);
+        Func<System.Drawing.Rectangle> regionProvider = CurrentCaptureRegion;
+        var sink = new WpfRegionOverlaySink(EnsureScreenWindow(), regionProvider, () => _settings.Style);
 
         // wait a little before translating so half-typed lines are not translated on their own
         var options = new PipelineOptions
@@ -1424,7 +1473,7 @@ public partial class MainWindow : Window
         p.Start();
         _pipeline = p;
 
-        _capture = new RegionCaptureWorker(p, _grabber!, () => Region, () => _intervalMs, 1, s => SetStatus(s));
+        _capture = new RegionCaptureWorker(p, _grabber!, regionProvider, () => _intervalMs, 1, s => SetStatus(s));
         _capture.Start();
     }
 
