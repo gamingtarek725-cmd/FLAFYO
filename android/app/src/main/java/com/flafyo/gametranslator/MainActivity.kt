@@ -31,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.flafyo.gametranslator.capture.ScreenCaptureService
 import com.flafyo.gametranslator.ocr.OcrEngineId
+import com.flafyo.gametranslator.translation.GameGlossaryStore
 
 private val FlafyoBg = Color(0xFF080C13)
 private val FlafyoPanel = Color(0xFF111A27)
@@ -64,6 +66,7 @@ class MainActivity : ComponentActivity() {
     private val translatedText = mutableStateOf("الترجمة العربية ستظهر هنا بعد تجهيز نموذج الترجمة.")
     private val ocrStatus = mutableStateOf("في انتظار إطار الشاشة الأول")
     private val translationHistory = mutableStateOf<List<String>>(emptyList())
+    private val userGlossary = mutableStateOf<Map<String, String>>(emptyMap())
 
     private val ocrReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -105,6 +108,7 @@ class MainActivity : ComponentActivity() {
         ) ?: OcrEngineId.ML_KIT.name
         val initialLanguage = preferences.getString(ScreenCaptureService.KEY_LANGUAGE, "eng") ?: "eng"
         translationHistory.value = TranslationHistoryStore.load(this)
+        userGlossary.value = GameGlossaryStore.load(this)
 
         setContent {
             FlafyoAndroidTheme {
@@ -118,6 +122,11 @@ class MainActivity : ComponentActivity() {
                     recognizedText = recognizedText.value,
                     translatedText = translatedText.value,
                     translationHistory = translationHistory.value,
+                    initialUserGlossary = userGlossary.value,
+                    onSaveUserGlossary = { entries ->
+                        GameGlossaryStore.save(this, entries)
+                        userGlossary.value = GameGlossaryStore.load(this)
+                    },
                     onClearHistory = {
                         TranslationHistoryStore.clear(this)
                         translationHistory.value = emptyList()
@@ -238,6 +247,8 @@ private fun OcrSetupScreen(
     recognizedText: String,
     translatedText: String,
     translationHistory: List<String>,
+    initialUserGlossary: Map<String, String>,
+    onSaveUserGlossary: (Map<String, String>) -> Unit,
     onClearHistory: () -> Unit,
     onEngineSelected: (String) -> Unit,
     onLanguageSelected: (String) -> Unit,
@@ -250,6 +261,9 @@ private fun OcrSetupScreen(
     val selectedLanguage = rememberSaveable { mutableStateOf(initialLanguage) }
     val centerOnly = rememberSaveable { mutableStateOf(initialCenterRegion) }
     val freeformOnly = rememberSaveable { mutableStateOf(initialFreeformRegion) }
+    val editableGlossary = androidx.compose.runtime.remember { mutableStateOf(initialUserGlossary) }
+    val glossarySource = rememberSaveable { mutableStateOf("") }
+    val glossaryTarget = rememberSaveable { mutableStateOf("") }
 
     Surface(modifier = Modifier.fillMaxSize(), color = FlafyoBg) {
         Column(
@@ -424,6 +438,48 @@ private fun OcrSetupScreen(
                 )
             }
 
+            SectionHeading("قاموس اللعبة الخاص بك", "أضف ترجمة ثابتة للمصطلحات التي تريدها — تُحفظ على الجهاز")
+            Surface(color = FlafyoPanel, shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, FlafyoStroke), modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    OutlinedTextField(value = glossarySource.value, onValueChange = { glossarySource.value = it }, label = { Text("النص الأصلي بالإنجليزية") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(value = glossaryTarget.value, onValueChange = { glossaryTarget.value = it }, label = { Text("الترجمة العربية") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Button(
+                        onClick = {
+                            val source = glossarySource.value.trim().lowercase().replace(Regex("\\s+"), " ")
+                            val target = glossaryTarget.value.trim()
+                            if (source.isNotBlank() && target.isNotBlank()) {
+                                val updated = editableGlossary.value.toMutableMap().apply { put(source, target) }.toMap()
+                                editableGlossary.value = updated
+                                onSaveUserGlossary(updated)
+                                glossarySource.value = ""
+                                glossaryTarget.value = ""
+                            }
+                        },
+                        enabled = glossarySource.value.isNotBlank() && glossaryTarget.value.isNotBlank() && (editableGlossary.value.size < 300 || editableGlossary.value.containsKey(glossarySource.value.trim().lowercase())),
+                        modifier = Modifier.fillMaxWidth().height(44.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = FlafyoMint, contentColor = FlafyoBg)
+                    ) { Text("حفظ المصطلح", fontWeight = FontWeight.Bold) }
+                    Text("المصطلحات المضافة: ${editableGlossary.value.size}/300", color = FlafyoMuted, fontSize = 11.sp)
+                    editableGlossary.value.toSortedMap().forEach { (source, target) ->
+                        Surface(color = FlafyoPanelAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("حذف", color = Color(0xFFFF8A9A), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
+                                    val updated = editableGlossary.value.toMutableMap().apply { remove(source) }.toMap()
+                                    editableGlossary.value = updated
+                                    onSaveUserGlossary(updated)
+                                }.padding(6.dp))
+                                Spacer(Modifier.weight(1f))
+                                Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(4f)) {
+                                    Text(source, color = FlafyoText, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                                    Text(target, color = FlafyoMint, fontSize = 12.sp, textAlign = TextAlign.End)
+                                }
+                                Text("تعديل", color = FlafyoCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { glossarySource.value = source; glossaryTarget.value = target }.padding(6.dp))
+                            }
+                        }
+                    }
+                }
+            }
             SectionHeading("الترجمة المباشرة", "اسمح بأذونات Android لبدء مشاركة الشاشة")
             Text(captureStatus, color = FlafyoMint, fontSize = 12.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
             Button(
