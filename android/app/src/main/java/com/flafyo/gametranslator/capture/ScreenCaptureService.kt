@@ -129,6 +129,7 @@ class ScreenCaptureService : Service() {
         @Suppress("DEPRECATION")
         (getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
 
+        migrateRegionCoordinates(prefs, metrics.widthPixels, metrics.heightPixels)
         if (prefs.getBoolean(KEY_FREEFORM_REGION, false)) {
             showRegionSelector()
         }
@@ -343,6 +344,32 @@ class ScreenCaptureService : Service() {
         return changedSamples >= 4 || meanDifference >= 3.5
     }
 
+    /**
+     * Earlier development builds stored freeform bounds as raw overlay pixels.
+     * Convert those once to normalized coordinates so app updates do not turn
+     * a previously selected region into a tiny or misplaced crop.
+     */
+    private fun migrateRegionCoordinates(prefs: android.content.SharedPreferences, frameWidth: Int, frameHeight: Int) {
+        if (prefs.getInt(KEY_REGION_COORDINATE_VERSION, 0) >= 1) return
+        if (prefs.contains(KEY_REGION_LEFT) && prefs.contains(KEY_REGION_TOP) &&
+            prefs.contains(KEY_REGION_RIGHT) && prefs.contains(KEY_REGION_BOTTOM)
+        ) {
+            val oldLeft = prefs.getInt(KEY_REGION_LEFT, 0).coerceIn(0, frameWidth - 1)
+            val oldTop = prefs.getInt(KEY_REGION_TOP, 0).coerceIn(0, frameHeight - 1)
+            val oldRight = prefs.getInt(KEY_REGION_RIGHT, frameWidth).coerceIn(oldLeft + 1, frameWidth)
+            val oldBottom = prefs.getInt(KEY_REGION_BOTTOM, frameHeight).coerceIn(oldTop + 1, frameHeight)
+            prefs.edit()
+                .putInt(KEY_REGION_LEFT, oldLeft * 10000 / frameWidth)
+                .putInt(KEY_REGION_TOP, oldTop * 10000 / frameHeight)
+                .putInt(KEY_REGION_RIGHT, (oldRight * 10000 / frameWidth).coerceIn(1, 10000))
+                .putInt(KEY_REGION_BOTTOM, (oldBottom * 10000 / frameHeight).coerceIn(1, 10000))
+                .putInt(KEY_REGION_COORDINATE_VERSION, 1)
+                .apply()
+        } else {
+            prefs.edit().putInt(KEY_REGION_COORDINATE_VERSION, 1).apply()
+        }
+    }
+
     private fun showRegionSelector() {
         if (!android.provider.Settings.canDrawOverlays(this)) return
         selectingRegion = true
@@ -353,6 +380,7 @@ class ScreenCaptureService : Service() {
                 .putInt(KEY_REGION_TOP, top)
                 .putInt(KEY_REGION_RIGHT, right)
                 .putInt(KEY_REGION_BOTTOM, bottom)
+                .putInt(KEY_REGION_COORDINATE_VERSION, 1)
                 .apply()
             selectingRegion = false
             removeRegionSelector()
@@ -537,6 +565,7 @@ class ScreenCaptureService : Service() {
         const val KEY_REGION_TOP = "ocr_region_top"
         const val KEY_REGION_RIGHT = "ocr_region_right"
         const val KEY_REGION_BOTTOM = "ocr_region_bottom"
+        const val KEY_REGION_COORDINATE_VERSION = "ocr_region_coordinate_version"
         private const val OCR_INTERVAL_MS = 900L
         private const val CHANNEL_ID = "flafyo_screen_capture"
         private const val NOTIFICATION_ID = 4107
