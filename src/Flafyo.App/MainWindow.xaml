@@ -189,35 +189,9 @@
                     <StackPanel>
                       <TextBlock Text="مصادر الترجمة" FontWeight="Bold" Foreground="#F3F5F8" Margin="0,0,0,8"/>
                       <TextBlock x:Name="SourceLanguageLabel" Text="لغة النص الأصلي" Foreground="#9AA4BD" FontSize="11" Margin="0,4,0,5"/>
-                      <ComboBox x:Name="SourceLanguageBox" SelectedValuePath="Tag" SelectionChanged="TranslationLanguage_Changed" Margin="0,0,0,9">
-                        <ComboBoxItem Content="English" Tag="en"/>
-                        <ComboBoxItem Content="العربية" Tag="ar"/>
-                        <ComboBoxItem Content="Español" Tag="es"/>
-                        <ComboBoxItem Content="Français" Tag="fr"/>
-                        <ComboBoxItem Content="Deutsch" Tag="de"/>
-                        <ComboBoxItem Content="Italiano" Tag="it"/>
-                        <ComboBoxItem Content="Português" Tag="pt"/>
-                        <ComboBoxItem Content="Русский" Tag="ru"/>
-                        <ComboBoxItem Content="日本語" Tag="ja"/>
-                        <ComboBoxItem Content="한국어" Tag="ko"/>
-                        <ComboBoxItem Content="中文 (简体)" Tag="zh-CN"/>
-                        <ComboBoxItem Content="Türkçe" Tag="tr"/>
-                      </ComboBox>
+                      <ComboBox x:Name="SourceLanguageBox" DisplayMemberPath="DisplayName" SelectedValuePath="Code" SelectionChanged="TranslationLanguage_Changed" Margin="0,0,0,9"/>
                       <TextBlock x:Name="TargetLanguageLabel" Text="لغة الترجمة" Foreground="#9AA4BD" FontSize="11" Margin="0,0,0,5"/>
-                      <ComboBox x:Name="TargetLanguageBox" SelectedValuePath="Tag" SelectionChanged="TranslationLanguage_Changed" Margin="0,0,0,8">
-                        <ComboBoxItem Content="العربية" Tag="ar"/>
-                        <ComboBoxItem Content="English" Tag="en"/>
-                        <ComboBoxItem Content="Español" Tag="es"/>
-                        <ComboBoxItem Content="Français" Tag="fr"/>
-                        <ComboBoxItem Content="Deutsch" Tag="de"/>
-                        <ComboBoxItem Content="Italiano" Tag="it"/>
-                        <ComboBoxItem Content="Português" Tag="pt"/>
-                        <ComboBoxItem Content="Русский" Tag="ru"/>
-                        <ComboBoxItem Content="日本語" Tag="ja"/>
-                        <ComboBoxItem Content="한국어" Tag="ko"/>
-                        <ComboBoxItem Content="中文 (简体)" Tag="zh-CN"/>
-                        <ComboBoxItem Content="Türkçe" Tag="tr"/>
-                      </ComboBox>
+                      <ComboBox x:Name="TargetLanguageBox" DisplayMemberPath="DisplayName" SelectedValuePath="Code" SelectionChanged="TranslationLanguage_Changed" Margin="0,0,0,8"/>
                       <TextBlock x:Name="LanguageSupportNote" Text="حزمة الترجمة الخفيفة تعمل للإنجليزية ← العربية. نموذج NLLB يدعم أزواج لغات إضافية عند تنزيله. الترجمة عبر الإنترنت تستخدم خدمة خارجية." Foreground="#9AA4BD" FontSize="10" Margin="0,0,0,9" TextWrapping="Wrap"/>
                       <TextBlock Text="محرك قراءة النصوص (OCR)" Foreground="#9AA4BD" FontSize="11" Margin="0,4,0,5"/>
                       <ComboBox x:Name="OcrEngineBox" SelectedIndex="0" SelectionChanged="OcrEngine_Changed" Margin="0,0,0,10">
