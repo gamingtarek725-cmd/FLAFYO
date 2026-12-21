@@ -174,6 +174,11 @@ public partial class MainWindow : Window
             DashboardNavButton.HorizontalContentAlignment = english ? HorizontalAlignment.Left : HorizontalAlignment.Right;
             LiveNavButton.HorizontalContentAlignment = english ? HorizontalAlignment.Left : HorizontalAlignment.Right;
             ToolsNavButton.HorizontalContentAlignment = english ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            SourceLanguageLabel.Text = english ? "Source language" : "لغة النص الأصلي";
+            TargetLanguageLabel.Text = english ? "Translation language" : "لغة الترجمة";
+            LanguageSupportNote.Text = english
+                ? "The small offline pack supports English → Arabic. The NLLB pack supports the listed multilingual pairs when installed. Other pairs use the online translation service."
+                : "حزمة الترجمة الخفيفة تدعم الإنجليزية ← العربية. حزمة NLLB تدعم أزواج اللغات المعروضة عند تنزيلها. الأزواج الأخرى تستخدم خدمة الترجمة عبر الإنترنت.";
             PlayStationTitle.Text = english ? "PlayStation 4 & PlayStation 5 game translation" : "ترجمة ألعاب PlayStation 4 وPlayStation 5";
             PlayStationDescription.Text = english ? "Display your game on this PC using the official PS Remote Play app, then let FLAFYO read and translate text from the game image." : "اعرض لعبتك على الكمبيوتر باستخدام تطبيق PS Remote Play الرسمي، ثم دع FLAFYO يقرأ النصوص من صورة اللعبة ويترجمها.";
             PlayStationGuideButton.Content = english ? "Official PS Remote Play setup" : "إعداد PS Remote Play الرسمي";
@@ -329,6 +334,12 @@ public partial class MainWindow : Window
         AudioEnabledBox.IsChecked = _settings.AudioTranslation;
         HighAccuracyOcrBox.IsChecked = _settings.HighAccuracyOcr;
         OcrEngineBox.SelectedIndex = Math.Clamp(_settings.OcrEngineIndex, 0, 2);
+        SourceLanguageBox.SelectedValue = _settings.SourceLanguage;
+        if (SourceLanguageBox.SelectedValue == null) SourceLanguageBox.SelectedValue = "en";
+        TargetLanguageBox.SelectedValue = _settings.TargetLanguage;
+        if (TargetLanguageBox.SelectedValue == null) TargetLanguageBox.SelectedValue = "ar";
+        _settings.SourceLanguage = (string)SourceLanguageBox.SelectedValue;
+        _settings.TargetLanguage = (string)TargetLanguageBox.SelectedValue;
         MasculineBox.IsChecked = _settings.Masculine;
         PreciseBox.IsChecked = _settings.Precise;
         TranslateBrandsBox.IsChecked = _settings.TranslateBrands;
@@ -965,8 +976,34 @@ public partial class MainWindow : Window
     private int TextScale() => TextSizeBox.SelectedIndex switch { 0 => 1, 2 => 3, _ => 2 };
 
     // ---- the translator (shared by region mode, screen mode and game files) ----
+    private static readonly IReadOnlyDictionary<string, string> NllbLanguageCodes =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en"] = "eng_Latn", ["ar"] = "arb_Arab", ["es"] = "spa_Latn",
+            ["fr"] = "fra_Latn", ["de"] = "deu_Latn", ["it"] = "ita_Latn",
+            ["pt"] = "por_Latn", ["ru"] = "rus_Cyrl", ["ja"] = "jpn_Jpan",
+            ["ko"] = "kor_Hang", ["zh-CN"] = "zho_Hans", ["tr"] = "tur_Latn"
+        };
+
     private (TranslationResolver Resolver, ITranslator Translator, string Mode) BuildTranslation(int threads, int beams, Action<string>? onEngine = null)
     {
+        string source = string.IsNullOrWhiteSpace(_settings.SourceLanguage) ? "en" : _settings.SourceLanguage;
+        string target = string.IsNullOrWhiteSpace(_settings.TargetLanguage) ? "ar" : _settings.TargetLanguage;
+
+        if (string.Equals(source, target, StringComparison.OrdinalIgnoreCase))
+        {
+            source = "en";
+            target = "ar";
+            _settings.SourceLanguage = source;
+            _settings.TargetLanguage = target;
+            SourceLanguageBox.SelectedValue = source;
+            TargetLanguageBox.SelectedValue = target;
+            _settings.Save();
+            SetStatus(_settings.UiLanguage == "en"
+                ? "Source and target languages must be different. English → Arabic was selected."
+                : "يجب اختيار لغتين مختلفتين. تم اختيار الإنجليزية ← العربية.");
+        }
+
         if (_settings.UseAiApi && _settings.AiApiKey.Length > 0 && _settings.AiModel.Length > 0)
         {
             var provider = _settings.AiProviderIndex == 1 ? AiProvider.Anthropic : AiProvider.OpenAiCompatible;
@@ -976,41 +1013,59 @@ public partial class MainWindow : Window
             return BuildWithInner(apiTranslator, "عن طريق حسابك");
         }
 
-        // Preferred pack → next installed offline pack → temporary online fallback.
-        var ordered = PackBox.SelectedIndex switch
+        // NLLB supports the listed multilingual pairs. The smaller Marian pack is English → Arabic only.
+        if (NllbLanguageCodes.TryGetValue(source, out var nllbSource) &&
+            NllbLanguageCodes.TryGetValue(target, out var nllbTarget) &&
+            LanguagePack.Heavy.IsInstalled() &&
+            (source != "en" || target != "ar" || PackBox.SelectedIndex == 1))
         {
-            1 => new[] { LanguagePack.Heavy, LanguagePack.Light },
-            _ => new[] { LanguagePack.Light, LanguagePack.Heavy }
-        };
-        var installed = ordered.Where(p => p.IsInstalled()).ToArray();
-        var pack = installed.FirstOrDefault();
+            var lazyNllb = new LazyTranslator(
+                () => OnnxNllbTranslator.Load(LanguagePack.Heavy.Dir, threads, nllbSource, nllbTarget),
+                () => new OnlineTranslator(source, target));
+            lazyNllb.EngineReady += (eng, err) =>
+            {
+                ShowEngine(eng, err, LanguagePack.Heavy.ShortName);
+                onEngine?.Invoke(EngineLabel(eng, err, LanguagePack.Heavy.ShortName));
+            };
+            ShowEngine(lazyNllb.Engine, lazyNllb.Error, LanguagePack.Heavy.ShortName);
+            onEngine?.Invoke(EngineLabel(lazyNllb.Engine, lazyNllb.Error, LanguagePack.Heavy.ShortName));
+            return BuildWithInner(lazyNllb, "NLLB — " + source + " → " + target);
+        }
 
-        ITranslator inner; string mode;
-        if (pack != null)
+        if (source == "en" && target == "ar")
         {
-            var backup = installed.Skip(1).FirstOrDefault();
-            var lazy = new LazyTranslator(
-                () => pack.CreateTranslator(threads, beams),
-                () => backup != null ? backup.CreateTranslator(threads, beams) : new OnlineTranslator("en", "ar"));
-            lazy.EngineReady += (eng, err) => { ShowEngine(eng, err, pack.ShortName); onEngine?.Invoke(EngineLabel(eng, err, pack.ShortName)); };
-            ShowEngine(lazy.Engine, lazy.Error, pack.ShortName);
-            onEngine?.Invoke(EngineLabel(lazy.Engine, lazy.Error, pack.ShortName));
-            inner = lazy; mode = "بدون إنترنت — " + pack.ShortName;
+            var ordered = PackBox.SelectedIndex switch
+            {
+                1 => new[] { LanguagePack.Heavy, LanguagePack.Light },
+                _ => new[] { LanguagePack.Light, LanguagePack.Heavy }
+            };
+            var installed = ordered.Where(p => p.IsInstalled()).ToArray();
+            var pack = installed.FirstOrDefault();
+
+            if (pack != null)
+            {
+                var backup = installed.Skip(1).FirstOrDefault();
+                var lazy = new LazyTranslator(
+                    () => pack.CreateTranslator(threads, beams),
+                    () => backup != null ? backup.CreateTranslator(threads, beams) : new OnlineTranslator(source, target));
+                lazy.EngineReady += (eng, err) => { ShowEngine(eng, err, pack.ShortName); onEngine?.Invoke(EngineLabel(eng, err, pack.ShortName)); };
+                ShowEngine(lazy.Engine, lazy.Error, pack.ShortName);
+                onEngine?.Invoke(EngineLabel(lazy.Engine, lazy.Error, pack.ShortName));
+                return BuildWithInner(lazy, "بدون إنترنت — " + pack.ShortName);
+            }
         }
-        else
-        {
-            inner = new OnlineTranslator("en", "ar");
-            ShowEngine("online", null, "");
-            mode = "بالإنترنت (مؤقتًا)";
-        }
-        return BuildWithInner(inner, mode);
+
+        var online = new OnlineTranslator(source, target);
+        ShowEngine("online", null, "");
+        onEngine?.Invoke(EngineLabel("online", null, ""));
+        return BuildWithInner(online, "Online — " + source + " → " + target);
     }
 
     private (TranslationResolver Resolver, ITranslator Translator, string Mode) BuildWithInner(ITranslator inner, string mode)
     {
         // the user's own masculine.txt is added to the built-in list
         try { _masculineMap = ArabicGender.ParseUserFile(File.ReadAllLines(UserData.MasculineFile)); } catch { }
-        var translator = new PostProcessTranslator(inner, s => _masculine ? ArabicGender.MakeMasculine(s, _masculineMap) : s);
+        var translator = new PostProcessTranslator(inner, s => _masculine && _settings.TargetLanguage == "ar" ? ArabicGender.MakeMasculine(s, _masculineMap) : s);
 
         UserData.EnsureTemplates();
         // dictionary priority: the game's own file > the general file > ready glossaries
@@ -1253,6 +1308,24 @@ public partial class MainWindow : Window
         bool ocrEnabled = OcrEnabledBox.IsChecked == true;
         ModeRadios.IsEnabled = ocrEnabled;
         SelectButton.IsEnabled = ocrEnabled && !ScreenMode;
+    }
+
+    private void TranslationLanguage_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_ready) return;
+        if (SourceLanguageBox.SelectedValue is not string source ||
+            TargetLanguageBox.SelectedValue is not string target) return;
+
+        _settings.SourceLanguage = source;
+        _settings.TargetLanguage = target;
+        _settings.Save();
+
+        string message = source == target
+            ? (_settings.UiLanguage == "en" ? "Choose two different languages." : "اختر لغتين مختلفتين.")
+            : (_settings.UiLanguage == "en"
+                ? $"Language pair saved: {source} → {target}. Stop and restart translation to apply it."
+                : $"تم حفظ زوج اللغات: {source} ← {target}. أوقف الترجمة وأعد تشغيلها لتطبيق التغيير.");
+        StatusText.Text = message;
     }
 
     private void OcrEngine_Changed(object sender, SelectionChangedEventArgs e)
