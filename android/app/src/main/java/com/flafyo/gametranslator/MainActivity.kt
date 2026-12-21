@@ -394,7 +394,7 @@ private fun OcrSetupScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 RegionChoice(
                     title = "الشاشة كاملة",
-                    selected = !centerOnly.value,
+                    selected = !centerOnly.value && !freeformOnly.value,
                     modifier = Modifier.weight(1f),
                     onClick = {
                         centerOnly.value = false
