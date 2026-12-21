@@ -1241,21 +1241,40 @@ public partial class MainWindow : Window
 
     private (TranslationResolver Resolver, ITranslator Translator, string Mode) BuildWithInner(ITranslator inner, string mode)
     {
-        // the user's own masculine.txt is added to the built-in list
-        try { _masculineMap = ArabicGender.ParseUserFile(File.ReadAllLines(UserData.MasculineFile)); } catch { }
-        var translator = new PostProcessTranslator(inner, s => _masculine && _settings.TargetLanguage == "ar" ? ArabicGender.MakeMasculine(s, _masculineMap) : s);
+        bool englishToArabic = _settings.SourceLanguage == "en" && _settings.TargetLanguage == "ar";
+
+        // Existing game dictionaries, phrasebook entries, brand mappings and idiom rules are English → Arabic.
+        // Do not accidentally inject those translations into other language pairs.
+        if (englishToArabic)
+        {
+            try { _masculineMap = ArabicGender.ParseUserFile(File.ReadAllLines(UserData.MasculineFile)); } catch { }
+        }
+
+        var translator = new PostProcessTranslator(
+            inner,
+            s => englishToArabic && _masculine ? ArabicGender.MakeMasculine(s, _masculineMap) : s);
 
         UserData.EnsureTemplates();
-        // dictionary priority: the game's own file > the general file > ready glossaries
         var exe = _activeProfile?.ExeName;
-        var dictionary = BuiltInDictionary.Load(UserData.DictionaryFile);
-        if (_settings.TranslateBrands)
-            foreach (var kv in BrandDictionary.Load()) dictionary.TryAdd(kv.Key, kv.Value);
-        foreach (var kv in Glossaries.Load(_settings.Glossaries)) dictionary.TryAdd(kv.Key, kv.Value);
-        if (exe != null) foreach (var kv in BuiltInDictionary.Load(ProfileStore.DictionaryFile(exe))) dictionary[kv.Key] = kv.Value;
-        var idioms = IdiomRewriter.LoadMany(exe != null ? ProfileStore.IdiomsFile(exe) : null, UserData.IdiomsFile);
+        var dictionary = englishToArabic
+            ? BuiltInDictionary.Load(UserData.DictionaryFile)
+            : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        var resolver = new TranslationResolver(translator, new TranslationCache(), dictionary, idioms, Phrasebook.LoadEmbedded());
+        if (englishToArabic && _settings.TranslateBrands)
+            foreach (var kv in BrandDictionary.Load()) dictionary.TryAdd(kv.Key, kv.Value);
+        if (englishToArabic)
+        {
+            foreach (var kv in Glossaries.Load(_settings.Glossaries)) dictionary.TryAdd(kv.Key, kv.Value);
+            if (exe != null)
+                foreach (var kv in BuiltInDictionary.Load(ProfileStore.DictionaryFile(exe))) dictionary[kv.Key] = kv.Value;
+        }
+
+        var idioms = englishToArabic
+            ? IdiomRewriter.LoadMany(exe != null ? ProfileStore.IdiomsFile(exe) : null, UserData.IdiomsFile)
+            : new IdiomRewriter();
+        var phrasebook = englishToArabic ? Phrasebook.LoadEmbedded() : null;
+
+        var resolver = new TranslationResolver(translator, new TranslationCache(), dictionary, idioms, phrasebook);
         return (resolver, translator, mode);
     }
 
