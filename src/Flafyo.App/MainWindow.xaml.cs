@@ -142,6 +142,42 @@ public partial class MainWindow : Window
         WindowState = WindowState.Normal;
     }
 
+
+    private bool _changingUiLanguage;
+
+    private void UiLanguage_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_changingUiLanguage || !IsInitialized) return;
+        var language = UiLanguageBox.SelectedIndex == 1 ? "en" : "ar";
+        ApplyUiLanguage(language);
+        _settings.UiLanguage = language;
+        _settings.Save();
+    }
+
+    private void ApplyUiLanguage(string language)
+    {
+        bool english = language == "en";
+        _changingUiLanguage = true;
+        try
+        {
+            UiLanguageBox.SelectedIndex = english ? 1 : 0;
+            FlowDirection = english ? FlowDirection.LeftToRight : FlowDirection.RightToLeft;
+            WorkspaceLabel.Text = english ? "WORKSPACE" : "مساحة العمل";
+            DashboardNavButton.Content = english ? "⌂   Home" : "⌂   الرئيسية";
+            LiveNavButton.Content = english ? "◉   Live translation" : "◉   الترجمة الفورية";
+            ToolsNavButton.Content = english ? "文   Text, image & document tools" : "文   ترجمة الصور والنصوص والمستندات";
+            ToolsLabel.Text = english ? "TOOLS" : "الأدوات";
+            TopTitleText.Text = english ? "Game Translator" : "مترجم الألعاب";
+            TopSubtitleText.Text = english ? "Real-time translation while you play — one unified workspace" : "ترجمة فورية أثناء اللعب — مساحة عمل موحّدة";
+            CheckUpdatesButton.Content = english ? "Check for updates" : "التحقق من التحديثات";
+            UpdateStatusText.Text = english ? "Version" : "الإصدار";
+            DashboardNavButton.HorizontalContentAlignment = english ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            LiveNavButton.HorizontalContentAlignment = english ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            ToolsNavButton.HorizontalContentAlignment = english ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        }
+        finally { _changingUiLanguage = false; }
+    }
+
     private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyResponsiveLayout();
 
     private void ApplyResponsiveLayout()
@@ -162,6 +198,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        UiLanguageBox.SelectedIndex = _settings.UiLanguage == "en" ? 1 : 0;
+        ApplyUiLanguage(_settings.UiLanguage == "en" ? "en" : "ar");
         InitializeTrayIcon();
         MainTabs.SelectedIndex = 0; // Always open on the dashboard.
         Loaded += (_, _) =>
