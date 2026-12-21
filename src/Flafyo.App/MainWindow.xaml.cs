@@ -334,6 +334,8 @@ public partial class MainWindow : Window
         AudioEnabledBox.IsChecked = _settings.AudioTranslation;
         HighAccuracyOcrBox.IsChecked = _settings.HighAccuracyOcr;
         OcrEngineBox.SelectedIndex = Math.Clamp(_settings.OcrEngineIndex, 0, 2);
+        SourceLanguageBox.ItemsSource = TranslationLanguageCatalog.All;
+        TargetLanguageBox.ItemsSource = TranslationLanguageCatalog.All;
         SourceLanguageBox.SelectedValue = _settings.SourceLanguage;
         if (SourceLanguageBox.SelectedValue == null) SourceLanguageBox.SelectedValue = "en";
         TargetLanguageBox.SelectedValue = _settings.TargetLanguage;
