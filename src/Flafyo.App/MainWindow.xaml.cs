@@ -174,8 +174,88 @@ public partial class MainWindow : Window
             DashboardNavButton.HorizontalContentAlignment = english ? HorizontalAlignment.Left : HorizontalAlignment.Right;
             LiveNavButton.HorizontalContentAlignment = english ? HorizontalAlignment.Left : HorizontalAlignment.Right;
             ToolsNavButton.HorizontalContentAlignment = english ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            PlayStationTitle.Text = english ? "PlayStation 4 & PlayStation 5 game translation" : "ترجمة ألعاب PlayStation 4 وPlayStation 5";
+            PlayStationDescription.Text = english ? "Display your game on this PC using the official PS Remote Play app, then let FLAFYO read and translate text from the game image." : "اعرض لعبتك على الكمبيوتر باستخدام تطبيق PS Remote Play الرسمي، ثم دع FLAFYO يقرأ النصوص من صورة اللعبة ويترجمها.";
+            PlayStationGuideButton.Content = english ? "Official PS Remote Play setup" : "إعداد PS Remote Play الرسمي";
+            PlayStationCheckButton.Content = english ? "Check Remote Play" : "التحقق من Remote Play";
+            PlayStationAreaButton.Content = english ? "Select game area" : "تحديد مساحة اللعبة";
+            PlayStationResetButton.Content = english ? "Exit PlayStation mode" : "إلغاء وضع PlayStation";
+            PlayStationNoteText.Text = english ? "Important: pairing and sign-in happen only in Sony's official app. FLAFYO never asks for PSN credentials. Once the game appears in Remote Play, select its picture area and press Start translation." : "مهم: الربط وتسجيل الدخول يتمان داخل تطبيق Sony الرسمي فقط. FLAFYO لا يطلب بيانات PSN. بعد ظهور اللعبة في Remote Play، حدد منطقة الصورة ثم اضغط «ابدأ الترجمة».";
         }
         finally { _changingUiLanguage = false; }
+    }
+
+
+    private const string PlayStationRemotePlayGuideUrl = "https://www.playstation.com/en-us/support/games/playstation-remote-play-on-pc-and-mac/";
+
+    private void PlayStationGuide_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(PlayStationRemotePlayGuideUrl) { UseShellExecute = true });
+            PlayStationStatusText.Text = _settings.UiLanguage == "en"
+                ? "Open Sony's guide, install PS Remote Play, and connect your PS4 or PS5 there."
+                : "افتح دليل Sony وثبّت PS Remote Play، ثم اربط جهاز PS4 أو PS5 من داخل التطبيق الرسمي.";
+        }
+        catch (Exception ex)
+        {
+            PlayStationStatusText.Text = (_settings.UiLanguage == "en" ? "Could not open the guide: " : "تعذر فتح الدليل: ") + ex.Message;
+        }
+    }
+
+    private void PlayStationCheck_Click(object sender, RoutedEventArgs e)
+    {
+        bool found = false;
+        try
+        {
+            foreach (var process in Process.GetProcessesByName("RemotePlay"))
+            {
+                found = true;
+                process.Dispose();
+            }
+        }
+        catch (Exception ex) { AppLog.Write("Remote Play process check: " + ex.Message); }
+
+        PlayStationStatusText.Text = found
+            ? (_settings.UiLanguage == "en"
+                ? "PS Remote Play appears to be running. Connect your console there, keep the game visible, then select its picture area below."
+                : "يبدو أن PS Remote Play يعمل. اربط جهازك من داخله واترك صورة اللعبة ظاهرة، ثم حدد مساحة اللعبة.")
+            : (_settings.UiLanguage == "en"
+                ? "PS Remote Play was not detected. Open the official app first; you can still select the capture area after the game appears."
+                : "لم يتم العثور على PS Remote Play. افتح التطبيق الرسمي أولًا، ثم حدد مساحة الالتقاط بعد ظهور اللعبة.");
+    }
+
+    private void PlayStationArea_Click(object sender, RoutedEventArgs e)
+    {
+        RegionRadio.IsChecked = true;
+        WindowState = WindowState.Minimized;
+        var selector = new RegionSelectorWindow();
+        bool ok = selector.ShowDialog() == true;
+        RestoreFromTray();
+        if (!ok)
+        {
+            PlayStationStatusText.Text = _settings.UiLanguage == "en"
+                ? "Area selection cancelled. No PlayStation capture area was changed."
+                : "تم إلغاء التحديد. لم يتم تغيير منطقة التقاط PlayStation.";
+            return;
+        }
+
+        SaveSelectedRegion(selector.SelectedRegion);
+        _settings.PlayStationRemotePlayMode = true;
+        _settings.ModeIndex = 0;
+        _settings.Save();
+        PlayStationStatusText.Text = _settings.UiLanguage == "en"
+            ? "PlayStation capture area saved. Keep the Remote Play game visible and press Start translation."
+            : "تم حفظ منطقة التقاط PlayStation. اترك صورة اللعبة ظاهرة في Remote Play ثم اضغط «ابدأ الترجمة».";
+    }
+
+    private void PlayStationReset_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.PlayStationRemotePlayMode = false;
+        _settings.Save();
+        PlayStationStatusText.Text = _settings.UiLanguage == "en"
+            ? "PlayStation mode is off. FLAFYO is back to normal desktop-game capture."
+            : "تم إيقاف وضع PlayStation. عاد FLAFYO إلى التقاط ألعاب الكمبيوتر العادي.";
     }
 
     private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyResponsiveLayout();
