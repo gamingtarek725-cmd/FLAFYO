@@ -268,8 +268,11 @@ private fun OcrSetupScreen(
     onStartCapture: (String) -> Unit,
     onStopCapture: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val selectedEngine = rememberSaveable { mutableStateOf(initialEngine) }
     val selectedLanguage = rememberSaveable { mutableStateOf(initialLanguage) }
+    val profileName = rememberSaveable { mutableStateOf("") }
+    val gameProfiles = androidx.compose.runtime.remember { mutableStateOf(GameProfileStore.load(context)) }
     val centerOnly = rememberSaveable { mutableStateOf(initialCenterRegion) }
     val freeformOnly = rememberSaveable { mutableStateOf(initialFreeformRegion) }
     val editableGlossary = androidx.compose.runtime.remember { mutableStateOf(initialUserGlossary) }
@@ -491,6 +494,73 @@ private fun OcrSetupScreen(
                         onFreeformRegionSelected()
                     }
                 )
+            }
+
+            SectionHeading("ملفات تعريف الألعاب", "احفظ إعدادات OCR والمنطقة لكل لعبة")
+            Surface(color = FlafyoPanel, shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, FlafyoStroke), modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    OutlinedTextField(
+                        value = profileName.value,
+                        onValueChange = { profileName.value = it.take(40) },
+                        label = { Text("اسم اللعبة، مثل PUBG أو Minecraft") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    Button(
+                        onClick = {
+                            val name = profileName.value.trim()
+                            if (name.isNotBlank()) {
+                                gameProfiles.value = GameProfileStore.save(
+                                    context,
+                                    GameProfile(name, selectedEngine.value, selectedLanguage.value, centerOnly.value, freeformOnly.value)
+                                )
+                                profileName.value = ""
+                            }
+                        },
+                        enabled = profileName.value.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth().height(44.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) { Text("حفظ الإعدادات الحالية للعبة") }
+                    if (gameProfiles.value.isEmpty()) {
+                        Text("لم تحفظ أي ملف لعبة بعد.", color = FlafyoMuted, fontSize = 11.sp)
+                    } else {
+                        gameProfiles.value.forEach { profile ->
+                            Surface(color = FlafyoPanelAlt, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        "حذف",
+                                        color = Color(0xFFFF8A9A),
+                                        fontSize = 11.sp,
+                                        modifier = Modifier.clickable {
+                                            gameProfiles.value = GameProfileStore.delete(context, profile.name)
+                                        }.padding(6.dp)
+                                    )
+                                    Spacer(Modifier.weight(1f))
+                                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(1f)) {
+                                        Text(profile.name, color = FlafyoText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                        Text("${profile.ocrLanguage} • ${profile.ocrEngine}", color = FlafyoMuted, fontSize = 10.sp)
+                                    }
+                                    Text(
+                                        "تطبيق",
+                                        color = FlafyoMint,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.clickable {
+                                            selectedEngine.value = profile.ocrEngine
+                                            selectedLanguage.value = profile.ocrLanguage
+                                            centerOnly.value = profile.centerOnly
+                                            freeformOnly.value = profile.freeformRegion
+                                            onEngineSelected(profile.ocrEngine)
+                                            onLanguageSelected(profile.ocrLanguage)
+                                            onRegionSelected(profile.centerOnly)
+                                            if (profile.freeformRegion) onFreeformRegionSelected()
+                                        }.padding(6.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             SectionHeading("أدوات النصوص والصور", "ترجمة نصوص مكتوبة واستخراج النص من الصور")
