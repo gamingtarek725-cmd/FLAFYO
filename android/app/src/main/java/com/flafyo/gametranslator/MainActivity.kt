@@ -115,6 +115,7 @@ class MainActivity : ComponentActivity() {
                 OcrSetupScreen(
                     initialEngine = initialEngine,
                     initialLanguage = initialLanguage,
+                    initialPerformanceMode = preferences.getString(ScreenCaptureService.KEY_PERFORMANCE_MODE, ScreenCaptureService.PERFORMANCE_BALANCED) ?: ScreenCaptureService.PERFORMANCE_BALANCED,
                     initialCenterRegion = preferences.getBoolean(ScreenCaptureService.KEY_CENTER_REGION, false),
                     initialFreeformRegion = preferences.getBoolean(ScreenCaptureService.KEY_FREEFORM_REGION, false),
                     captureStatus = captureStatus.value,
@@ -143,6 +144,9 @@ class MainActivity : ComponentActivity() {
                     },
                     onLanguageSelected = { language ->
                         preferences.edit().putString(ScreenCaptureService.KEY_LANGUAGE, language).apply()
+                    },
+                    onPerformanceModeSelected = { mode ->
+                        preferences.edit().putString(ScreenCaptureService.KEY_PERFORMANCE_MODE, mode).apply()
                     },
                     onRegionSelected = { center ->
                         preferences.edit()
@@ -247,6 +251,7 @@ private fun FlafyoAndroidTheme(content: @Composable () -> Unit) {
 private fun OcrSetupScreen(
     initialEngine: String,
     initialLanguage: String,
+    initialPerformanceMode: String,
     initialCenterRegion: Boolean,
     initialFreeformRegion: Boolean,
     captureStatus: String,
@@ -263,6 +268,7 @@ private fun OcrSetupScreen(
     onToolHistory: (String, String) -> Unit,
     onEngineSelected: (String) -> Unit,
     onLanguageSelected: (String) -> Unit,
+    onPerformanceModeSelected: (String) -> Unit,
     onRegionSelected: (Boolean) -> Unit,
     onFreeformRegionSelected: () -> Unit,
     onStartCapture: (String) -> Unit,
@@ -271,6 +277,7 @@ private fun OcrSetupScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val selectedEngine = rememberSaveable { mutableStateOf(initialEngine) }
     val selectedLanguage = rememberSaveable { mutableStateOf(initialLanguage) }
+    val performanceMode = rememberSaveable { mutableStateOf(initialPerformanceMode) }
     val profileName = rememberSaveable { mutableStateOf("") }
     val gameProfiles = androidx.compose.runtime.remember { mutableStateOf(GameProfileStore.load(context)) }
     val centerOnly = rememberSaveable { mutableStateOf(initialCenterRegion) }
@@ -492,6 +499,37 @@ private fun OcrSetupScreen(
                         centerOnly.value = false
                         freeformOnly.value = true
                         onFreeformRegionSelected()
+                    }
+                )
+            }
+
+            SectionHeading("وضع الأداء", "وازن بين سرعة الترجمة واستهلاك البطارية")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                LanguageChoice(
+                    title = "توفير البطارية",
+                    selected = performanceMode.value == ScreenCaptureService.PERFORMANCE_BATTERY,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        performanceMode.value = ScreenCaptureService.PERFORMANCE_BATTERY
+                        onPerformanceModeSelected(performanceMode.value)
+                    }
+                )
+                LanguageChoice(
+                    title = "متوازن",
+                    selected = performanceMode.value == ScreenCaptureService.PERFORMANCE_BALANCED,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        performanceMode.value = ScreenCaptureService.PERFORMANCE_BALANCED
+                        onPerformanceModeSelected(performanceMode.value)
+                    }
+                )
+                LanguageChoice(
+                    title = "سريع",
+                    selected = performanceMode.value == ScreenCaptureService.PERFORMANCE_FAST,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        performanceMode.value = ScreenCaptureService.PERFORMANCE_FAST
+                        onPerformanceModeSelected(performanceMode.value)
                     }
                 )
             }
