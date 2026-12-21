@@ -70,6 +70,7 @@ public sealed class AppSettings
     public double WindowWidth { get; set; }
     public double WindowHeight { get; set; }
     public string UiLanguage { get; set; } = "ar";
+    public bool PlayStationRemotePlayMode { get; set; }
 
     public static AppSettings Load() => LoadFrom(UserData.SettingsFile);
 
