@@ -130,7 +130,7 @@ class ScreenCaptureService : Service() {
         (getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
 
         if (prefs.getBoolean(KEY_FREEFORM_REGION, false)) {
-            showRegionSelector(metrics.widthPixels, metrics.heightPixels)
+            showRegionSelector()
         }
 
         workerThread = HandlerThread("FlafyoScreenFrames").also { it.start() }
@@ -162,10 +162,16 @@ class ScreenCaptureService : Service() {
                     val cropWidth: Int
                     val cropHeight: Int
                     if (freeform) {
-                        left = prefs.getInt(KEY_REGION_LEFT, 0).coerceIn(0, fullFrame.width - 1)
-                        top = prefs.getInt(KEY_REGION_TOP, 0).coerceIn(0, fullFrame.height - 1)
-                        val right = prefs.getInt(KEY_REGION_RIGHT, fullFrame.width).coerceIn(left + 1, fullFrame.width)
-                        val bottom = prefs.getInt(KEY_REGION_BOTTOM, fullFrame.height).coerceIn(top + 1, fullFrame.height)
+                        // Stored coordinates are normalized to 0..10000 by the
+                        // selector; scale them to the actual MediaProjection frame.
+                        val leftN = prefs.getInt(KEY_REGION_LEFT, 0).coerceIn(0, 9999)
+                        val topN = prefs.getInt(KEY_REGION_TOP, 0).coerceIn(0, 9999)
+                        val rightN = prefs.getInt(KEY_REGION_RIGHT, 10000).coerceIn(leftN + 1, 10000)
+                        val bottomN = prefs.getInt(KEY_REGION_BOTTOM, 10000).coerceIn(topN + 1, 10000)
+                        left = (leftN * fullFrame.width / 10000).coerceIn(0, fullFrame.width - 1)
+                        top = (topN * fullFrame.height / 10000).coerceIn(0, fullFrame.height - 1)
+                        val right = (rightN * fullFrame.width / 10000).coerceIn(left + 1, fullFrame.width)
+                        val bottom = (bottomN * fullFrame.height / 10000).coerceIn(top + 1, fullFrame.height)
                         cropWidth = right - left
                         cropHeight = bottom - top
                     } else if (centerOnly) {
@@ -337,7 +343,7 @@ class ScreenCaptureService : Service() {
         return changedSamples >= 4 || meanDifference >= 3.5
     }
 
-    private fun showRegionSelector(screenWidth: Int, screenHeight: Int) {
+    private fun showRegionSelector() {
         if (!android.provider.Settings.canDrawOverlays(this)) return
         selectingRegion = true
         val manager = getSystemService(WINDOW_SERVICE) as WindowManager
@@ -350,7 +356,6 @@ class ScreenCaptureService : Service() {
                 .apply()
             selectingRegion = false
             removeRegionSelector()
-            sendOcrResult("", "تم حفظ منطقة القراءة")
         }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
