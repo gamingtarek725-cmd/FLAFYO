@@ -17,7 +17,7 @@ Native Android project isolated under `/android`. Windows source and Windows wor
 - User-consented MediaProjection foreground capture is connected to the selected OCR engine.
 - Frames are throttled and processed one at a time; image buffers and bitmaps are released after processing.
 - A non-touchable floating overlay displays OCR output and, when available, translated output.
-- **English-to-Arabic translation:** ML Kit on-device translation is connected to OCR. A small built-in game glossary is checked first, then a persistent on-device translation cache (up to 500 entries), then the ML Kit model. Its model is downloaded on first use and subsequent translation runs locally. An internet connection is required for the initial model download. The runtime path has been added, but accuracy, latency, model-download behavior, and overlay touch passthrough still require physical-device testing.
+- **English-to-Arabic translation:** ML Kit on-device translation is connected to OCR. The user-editable local game glossary (up to 300 terms) has highest priority, followed by a built-in game glossary, a persistent on-device translation cache (up to 500 entries), then the ML Kit model. User terms can be added, edited, and deleted from the home screen. Its model is downloaded on first use and subsequent translation runs locally. An internet connection is required for the initial model download. The runtime path has been added, but accuracy, latency, model-download behavior, and overlay touch passthrough still require physical-device testing.
 - The main screen displays both recognized English text and translated Arabic text.
 - Successful OCR + translation pairs are saved in a private on-device history (newest 100 entries); the home screen shows the latest five and includes a clear-history control. No cloud sync or external storage is used.
 
@@ -26,7 +26,7 @@ Native Android project isolated under `/android`. Windows source and Windows wor
 - A verified in-app Arabic/English Tesseract pack catalogue with download, pause/resume, progress, and delete controls.
 - Additional OCR engines (including PaddleOCR) after compatibility and performance validation.
 - Translation model download controls/progress and model removal.
-- Game-specific profiles, terminology dictionary, and text/image/PDF/DOCX/RTF/TXT tools.
+- Game-specific profiles and text/image/PDF/DOCX/RTF/TXT tools.
 - Emulator and physical-device acceptance tests for OCR quality, translation quality, latency, memory, battery, and touch behavior.
 
 ## User interface\n- The Android home screen uses a dark navy interface with mint/cyan accents, Arabic-first layout, engine selection, language selection, OCR region presets, capture controls, and live OCR/translation previews.\n- The screen has been visually reviewed in Figma; runtime layout and touch behavior still require Android device testing.\n\n## Build and artifact
