@@ -23,20 +23,30 @@ data class LanguagePack(
  * until its size and digest have both been checked.
  */
 class TesseractLanguagePackManager(context: Context) {
+    private companion object {
+        val TRUSTED_DOWNLOAD_HOSTS = setOf(
+            "github.com",
+            "raw.githubusercontent.com",
+            "objects.githubusercontent.com",
+            "release-assets.githubusercontent.com"
+        )
+    }
     private val root = File(context.applicationContext.filesDir, "tesseract")
     private val tessdata = File(root, "tessdata")
 
-    fun isInstalled(pack: LanguagePack): Boolean =
-        File(tessdata, "${pack.code}.traineddata").let {
-            it.isFile && it.length() == pack.expectedBytes
-        }
+    fun isInstalled(pack: LanguagePack): Boolean {
+        val file = File(tessdata, "${pack.code}.traineddata")
+        return file.isFile &&
+            file.length() == pack.expectedBytes &&
+            hasExpectedDigest(file, pack.sha256)
+    }
 
     suspend fun install(pack: LanguagePack, onProgress: (Long, Long) -> Unit = { _, _ -> }) {
         require(pack.code.matches(Regex("[a-z_]{3,12}"))) { "Invalid language code" }
         require(pack.sha256.matches(Regex("[a-fA-F0-9]{64}"))) { "A valid SHA-256 is required" }
         val url = URL(pack.downloadUrl)
-        require(url.protocol == "https" && url.host in setOf("github.com", "raw.githubusercontent.com")) {
-            "Only trusted HTTPS GitHub hosts are allowed"
+        require(url.protocol == "https" && url.host in TRUSTED_DOWNLOAD_HOSTS) {
+            "Only trusted HTTPS model hosts are allowed"
         }
 
         withContext(Dispatchers.IO) {
@@ -52,6 +62,10 @@ class TesseractLanguagePackManager(context: Context) {
                     setRequestProperty("User-Agent", "FLAFYO-Game-Translator-Android")
                 }
                 connection.connect()
+                val finalUrl = connection.url
+                check(finalUrl.protocol == "https" && finalUrl.host in TRUSTED_DOWNLOAD_HOSTS) {
+                    "Language pack redirected to an untrusted host"
+                }
                 check(connection.responseCode in 200..299) {
                     "Language pack download failed: HTTP ${connection.responseCode}"
                 }
@@ -94,6 +108,21 @@ class TesseractLanguagePackManager(context: Context) {
         File(tessdata, "$languageCode.traineddata").let { file ->
             if (file.exists()) check(file.delete()) { "Could not delete language pack" }
         }
+    }
+
+    private fun hasExpectedDigest(file: File, expectedSha256: String): Boolean {
+        if (!expectedSha256.matches(Regex("[a-fA-F0-9]{64}"))) return false
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        val actual = digest.digest().joinToString("") { "%02x".format(it) }
+        return actual.equals(expectedSha256, ignoreCase = true)
     }
 
     fun installedLanguages(): List<String> =
