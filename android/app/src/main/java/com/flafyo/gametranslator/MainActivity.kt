@@ -131,6 +131,13 @@ class MainActivity : ComponentActivity() {
                         TranslationHistoryStore.clear(this)
                         translationHistory.value = emptyList()
                     },
+                    onToolRecognized = { recognizedText.value = it },
+                    onToolTranslated = { translatedText.value = it },
+                    onToolStatus = { ocrStatus.value = it },
+                    onToolHistory = { source, translated ->
+                        TranslationHistoryStore.add(this, source, translated)
+                        translationHistory.value = TranslationHistoryStore.load(this)
+                    },
                     onEngineSelected = { engine ->
                         preferences.edit().putString(ScreenCaptureService.KEY_ENGINE, engine).apply()
                     },
@@ -250,6 +257,10 @@ private fun OcrSetupScreen(
     initialUserGlossary: Map<String, String>,
     onSaveUserGlossary: (Map<String, String>) -> Unit,
     onClearHistory: () -> Unit,
+    onToolRecognized: (String) -> Unit,
+    onToolTranslated: (String) -> Unit,
+    onToolStatus: (String) -> Unit,
+    onToolHistory: (String, String) -> Unit,
     onEngineSelected: (String) -> Unit,
     onLanguageSelected: (String) -> Unit,
     onRegionSelected: (Boolean) -> Unit,
@@ -486,10 +497,10 @@ private fun OcrSetupScreen(
             ImageTextTools(
                 selectedEngine = selectedEngine.value,
                 selectedLanguage = selectedLanguage.value,
-                onRecognized = { recognizedTextState -> recognizedTextState.also { } ; },
-                onTranslated = { translatedTextState -> translatedTextState.also { } ; },
-                onStatus = { status -> },
-                onHistory = { source, translated -> }
+                onRecognized = onToolRecognized,
+                onTranslated = onToolTranslated,
+                onStatus = onToolStatus,
+                onHistory = onToolHistory
             )
 
             SectionHeading("قاموس اللعبة الخاص بك", "أضف ترجمة ثابتة للمصطلحات التي تريدها — تُحفظ على الجهاز")
