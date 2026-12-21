@@ -22,7 +22,7 @@ Native Android project isolated under `/android`. Windows source and Windows wor
 - Successful OCR + translation pairs are saved in a private on-device history (newest 100 entries); the home screen shows the latest five and includes a clear-history control. No cloud sync or external storage is used.
 
 ## Not complete yet
-- Free-form drag-to-select OCR region. Current implementation supports full-screen capture or a centered 50% × 50% crop.
+- Free-form drag-to-select OCR region is implemented in code with a temporary touch overlay and persistent crop bounds; runtime coordinate alignment and touch behavior still require physical-device testing.
 - A verified in-app Arabic/English Tesseract pack catalogue with download, pause/resume, progress, and delete controls.
 - Additional OCR engines (including PaddleOCR) after compatibility and performance validation.
 - Translation model download controls/progress and model removal.
