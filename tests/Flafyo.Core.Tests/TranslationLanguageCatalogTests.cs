@@ -1,0 +1,50 @@
+using Flafyo.Core;
+using Xunit;
+
+namespace Flafyo.Core.Tests;
+
+public sealed class TranslationLanguageCatalogTests
+{
+    [Fact]
+    public void Catalog_contains_unique_language_codes()
+    {
+        var codes = TranslationLanguageCatalog.All.Select(item => item.Code).ToArray();
+        Assert.Equal(codes.Length, codes.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+
+    [Theory]
+    [InlineData("en", "eng_Latn")]
+    [InlineData("ar", "arb_Arab")]
+    [InlineData("es", "spa_Latn")]
+    [InlineData("fr", "fra_Latn")]
+    [InlineData("de", "deu_Latn")]
+    [InlineData("it", "ita_Latn")]
+    [InlineData("pt", "por_Latn")]
+    [InlineData("ru", "rus_Cyrl")]
+    [InlineData("ja", "jpn_Jpan")]
+    [InlineData("ko", "kor_Hang")]
+    [InlineData("zh-CN", "zho_Hans")]
+    [InlineData("tr", "tur_Latn")]
+    public void Nllb_codes_are_registered(string code, string expected)
+    {
+        Assert.True(TranslationLanguageCatalog.TryGetNllbCode(code, out var actual));
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Marian_pack_is_limited_to_english_to_arabic()
+    {
+        Assert.True(TranslationLanguageCatalog.SupportsOfflineMarian("en", "ar"));
+        Assert.False(TranslationLanguageCatalog.SupportsOfflineMarian("es", "ar"));
+        Assert.False(TranslationLanguageCatalog.SupportsOfflineMarian("en", "fr"));
+    }
+
+    [Fact]
+    public void Arabic_is_marked_right_to_left()
+    {
+        Assert.True(TranslationLanguageCatalog.TryGet("ar", out var arabic));
+        Assert.True(arabic.IsRightToLeft);
+        Assert.True(TranslationLanguageCatalog.TryGet("en", out var english));
+        Assert.False(english.IsRightToLeft);
+    }
+}
