@@ -6,6 +6,26 @@ namespace Flafyo.Core.Tests;
 public sealed class TranslationLanguageCatalogTests
 {
     [Fact]
+    public void Online_request_chunks_respect_utf8_byte_limit_without_losing_text()
+    {
+        string input = string.Concat(Enumerable.Repeat("مرحبا 世界 game text ", 80));
+        var chunks = OnlineTranslator.SplitUtf8(input, 450);
+
+        Assert.NotEmpty(chunks);
+        Assert.All(chunks, chunk => Assert.True(System.Text.Encoding.UTF8.GetByteCount(chunk) <= 450));
+        Assert.Equal(input, string.Concat(chunks));
+    }
+
+    [Fact]
+    public void Online_request_chunking_preserves_supplementary_unicode()
+    {
+        string input = string.Concat(Enumerable.Repeat("A😀B", 200));
+        var chunks = OnlineTranslator.SplitUtf8(input, 64);
+        Assert.Equal(input, string.Concat(chunks));
+        Assert.All(chunks, chunk => Assert.True(System.Text.Encoding.UTF8.GetByteCount(chunk) <= 64));
+    }
+
+    [Fact]
     public void Catalog_contains_unique_language_codes()
     {
         var codes = TranslationLanguageCatalog.All.Select(item => item.Code).ToArray();
