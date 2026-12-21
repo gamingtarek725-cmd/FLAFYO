@@ -64,6 +64,9 @@ class ScreenCaptureService : Service() {
     private val ocrInFlight = AtomicBoolean(false)
     private var overlayView: TextView? = null
     private var overlayWindowManager: WindowManager? = null
+    @Volatile private var selectingRegion = false
+    private var selectorView: RegionSelectionView? = null
+    private var selectorWindowManager: WindowManager? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -126,6 +129,10 @@ class ScreenCaptureService : Service() {
         @Suppress("DEPRECATION")
         (getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
 
+        if (prefs.getBoolean(KEY_FREEFORM_REGION, false)) {
+            showRegionSelector(metrics.widthPixels, metrics.heightPixels)
+        }
+
         workerThread = HandlerThread("FlafyoScreenFrames").also { it.start() }
         workerHandler = Handler(workerThread!!.looper)
         imageReader = ImageReader.newInstance(
@@ -147,18 +154,37 @@ class ScreenCaptureService : Service() {
                 }
                 val bitmap = try {
                     val fullFrame = imageToBitmap(image)
-                    val centerOnly = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                        .getBoolean(KEY_CENTER_REGION, false)
-                    if (centerOnly) {
-                        val cropWidth = (fullFrame.width * 0.5f).toInt().coerceAtLeast(1)
-                        val cropHeight = (fullFrame.height * 0.5f).toInt().coerceAtLeast(1)
-                        val left = (fullFrame.width - cropWidth) / 2
-                        val top = (fullFrame.height - cropHeight) / 2
+                    val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    val freeform = prefs.getBoolean(KEY_FREEFORM_REGION, false)
+                    val centerOnly = prefs.getBoolean(KEY_CENTER_REGION, false)
+                    val left: Int
+                    val top: Int
+                    val cropWidth: Int
+                    val cropHeight: Int
+                    if (freeform) {
+                        left = prefs.getInt(KEY_REGION_LEFT, 0).coerceIn(0, fullFrame.width - 1)
+                        top = prefs.getInt(KEY_REGION_TOP, 0).coerceIn(0, fullFrame.height - 1)
+                        val right = prefs.getInt(KEY_REGION_RIGHT, fullFrame.width).coerceIn(left + 1, fullFrame.width)
+                        val bottom = prefs.getInt(KEY_REGION_BOTTOM, fullFrame.height).coerceIn(top + 1, fullFrame.height)
+                        cropWidth = right - left
+                        cropHeight = bottom - top
+                    } else if (centerOnly) {
+                        cropWidth = (fullFrame.width * 0.5f).toInt().coerceAtLeast(1)
+                        cropHeight = (fullFrame.height * 0.5f).toInt().coerceAtLeast(1)
+                        left = (fullFrame.width - cropWidth) / 2
+                        top = (fullFrame.height - cropHeight) / 2
+                    } else {
+                        left = 0
+                        top = 0
+                        cropWidth = fullFrame.width
+                        cropHeight = fullFrame.height
+                    }
+                    if (left == 0 && top == 0 && cropWidth == fullFrame.width && cropHeight == fullFrame.height) {
+                        fullFrame
+                    } else {
                         Bitmap.createBitmap(fullFrame, left, top, cropWidth, cropHeight).also {
                             fullFrame.recycle()
                         }
-                    } else {
-                        fullFrame
                     }
                 } catch (error: Exception) {
                     sendOcrResult("", "تعذر تجهيز صورة الشاشة: ${error.message}")
@@ -172,6 +198,11 @@ class ScreenCaptureService : Service() {
                     return@setOnImageAvailableListener
                 }
 
+                if (selectingRegion) {
+                    bitmap.recycle()
+                    ocrInFlight.set(false)
+                    return@setOnImageAvailableListener
+                }
                 val samples = frameSamples(bitmap)
                 if (!hasMeaningfulFrameChange(lastFrameSamples, samples)) {
                     skippedUnchangedFrames.incrementAndGet()
@@ -306,6 +337,47 @@ class ScreenCaptureService : Service() {
         return changedSamples >= 4 || meanDifference >= 3.5
     }
 
+    private fun showRegionSelector(screenWidth: Int, screenHeight: Int) {
+        if (!android.provider.Settings.canDrawOverlays(this)) return
+        selectingRegion = true
+        val manager = getSystemService(WINDOW_SERVICE) as WindowManager
+        val selector = RegionSelectionView(this) { left, top, right, bottom ->
+            getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                .putInt(KEY_REGION_LEFT, left)
+                .putInt(KEY_REGION_TOP, top)
+                .putInt(KEY_REGION_RIGHT, right)
+                .putInt(KEY_REGION_BOTTOM, bottom)
+                .apply()
+            selectingRegion = false
+            removeRegionSelector()
+            sendOcrResult("", "تم حفظ منطقة القراءة")
+        }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply { gravity = Gravity.TOP or Gravity.START }
+        selectorWindowManager = manager
+        selectorView = selector
+        runCatching { manager.addView(selector, params) }
+            .onFailure {
+                selectingRegion = false
+                selectorView = null
+                selectorWindowManager = null
+                sendOcrResult("", "تعذر فتح أداة تحديد المنطقة: ${it.message}")
+            }
+    }
+
+    private fun removeRegionSelector() {
+        val view = selectorView ?: return
+        runCatching { selectorWindowManager?.removeView(view) }
+        selectorView = null
+        selectorWindowManager = null
+    }
+
     private fun showOcrOverlay() {
         if (!android.provider.Settings.canDrawOverlays(this) || overlayView != null) return
         val density = resources.displayMetrics.density
@@ -395,6 +467,8 @@ class ScreenCaptureService : Service() {
         skippedUnchangedFrames.set(0)
         processedFrames.set(0)
         ocrInFlight.set(false)
+        selectingRegion = false
+        removeRegionSelector()
         removeOcrOverlay()
 
         virtualDisplay?.release()
@@ -453,6 +527,11 @@ class ScreenCaptureService : Service() {
         const val KEY_ENGINE = "selected_engine"
         const val KEY_LANGUAGE = "selected_language"
         const val KEY_CENTER_REGION = "ocr_center_region"
+        const val KEY_FREEFORM_REGION = "ocr_freeform_region"
+        const val KEY_REGION_LEFT = "ocr_region_left"
+        const val KEY_REGION_TOP = "ocr_region_top"
+        const val KEY_REGION_RIGHT = "ocr_region_right"
+        const val KEY_REGION_BOTTOM = "ocr_region_bottom"
         private const val OCR_INTERVAL_MS = 900L
         private const val CHANNEL_ID = "flafyo_screen_capture"
         private const val NOTIFICATION_ID = 4107
