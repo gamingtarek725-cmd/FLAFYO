@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -40,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -244,11 +246,11 @@ private fun OcrSetupScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(color = FlafyoMint, shape = CircleShape, modifier = Modifier.size(42.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text("F", color = FlafyoBg, fontSize = 23.sp, fontWeight = FontWeight.Black)
-                    }
-                }
+                Image(
+                    painter = painterResource(id = R.drawable.ic_flafyo_logo),
+                    contentDescription = "FLAFYO Game Translator logo",
+                    modifier = Modifier.size(48.dp)
+                )
                 Column(modifier = Modifier.padding(start = 10.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text("FLAFYO", color = FlafyoText, fontSize = 19.sp, fontWeight = FontWeight.Black)
                     Text("GAME TRANSLATOR", color = FlafyoMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
