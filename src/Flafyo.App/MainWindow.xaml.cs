@@ -150,6 +150,112 @@ public partial class MainWindow : Window
 
     private bool _changingUiLanguage;
 
+    // Central fallback catalog for the existing XAML labels while the full resource-dictionary migration is pending.
+    private static readonly IReadOnlyDictionary<string, string> ArabicUiText = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["مساحة العمل"] = "WORKSPACE", ["⌂   الرئيسية"] = "⌂   Home",
+        ["◉   الترجمة الفورية"] = "◉   Live translation", ["文   ترجمة الصور والنصوص والمستندات"] = "文   Text, image & document tools",
+        ["▤   تعريب ملفات الألعاب — قريبًا"] = "▤   Game file localization — coming soon",
+        ["▦   مكتبة التعريبات"] = "▦   Localization library", ["▧   مكتبة المودات"] = "▧   Mod library",
+        ["文   حزم اللغات"] = "文   Language packs", ["⌘   ملفات تعريف الألعاب"] = "⌘   Game profiles",
+        ["الأدوات"] = "TOOLS", ["✦   مظهر الترجمة"] = "✦   Translation appearance",
+        ["◷   سجل الترجمة"] = "◷   Translation history", ["⌕   قواميس الألعاب"] = "⌕   Game dictionaries",
+        ["⚙   التشخيص والسجلات"] = "⚙   Diagnostics & logs", ["حالة التطبيق"] = "APP STATUS",
+        ["● جاهز"] = "● Ready", ["المعالجة المحلية · Windows"] = "Local processing · Windows",
+        ["مترجم الألعاب"] = "Game Translator", ["ترجمة فورية أثناء اللعب — مساحة عمل موحّدة"] = "Real-time translation while you play — one unified workspace",
+        ["الإصدار"] = "Version", ["التحقق من التحديثات"] = "Check for updates",
+        ["الرئيسية"] = "Home", ["خلّي عالم اللعبة بلغتك."] = "Play games in your language.",
+        ["ترجمة فورية فوق اللعبة، وحزم لغات محلية، ومكتبة ألعاب في مكان واحد."] = "Live overlays, offline language packs, and a game library in one place.",
+        ["ابدأ الترجمة الفورية  ←"] = "Start live translation  →", ["نظرة عامة"] = "OVERVIEW",
+        ["محرك الترجمة"] = "Translation engine", ["حالة المحرك"] = "Engine status",
+        ["حالة الجلسة"] = "Session status", ["جاهز"] = "Ready",
+        ["ابدأ أو أوقف الترجمة من صفحة الترجمة"] = "Start or stop translation from the Live Translation page",
+        ["اختصار سريع"] = "QUICK SHORTCUT", ["تشغيل / إيقاف أثناء اللعب"] = "Toggle while playing",
+        ["أدوات FLAFYO"] = "FLAFYO TOOLS", ["التقاط النصوص وترجمتها فوق اللعبة"] = "Capture and translate on-screen text",
+        ["حزم ترجمة محلية تعمل دون اتصال"] = "Offline translation packs",
+        ["مكتبة الألعاب والتعريبات ومعلومات المصادر"] = "Games, localizations, and source information",
+        ["الترجمة الفورية"] = "Live translation",
+        ["حدد مصدر النص وطريقة التقاطه، ثم شغّل الترجمة. لن تتوقف اللعبة أثناء المعالجة."] = "Choose the source language and capture method, then start translation. Processing runs in the background.",
+        ["ترجمة ألعاب PlayStation 4 وPlayStation 5"] = "PlayStation 4 & PlayStation 5 translation",
+        ["طريقة الالتقاط"] = "CAPTURE METHOD", ["منطقة محددة"] = "Selected region",
+        ["للحوار أو النصوص التي تظهر في مكان ثابت"] = "For dialogue or text in a fixed position",
+        ["الشاشة كاملة"] = "Full screen", ["اكتشاف النصوص الظاهرة وترجمتها فوق مواضعها"] = "Detect visible text and translate over its position",
+        ["تحديد منطقة النص"] = "Select text region", ["لم يتم اختيار منطقة بعد"] = "No region selected",
+        ["مصادر الترجمة"] = "TRANSLATION SOURCES", ["لغة النص الأصلي"] = "Source language",
+        ["لغة الترجمة"] = "Target language", ["محرك قراءة النصوص (OCR)"] = "Text recognition engine (OCR)",
+        ["Windows OCR — مستقر"] = "Windows OCR — stable", ["PP-OCRv5 — تجريبي (CPU)"] = "PP-OCRv5 — experimental (CPU)",
+        ["PP-OCRv6 Small — تجريبي (CPU)"] = "PP-OCRv6 Small — experimental (CPU)",
+        ["ترجمة النص الظاهر بالصورة (OCR)"] = "Translate visible text (OCR)",
+        ["ترجمة الكلام المسموع في اللعبة"] = "Translate game audio",
+        ["إيقاف مؤقت"] = "Pause", ["حالة جلسة الترجمة"] = "TRANSLATION SESSION",
+        ["جاهز. حدد مكان النص ثم ابدأ الترجمة."] = "Ready. Select the text area, then start translation.",
+        ["ابدأ الترجمة"] = "Start translation", ["إيقاف"] = "Stop",
+        ["الإعدادات"] = "Settings", ["مركز الإعدادات"] = "SETTINGS CENTER",
+        ["كل إعداد في قسم واضح. لا توجد قوائم مكررة أو حقول متداخلة."] = "Settings are grouped into clear sections.",
+        ["حزم الترجمة بدون إنترنت"] = "OFFLINE TRANSLATION PACKS",
+        ["بتتنزّل مرة واحدة وبعد كده كل حاجة بتشتغل من غير إنترنت."] = "Download once, then translate offline.",
+        ["حذف الحزمة"] = "Remove pack", ["الحزمة المستخدمة"] = "Active model pack",
+        ["الخفيفة: أسرع وتناسب الأجهزة الضعيفة"] = "Light: faster, suitable for low-end PCs",
+        ["التقيلة NLLB-600M: توازن بين الحجم والتنوع"] = "Heavy NLLB-600M: larger multilingual model",
+        ["صيغة المذكر في الترجمة"] = "Use masculine Arabic forms",
+        ["ترجمة الشعارات والعلامات التجارية"] = "Translate brands and trademarks",
+        ["OCR عالي الدقة (محاولتان ومقارنة جودة القراءة)"] = "High-accuracy OCR (two-pass comparison)",
+        ["سرعة المعالجة"] = "Processing speed", ["جهاز ضعيف (أخف)"] = "Low-end PC (lightest)",
+        ["متوازن"] = "Balanced", ["أسرع"] = "Fastest", ["حجم النص في اللعبة"] = "Game text size",
+        ["كبير وواضح"] = "Large", ["عادي"] = "Normal", ["صغير (تكبير أكتر قبل القراءة)"] = "Small (extra OCR enlargement)",
+        ["التصوير والشاشة"] = "CAPTURE & DISPLAY", ["طريقة التصوير"] = "Capture method",
+        ["عادي (Windowed / Borderless)"] = "Normal (Windowed / Borderless)",
+        ["متقدم DXGI (لألعاب Fullscreen والصورة السودة)"] = "Advanced DXGI (fullscreen / black capture)",
+        ["الشاشة (لوضع الشاشة كاملة)"] = "Monitor (full-screen mode)",
+        ["تحديث مستمر (لو قفلته: الترجمة بتحصل لما تضغط الاختصار بس)"] = "Continuous scanning",
+        ["اللعبة"] = "Game", ["تحديث القايمة"] = "Refresh list",
+        ["حوّلها لشاشة كاملة"] = "Make borderless fullscreen", ["رجّعها زي ما كانت"] = "Restore window",
+        ["الشكل والصوت"] = "APPEARANCE & AUDIO", ["شكل الترجمة"] = "Translation appearance",
+        ["الصوت"] = "AUDIO", ["اقرأ الترجمة بصوت عربي"] = "Read translation aloud",
+        ["السجل والتصحيح"] = "HISTORY & CORRECTION", ["الألعاب والملفات"] = "GAMES & PROFILES",
+        ["إعدادات لكل لعبة"] = "Per-game settings", ["اللعبة الشغالة دلوقتي"] = "Currently running game",
+        ["احفظ إعداداتي للعبة دي"] = "Save settings for this game", ["الألعاب المحفوظة"] = "Saved games",
+        ["تحميل"] = "Load", ["حذف"] = "Delete", ["تصدير الإعدادات"] = "Export settings",
+        ["استيراد إعدادات"] = "Import settings", ["مكتبة التعريبات"] = "Localization library",
+        ["مكتبة المودات"] = "Mod library"
+    };
+
+    private static readonly IReadOnlyDictionary<string, string> EnglishUiText =
+        ArabicUiText.GroupBy(pair => pair.Value, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First().Key, StringComparer.Ordinal);
+
+    private void ApplyStaticUiLanguage(bool english)
+    {
+        var translations = english ? ArabicUiText : EnglishUiText;
+        var pending = new Stack<DependencyObject>();
+        var seen = new HashSet<DependencyObject>();
+        pending.Push(this);
+
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+            if (!seen.Add(current)) continue;
+
+            if (current is TextBlock textBlock && translations.TryGetValue(textBlock.Text, out var translatedText))
+                textBlock.Text = translatedText;
+
+            if (current is ContentControl contentControl && contentControl.Content is string content &&
+                translations.TryGetValue(content, out var translatedContent))
+                contentControl.Content = translatedContent;
+
+            if (current is HeaderedContentControl headered && headered.Header is string header &&
+                translations.TryGetValue(header, out var translatedHeader))
+                headered.Header = translatedHeader;
+
+            if (current is FrameworkElement element && element.ToolTip is string tip &&
+                translations.TryGetValue(tip, out var translatedTip))
+                element.ToolTip = translatedTip;
+
+            foreach (var child in LogicalTreeHelper.GetChildren(current))
+                if (child is DependencyObject dependencyChild) pending.Push(dependencyChild);
+        }
+    }
+
     private void UiLanguage_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_changingUiLanguage || !IsInitialized) return;
@@ -191,6 +297,7 @@ public partial class MainWindow : Window
             PlayStationAreaButton.Content = english ? "Select game area" : "تحديد مساحة اللعبة";
             PlayStationResetButton.Content = english ? "Exit PlayStation mode" : "إلغاء وضع PlayStation";
             PlayStationNoteText.Text = english ? "Pair and sign in only inside Sony’s official app. FLAFYO never asks for PSN credentials. Capture follows the visible Remote Play client area and reads desktop pixels, so do not minimize or cover the window. You can select a manual region as a fallback." : "الربط وتسجيل الدخول داخل تطبيق Sony الرسمي فقط. FLAFYO لا يطلب بيانات PSN. الالتقاط يتبع مساحة نافذة Remote Play الظاهرة ويقرأ بكسلات سطح المكتب؛ لذلك لا تصغّر النافذة أو تغطّها. يمكنك اختيار منطقة يدوية كبديل.";
+            ApplyStaticUiLanguage(english);
         }
         finally { _changingUiLanguage = false; }
     }
