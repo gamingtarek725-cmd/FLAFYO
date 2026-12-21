@@ -482,6 +482,16 @@ private fun OcrSetupScreen(
                 )
             }
 
+            SectionHeading("أدوات النصوص والصور", "ترجمة نصوص مكتوبة واستخراج النص من الصور")
+            ImageTextTools(
+                selectedEngine = selectedEngine.value,
+                selectedLanguage = selectedLanguage.value,
+                onRecognized = { recognizedTextState -> recognizedTextState.also { } ; },
+                onTranslated = { translatedTextState -> translatedTextState.also { } ; },
+                onStatus = { status -> },
+                onHistory = { source, translated -> }
+            )
+
             SectionHeading("قاموس اللعبة الخاص بك", "أضف ترجمة ثابتة للمصطلحات التي تريدها — تُحفظ على الجهاز")
             Surface(color = FlafyoPanel, shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, FlafyoStroke), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
