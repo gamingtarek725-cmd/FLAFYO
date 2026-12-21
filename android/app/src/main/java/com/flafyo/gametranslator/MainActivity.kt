@@ -374,14 +374,58 @@ private fun OcrSetupScreen(
 
             SectionHeading("محرك قراءة النص OCR", "المحركات المتاحة حاليًا في نسخة التطوير")
             EngineChoice(
-                title = "Google ML Kit",
-                description = "سريع للنصوص اللاتينية. قد يحتاج تنزيل نموذج أول مرة.",
+                title = "Google ML Kit — Latin",
+                description = "للنصوص الإنجليزية واللاتينية؛ قد يحتاج تنزيل نموذج أول مرة.",
                 selected = selectedEngine.value == OcrEngineId.ML_KIT.name,
                 enabled = true,
-                badge = "ONLINE SETUP",
+                badge = "ML KIT",
                 onClick = {
                     selectedEngine.value = OcrEngineId.ML_KIT.name
                     onEngineSelected(OcrEngineId.ML_KIT.name)
+                }
+            )
+            EngineChoice(
+                title = "Google ML Kit — Chinese",
+                description = "محرك مخصص للنصوص الصينية.",
+                selected = selectedEngine.value == OcrEngineId.ML_KIT_CHINESE.name,
+                enabled = true,
+                badge = "ML KIT",
+                onClick = {
+                    selectedEngine.value = OcrEngineId.ML_KIT_CHINESE.name
+                    onEngineSelected(OcrEngineId.ML_KIT_CHINESE.name)
+                }
+            )
+            EngineChoice(
+                title = "Google ML Kit — Japanese",
+                description = "محرك مخصص للنصوص اليابانية.",
+                selected = selectedEngine.value == OcrEngineId.ML_KIT_JAPANESE.name,
+                enabled = true,
+                badge = "ML KIT",
+                onClick = {
+                    selectedEngine.value = OcrEngineId.ML_KIT_JAPANESE.name
+                    onEngineSelected(OcrEngineId.ML_KIT_JAPANESE.name)
+                }
+            )
+            EngineChoice(
+                title = "Google ML Kit — Korean",
+                description = "محرك مخصص للنصوص الكورية.",
+                selected = selectedEngine.value == OcrEngineId.ML_KIT_KOREAN.name,
+                enabled = true,
+                badge = "ML KIT",
+                onClick = {
+                    selectedEngine.value = OcrEngineId.ML_KIT_KOREAN.name
+                    onEngineSelected(OcrEngineId.ML_KIT_KOREAN.name)
+                }
+            )
+            EngineChoice(
+                title = "Google ML Kit — Devanagari",
+                description = "محرك مخصص لنصوص الديفاناغاري.",
+                selected = selectedEngine.value == OcrEngineId.ML_KIT_DEVANAGARI.name,
+                enabled = true,
+                badge = "ML KIT",
+                onClick = {
+                    selectedEngine.value = OcrEngineId.ML_KIT_DEVANAGARI.name
+                    onEngineSelected(OcrEngineId.ML_KIT_DEVANAGARI.name)
                 }
             )
             EngineChoice(
