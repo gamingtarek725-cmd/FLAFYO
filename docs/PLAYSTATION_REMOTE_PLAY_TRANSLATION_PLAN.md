@@ -91,3 +91,28 @@ Still not implemented or validated:
 - Measured capture-to-overlay latency and controller-input pass-through testing.
 
 This is a preliminary companion workflow, not direct console pairing. Do not label the feature fully supported until the acceptance tests pass.
+
+## Validation without a physical PlayStation
+
+A physical PS4/PS5 is not required to validate the desktop-side capture and translation pipeline. Until hardware is available, use a clearly labelled simulated Remote Play session:
+
+1. Open a local sample gameplay video or a static game-screen fixture in a normal desktop window. Use a legally obtained or self-created sample; do not use protected capture paths.
+2. Keep the sample window visible and unminimized. In FLAFYO, select the game-picture rectangle with the existing region selector.
+3. Run OCR and translation against known fixture text. Include at least one Arabic/RTL case and one Latin/LTR case, plus a low-contrast or small-text case.
+4. Move and resize the sample window, cover it, minimize it, and close it. Record whether the selected desktop rectangle remains correct and whether FLAFYO gives a clear status.
+5. Repeat with the supported capture modes and record CPU/GPU usage and capture-to-overlay timing on the test PC.
+
+This validates FLAFYO's generic desktop-region capture, OCR, translation, and overlay behavior only. It does **not** validate Sony Remote Play pairing, console compatibility, protected-frame behavior, controller pass-through, or end-to-end PS4/PS5 latency.
+
+## Hardware-independent automated test coverage
+
+Before requesting console hardware validation, CI should cover:
+- Saved/restored PlayStation mode and capture-region settings.
+- Region-selection cancel and success paths.
+- Missing/closed/minimized capture-window status transitions.
+- OCR fixture recognition and translation output with fixed expected text.
+- Arabic RTL and English LTR overlay layout.
+- Duplicate-frame/text de-duplication and translation-cache behavior.
+- Graceful failure when a capture source becomes unavailable.
+
+Do not mark PS4/PS5 support fully verified based only on these tests. Keep a separate hardware-validation checklist for a later tester with access to each console generation.
