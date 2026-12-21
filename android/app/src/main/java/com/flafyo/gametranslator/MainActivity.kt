@@ -112,6 +112,7 @@ class MainActivity : ComponentActivity() {
                     initialEngine = initialEngine,
                     initialLanguage = initialLanguage,
                     initialCenterRegion = preferences.getBoolean(ScreenCaptureService.KEY_CENTER_REGION, false),
+                    initialFreeformRegion = preferences.getBoolean(ScreenCaptureService.KEY_FREEFORM_REGION, false),
                     captureStatus = captureStatus.value,
                     ocrStatus = ocrStatus.value,
                     recognizedText = recognizedText.value,
@@ -128,7 +129,16 @@ class MainActivity : ComponentActivity() {
                         preferences.edit().putString(ScreenCaptureService.KEY_LANGUAGE, language).apply()
                     },
                     onRegionSelected = { center ->
-                        preferences.edit().putBoolean(ScreenCaptureService.KEY_CENTER_REGION, center).apply()
+                        preferences.edit()
+                            .putBoolean(ScreenCaptureService.KEY_CENTER_REGION, center)
+                            .putBoolean(ScreenCaptureService.KEY_FREEFORM_REGION, false)
+                            .apply()
+                    },
+                    onFreeformRegionSelected = {
+                        preferences.edit()
+                            .putBoolean(ScreenCaptureService.KEY_CENTER_REGION, false)
+                            .putBoolean(ScreenCaptureService.KEY_FREEFORM_REGION, true)
+                            .apply()
                     },
                     onStartCapture = { engine -> requestScreenCapture(engine) },
                     onStopCapture = { stopScreenCapture() }
@@ -222,6 +232,7 @@ private fun OcrSetupScreen(
     initialEngine: String,
     initialLanguage: String,
     initialCenterRegion: Boolean,
+    initialFreeformRegion: Boolean,
     captureStatus: String,
     ocrStatus: String,
     recognizedText: String,
@@ -231,12 +242,14 @@ private fun OcrSetupScreen(
     onEngineSelected: (String) -> Unit,
     onLanguageSelected: (String) -> Unit,
     onRegionSelected: (Boolean) -> Unit,
+    onFreeformRegionSelected: () -> Unit,
     onStartCapture: (String) -> Unit,
     onStopCapture: () -> Unit
 ) {
     val selectedEngine = rememberSaveable { mutableStateOf(initialEngine) }
     val selectedLanguage = rememberSaveable { mutableStateOf(initialLanguage) }
     val centerOnly = rememberSaveable { mutableStateOf(initialCenterRegion) }
+    val freeformOnly = rememberSaveable { mutableStateOf(initialFreeformRegion) }
 
     Surface(modifier = Modifier.fillMaxSize(), color = FlafyoBg) {
         Column(
@@ -385,16 +398,28 @@ private fun OcrSetupScreen(
                     modifier = Modifier.weight(1f),
                     onClick = {
                         centerOnly.value = false
+                        freeformOnly.value = false
                         onRegionSelected(false)
                     }
                 )
                 RegionChoice(
                     title = "منتصف الشاشة",
-                    selected = centerOnly.value,
+                    selected = centerOnly.value && !freeformOnly.value,
                     modifier = Modifier.weight(1f),
                     onClick = {
                         centerOnly.value = true
+                        freeformOnly.value = false
                         onRegionSelected(true)
+                    }
+                )
+                RegionChoice(
+                    title = "تحديد بالسحب",
+                    selected = freeformOnly.value,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        centerOnly.value = false
+                        freeformOnly.value = true
+                        onFreeformRegionSelected()
                     }
                 )
             }
