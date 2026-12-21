@@ -17,7 +17,7 @@ Native Android project isolated under `/android`. Windows source and Windows wor
 - User-consented MediaProjection foreground capture is connected to the selected OCR engine.
 - Frames are throttled and processed one at a time; image buffers and bitmaps are released after processing.
 - A non-touchable floating overlay displays OCR output and, when available, translated output.
-- **English-to-Arabic translation:** ML Kit on-device translation is now connected to OCR. Its model is downloaded on first use and subsequent translation runs locally. An internet connection is required for the initial model download. The runtime path has been added, but accuracy, latency, model-download behavior, and overlay touch passthrough still require physical-device testing.
+- **English-to-Arabic translation:** ML Kit on-device translation is connected to OCR. A small built-in game glossary is checked first, then a persistent on-device translation cache (up to 500 entries), then the ML Kit model. Its model is downloaded on first use and subsequent translation runs locally. An internet connection is required for the initial model download. The runtime path has been added, but accuracy, latency, model-download behavior, and overlay touch passthrough still require physical-device testing.
 - The main screen displays both recognized English text and translated Arabic text.
 - Successful OCR + translation pairs are saved in a private on-device history (newest 100 entries); the home screen shows the latest five and includes a clear-history control. No cloud sync or external storage is used.
 
