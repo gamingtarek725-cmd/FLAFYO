@@ -492,6 +492,11 @@ public partial class MainWindow : Window
         MadladButton.Visibility = Visibility.Visible;
         LightButton.IsEnabled = HeavyButton.IsEnabled = !_downloading;
         MadladButton.IsEnabled = false;
+        LightRemoveButton.Visibility = light ? Visibility.Visible : Visibility.Collapsed;
+        HeavyRemoveButton.Visibility = heavy ? Visibility.Visible : Visibility.Collapsed;
+        bool canRemove = !_downloading && _pipeline == null && _screen == null;
+        LightRemoveButton.IsEnabled = canRemove;
+        HeavyRemoveButton.IsEnabled = canRemove;
     }
 
     private async Task DownloadPackAsync(LanguagePack pack, TextBlock text)
@@ -511,6 +516,37 @@ public partial class MainWindow : Window
         finally { _downloading = false; UpdatePackStatus(); }
         if (error != null) text.Text = error;
     }
+
+    private async Task RemovePackAsync(LanguagePack pack, TextBlock status)
+    {
+        if (_downloading || _pipeline != null || _screen != null)
+        {
+            status.Text = _settings.UiLanguage == "en"
+                ? "Stop translation before removing a model pack."
+                : "أوقف الترجمة قبل حذف حزمة النموذج.";
+            return;
+        }
+
+        string prompt = _settings.UiLanguage == "en"
+            ? $"Delete the downloaded {pack.ShortName} model files? This does not delete your history or settings."
+            : $"هل تريد حذف ملفات نموذج {pack.ShortName}؟ لن يتم حذف سجل الترجمة أو الإعدادات.";
+        if (MessageBox.Show(prompt, "FLAFYO", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            if (Directory.Exists(pack.Dir)) Directory.Delete(pack.Dir, recursive: true);
+            status.Text = _settings.UiLanguage == "en" ? "Model pack removed." : "تم حذف حزمة النموذج.";
+        }
+        catch (Exception ex)
+        {
+            status.Text = (_settings.UiLanguage == "en" ? "Could not remove model pack: " : "تعذر حذف الحزمة: ") + ex.Message;
+        }
+        UpdatePackStatus();
+    }
+
+    private async void LightRemove_Click(object sender, RoutedEventArgs e) => await RemovePackAsync(LanguagePack.Light, LightText);
+    private async void HeavyRemove_Click(object sender, RoutedEventArgs e) => await RemovePackAsync(LanguagePack.Heavy, HeavyText);
 
     private async void Light_Click(object sender, RoutedEventArgs e) => await DownloadPackAsync(LanguagePack.Light, LightText);
     private async void Heavy_Click(object sender, RoutedEventArgs e) => await DownloadPackAsync(LanguagePack.Heavy, HeavyText);
