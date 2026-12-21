@@ -54,6 +54,8 @@ class OfflineTranslator(context: Context) : AutoCloseable {
         val clean = text.trim()
         if (clean.isBlank()) return ""
         val normalized = clean.lowercase().replace(Regex("\\s+"), " ").trim()
+        // User terminology overrides built-in terms and cached machine translations.
+        preferences.getString(USER_GLOSSARY_PREFIX + cacheKey(normalized), null)?.let { return it }
         gameGlossary[normalized]?.let { return it }
 
         val key = cacheKey(normalized)
@@ -101,6 +103,7 @@ class OfflineTranslator(context: Context) : AutoCloseable {
 
     companion object {
         private const val CACHE_PREFIX = "translation_"
+        private const val USER_GLOSSARY_PREFIX = "user_term_"
         private const val MAX_CACHE_ENTRIES = 500
     }
 }
