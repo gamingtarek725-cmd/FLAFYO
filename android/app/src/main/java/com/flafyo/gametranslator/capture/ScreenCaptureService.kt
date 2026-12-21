@@ -144,7 +144,7 @@ class ScreenCaptureService : Service() {
         ).also { reader ->
             reader.setOnImageAvailableListener({ source ->
                 val now = android.os.SystemClock.elapsedRealtime()
-                if (now - lastOcrAt < OCR_INTERVAL_MS || !ocrInFlight.compareAndSet(false, true)) {
+                if (now - lastOcrAt < currentOcrIntervalMs() || !ocrInFlight.compareAndSet(false, true)) {
                     source.acquireLatestImage()?.close()
                     return@setOnImageAvailableListener
                 }
@@ -488,6 +488,16 @@ class ScreenCaptureService : Service() {
         })
     }
 
+    private fun currentOcrIntervalMs(): Long {
+        val mode = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_PERFORMANCE_MODE, PERFORMANCE_BALANCED)
+        return when (mode) {
+            PERFORMANCE_FAST -> 500L
+            PERFORMANCE_BATTERY -> 1600L
+            else -> 900L
+        }
+    }
+
     private fun stopCapture() {
         ocrScope?.cancel()
         ocrScope = null
@@ -559,6 +569,10 @@ class ScreenCaptureService : Service() {
         const val PREFS_NAME = "flafyo_ocr_settings"
         const val KEY_ENGINE = "selected_engine"
         const val KEY_LANGUAGE = "selected_language"
+        const val KEY_PERFORMANCE_MODE = "performance_mode"
+        const val PERFORMANCE_FAST = "fast"
+        const val PERFORMANCE_BALANCED = "balanced"
+        const val PERFORMANCE_BATTERY = "battery"
         const val KEY_CENTER_REGION = "ocr_center_region"
         const val KEY_FREEFORM_REGION = "ocr_freeform_region"
         const val KEY_REGION_LEFT = "ocr_region_left"
@@ -566,7 +580,6 @@ class ScreenCaptureService : Service() {
         const val KEY_REGION_RIGHT = "ocr_region_right"
         const val KEY_REGION_BOTTOM = "ocr_region_bottom"
         const val KEY_REGION_COORDINATE_VERSION = "ocr_region_coordinate_version"
-        private const val OCR_INTERVAL_MS = 900L
         private const val CHANNEL_ID = "flafyo_screen_capture"
         private const val NOTIFICATION_ID = 4107
     }
