@@ -280,6 +280,12 @@ public partial class MainWindow : Window
         InitializeComponent();
         UiLanguageBox.SelectedIndex = _settings.UiLanguage == "en" ? 1 : 0;
         ApplyUiLanguage(_settings.UiLanguage == "en" ? "en" : "ar");
+        if (_settings.PlayStationRemotePlayMode)
+        {
+            PlayStationStatusText.Text = _settings.UiLanguage == "en"
+                ? "PlayStation mode is saved. Open Remote Play, show the game, and verify the selected capture area."
+                : "وضع PlayStation محفوظ. افتح Remote Play وأظهر اللعبة وتأكد من منطقة الالتقاط المحددة.";
+        }
         InitializeTrayIcon();
         MainTabs.SelectedIndex = 0; // Always open on the dashboard.
         Loaded += (_, _) =>
