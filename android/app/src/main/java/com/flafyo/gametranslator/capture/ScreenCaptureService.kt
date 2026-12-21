@@ -57,9 +57,10 @@ class ScreenCaptureService : Service() {
     private val translationInFlight = AtomicBoolean(false)
     @Volatile private var lastTranslationSource: String = ""
     private var lastOcrAt = 0L
-    private var lastFrameFingerprint: Long? = null
-    private var skippedUnchangedFrames = 0L
-    private var processedFrames = 0L
+    // Accessed by the frame callback and OCR coroutine; atomics keep diagnostics consistent.
+    private var lastFrameSamples: IntArray? = null
+    private val skippedUnchangedFrames = java.util.concurrent.atomic.AtomicLong(0)
+    private val processedFrames = java.util.concurrent.atomic.AtomicLong(0)
     private val ocrInFlight = AtomicBoolean(false)
     private var overlayView: TextView? = null
     private var overlayWindowManager: WindowManager? = null
@@ -171,16 +172,16 @@ class ScreenCaptureService : Service() {
                     return@setOnImageAvailableListener
                 }
 
-                val fingerprint = frameFingerprint(bitmap)
-                if (lastFrameFingerprint == fingerprint) {
-                    skippedUnchangedFrames += 1
+                val samples = frameSamples(bitmap)
+                if (!hasMeaningfulFrameChange(lastFrameSamples, samples)) {
+                    skippedUnchangedFrames.incrementAndGet()
                     bitmap.recycle()
                     ocrInFlight.set(false)
                     return@setOnImageAvailableListener
                 }
-                lastFrameFingerprint = fingerprint
+                lastFrameSamples = samples
                 lastOcrAt = now
-                processedFrames += 1
+                processedFrames.incrementAndGet()
                 val ocrStartedAt = android.os.SystemClock.elapsedRealtime()
                 val engine = ocrEngine
                 val scope = ocrScope
@@ -194,7 +195,7 @@ class ScreenCaptureService : Service() {
                     try {
                         val result = engine.recognize(bitmap, language)
                         val ocrDuration = android.os.SystemClock.elapsedRealtime() - ocrStartedAt
-                        val diagnostics = "OCR ${ocrDuration}ms • إطارات ${processedFrames} • متطابقة متخطاة ${skippedUnchangedFrames}"
+                        val diagnostics = "OCR ${ocrDuration}ms • إطارات ${processedFrames.get()} • متشابهة متخطاة ${skippedUnchangedFrames.get()}"
                         sendOcrResult(result.text, null, result.engine.name, diagnostics = diagnostics)
                         val sourceText = result.text.trim()
                         val translator = offlineTranslator
@@ -267,26 +268,42 @@ class ScreenCaptureService : Service() {
     }
 
     /**
-     * Samples a small grid instead of comparing every pixel. This is a cheap
-     * frame-change gate: it avoids OCR on visually identical frames without
-     * allocating a second full-size bitmap.
+     * Samples luminance on a denser grid. Comparing samples rather than a hash
+     * tolerates tiny rendering noise while detecting meaningful local changes.
+     * The baseline is updated only when a frame is accepted for OCR.
      */
-    private fun frameFingerprint(bitmap: Bitmap): Long {
-        var hash = -3750763034362895579L
-        val xSteps = 16
-        val ySteps = 16
+    private fun frameSamples(bitmap: Bitmap): IntArray {
+        val xSteps = 32
+        val ySteps = 24
+        val samples = IntArray(xSteps * ySteps)
+        var index = 0
         for (y in 0 until ySteps) {
             val py = ((y + 0.5f) * bitmap.height / ySteps).toInt().coerceIn(0, bitmap.height - 1)
             for (x in 0 until xSteps) {
                 val px = ((x + 0.5f) * bitmap.width / xSteps).toInt().coerceIn(0, bitmap.width - 1)
                 val color = bitmap.getPixel(px, py)
-                val quantized = ((color ushr 19) and 0x1F) shl 10 or
-                    (((color ushr 11) and 0x1F) shl 5) or
-                    ((color ushr 3) and 0x1F)
-                hash = (hash xor quantized.toLong()) * 1099511628211L
+                val red = (color ushr 16) and 0xFF
+                val green = (color ushr 8) and 0xFF
+                val blue = color and 0xFF
+                samples[index++] = (red * 299 + green * 587 + blue * 114) / 1000
             }
         }
-        return hash
+        return samples
+    }
+
+    private fun hasMeaningfulFrameChange(previous: IntArray?, current: IntArray): Boolean {
+        if (previous == null || previous.size != current.size) return true
+        var changedSamples = 0
+        var totalDifference = 0L
+        for (index in current.indices) {
+            val difference = kotlin.math.abs(current[index] - previous[index])
+            totalDifference += difference
+            if (difference >= 12) changedSamples++
+        }
+        val meanDifference = totalDifference.toDouble() / current.size
+        // A few changed grid points catch small text changes; mean difference
+        // also catches broad, subtle scene transitions.
+        return changedSamples >= 4 || meanDifference >= 3.5
     }
 
     private fun showOcrOverlay() {
@@ -374,9 +391,9 @@ class ScreenCaptureService : Service() {
         offlineTranslator = null
         translationInFlight.set(false)
         lastTranslationSource = ""
-        lastFrameFingerprint = null
-        skippedUnchangedFrames = 0L
-        processedFrames = 0L
+        lastFrameSamples = null
+        skippedUnchangedFrames.set(0)
+        processedFrames.set(0)
         ocrInFlight.set(false)
         removeOcrOverlay()
 
