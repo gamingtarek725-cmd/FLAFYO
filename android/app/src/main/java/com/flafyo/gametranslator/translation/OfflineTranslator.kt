@@ -18,6 +18,9 @@ class OfflineTranslator(context: Context) : AutoCloseable {
     private val preferences = context.applicationContext
         .getSharedPreferences("flafyo_translation_memory", Context.MODE_PRIVATE)
 
+    private val userGlossaryPreferences = context.applicationContext
+        .getSharedPreferences("flafyo_user_game_glossary", Context.MODE_PRIVATE)
+
     private val translator: Translator = Translation.getClient(
         TranslatorOptions.Builder()
             .setSourceLanguage(TranslateLanguage.ENGLISH)
@@ -55,7 +58,7 @@ class OfflineTranslator(context: Context) : AutoCloseable {
         if (clean.isBlank()) return ""
         val normalized = clean.lowercase().replace(Regex("\\s+"), " ").trim()
         // User terminology overrides built-in terms and cached machine translations.
-        preferences.getString(USER_GLOSSARY_PREFIX + cacheKey(normalized), null)?.let { return it }
+        userGlossaryPreferences.getString(normalized, null)?.let { return it }
         gameGlossary[normalized]?.let { return it }
 
         val key = cacheKey(normalized)
@@ -103,7 +106,6 @@ class OfflineTranslator(context: Context) : AutoCloseable {
 
     companion object {
         private const val CACHE_PREFIX = "translation_"
-        private const val USER_GLOSSARY_PREFIX = "user_term_"
         private const val MAX_CACHE_ENTRIES = 500
     }
 }
