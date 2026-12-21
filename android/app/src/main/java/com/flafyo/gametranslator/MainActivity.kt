@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
             val text = intent.getStringExtra(ScreenCaptureService.EXTRA_OCR_TEXT).orEmpty()
             val engine = intent.getStringExtra(ScreenCaptureService.EXTRA_OCR_ENGINE)
             val translated = intent.getStringExtra(ScreenCaptureService.EXTRA_TRANSLATED_TEXT)
+            val diagnostics = intent.getStringExtra(ScreenCaptureService.EXTRA_DIAGNOSTICS)
             if (translated != null) {
                 translatedText.value = translated
                 if (text.isNotBlank() && translated.isNotBlank()) {
@@ -83,7 +84,7 @@ class MainActivity : ComponentActivity() {
                 ocrStatus.value = "خطأ OCR: " + error
             } else {
                 recognizedText.value = text.ifBlank { "لم يتم العثور على نص في الإطار الحالي." }
-                ocrStatus.value = "المحرك: " + (engine ?: "غير معروف")
+                ocrStatus.value = "المحرك: " + (engine ?: "غير معروف") + (diagnostics?.let { " • $it" } ?: "")
             }
         }
     }
