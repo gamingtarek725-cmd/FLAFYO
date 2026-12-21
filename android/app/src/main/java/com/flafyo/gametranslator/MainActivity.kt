@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
     private val recognizedText = mutableStateOf("النص المستخرج من الشاشة سيظهر هنا بعد بدء الالتقاط.")
     private val translatedText = mutableStateOf("الترجمة العربية ستظهر هنا بعد تجهيز نموذج الترجمة.")
     private val ocrStatus = mutableStateOf("في انتظار إطار الشاشة الأول")
+    private val translationHistory = mutableStateOf<List<String>>(emptyList())
 
     private val ocrReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -69,7 +70,13 @@ class MainActivity : ComponentActivity() {
             val text = intent.getStringExtra(ScreenCaptureService.EXTRA_OCR_TEXT).orEmpty()
             val engine = intent.getStringExtra(ScreenCaptureService.EXTRA_OCR_ENGINE)
             val translated = intent.getStringExtra(ScreenCaptureService.EXTRA_TRANSLATED_TEXT)
-            if (translated != null) translatedText.value = translated
+            if (translated != null) {
+                translatedText.value = translated
+                if (text.isNotBlank() && translated.isNotBlank()) {
+                    TranslationHistoryStore.add(this@MainActivity, text, translated)
+                    translationHistory.value = TranslationHistoryStore.load(this@MainActivity)
+                }
+            }
             if (error != null) {
                 ocrStatus.value = "خطأ OCR: " + error
             } else {
@@ -94,6 +101,7 @@ class MainActivity : ComponentActivity() {
             OcrEngineId.ML_KIT.name
         ) ?: OcrEngineId.ML_KIT.name
         val initialLanguage = preferences.getString(ScreenCaptureService.KEY_LANGUAGE, "eng") ?: "eng"
+        translationHistory.value = TranslationHistoryStore.load(this)
 
         setContent {
             FlafyoAndroidTheme {
@@ -105,6 +113,11 @@ class MainActivity : ComponentActivity() {
                     ocrStatus = ocrStatus.value,
                     recognizedText = recognizedText.value,
                     translatedText = translatedText.value,
+                    translationHistory = translationHistory.value,
+                    onClearHistory = {
+                        TranslationHistoryStore.clear(this)
+                        translationHistory.value = emptyList()
+                    },
                     onEngineSelected = { engine ->
                         preferences.edit().putString(ScreenCaptureService.KEY_ENGINE, engine).apply()
                     },
@@ -210,6 +223,8 @@ private fun OcrSetupScreen(
     ocrStatus: String,
     recognizedText: String,
     translatedText: String,
+    translationHistory: List<String>,
+    onClearHistory: () -> Unit,
     onEngineSelected: (String) -> Unit,
     onLanguageSelected: (String) -> Unit,
     onRegionSelected: (Boolean) -> Unit,
@@ -416,6 +431,34 @@ private fun OcrSetupScreen(
                             Text(translatedText, color = FlafyoText, fontSize = 14.sp, lineHeight = 22.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
                         }
                     }
+                }
+            }
+
+            SectionHeading("سجل الترجمة", "آخر الترجمات محفوظة على الجهاز فقط — بحد أقصى 100 عنصر")
+            Surface(
+                color = FlafyoPanel,
+                shape = RoundedCornerShape(17.dp),
+                border = BorderStroke(1.dp, FlafyoStroke),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (translationHistory.isEmpty()) {
+                        Text("لا توجد ترجمات محفوظة حتى الآن.", color = FlafyoMuted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    } else {
+                        translationHistory.take(5).forEachIndexed { index, item ->
+                            Text(item, color = FlafyoText, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                            if (index < translationHistory.take(5).lastIndex) {
+                                Surface(color = FlafyoStroke, modifier = Modifier.fillMaxWidth().height(1.dp)) {}
+                            }
+                        }
+                    }
+                    Button(
+                        onClick = onClearHistory,
+                        enabled = translationHistory.isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth().height(42.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = FlafyoPanelAlt, contentColor = FlafyoText)
+                    ) { Text("مسح سجل الترجمة", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 }
             }
 
