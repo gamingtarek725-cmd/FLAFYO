@@ -43,7 +43,7 @@ class OfflineTranslator(context: Context) : AutoCloseable {
         "health" to "الصحة",
         "ammo" to "الذخيرة",
         "reload" to "إعادة التلقيم",
-        " multiplayer" to "اللعب الجماعي"
+        "multiplayer" to "اللعب الجماعي"
     )
 
     suspend fun prepare() {
