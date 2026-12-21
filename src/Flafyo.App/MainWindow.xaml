@@ -161,7 +161,7 @@
               <Border Background="#17233A" BorderBrush="#4B5E91" BorderThickness="1" CornerRadius="18" Padding="20" Margin="0,0,0,16">
                 <StackPanel>
                   <TextBlock x:Name="PlayStationTitle" Text="ترجمة ألعاب PlayStation 4 وPlayStation 5" Style="{StaticResource SectionTitle}"/>
-                  <TextBlock x:Name="PlayStationDescription" Text="اعرض لعبتك على الكمبيوتر باستخدام تطبيق PS Remote Play الرسمي، ثم دع FLAFYO يقرأ النصوص من صورة اللعبة ويترجمها." Foreground="#C0CBE0" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                  <TextBlock x:Name="PlayStationDescription" Text="اعرض اللعبة في تطبيق PS Remote Play الرسمي. يستطيع FLAFYO متابعة مساحة نافذة التطبيق تلقائيًا؛ ويمكنك اختيار منطقة يدوية كبديل." Foreground="#C0CBE0" TextWrapping="Wrap" Margin="0,4,0,12"/>
                   <WrapPanel>
                     <Button x:Name="PlayStationGuideButton" Content="إعداد PS Remote Play الرسمي" Click="PlayStationGuide_Click" Margin="0,0,8,8"/>
                     <Button x:Name="PlayStationCheckButton" Content="التحقق من Remote Play" Click="PlayStationCheck_Click" Margin="0,0,8,8"/>
@@ -169,7 +169,7 @@
                     <Button x:Name="PlayStationResetButton" Content="إلغاء وضع PlayStation" Click="PlayStationReset_Click" Margin="0,0,8,8"/>
                   </WrapPanel>
                   <TextBlock x:Name="PlayStationStatusText" Text="الحالة: لم يتم إعداد مصدر PlayStation بعد." Foreground="#00D4FF" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                  <TextBlock x:Name="PlayStationNoteText" Text="مهم: الربط وتسجيل الدخول يتمان داخل تطبيق Sony الرسمي فقط. FLAFYO لا يطلب بيانات PSN. بعد ظهور اللعبة في Remote Play، حدد منطقة الصورة ثم اضغط «ابدأ الترجمة»." Foreground="#9AA4BD" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                  <TextBlock x:Name="PlayStationNoteText" Text="مهم: الربط وتسجيل الدخول داخل تطبيق Sony الرسمي فقط. FLAFYO لا يطلب بيانات PSN. الالتقاط يتبع مساحة نافذة Remote Play الظاهرة، ويعتمد على بكسلات سطح المكتب؛ لذلك لا تصغّر النافذة أو تغطّها. يمكنك اختيار منطقة يدوية كبديل." Foreground="#9AA4BD" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
                 </StackPanel>
               </Border>
               <Border Background="#191B23" BorderBrush="#303542" BorderThickness="1" CornerRadius="18" Padding="22" Margin="0,0,0,16">
