@@ -1,0 +1,78 @@
+# PlayStation Remote Play Translation — Implementation Plan
+
+## Goal
+
+Let a player use FLAFYO on Windows to translate visible in-game text from a PS4 or PS5 session displayed on the same PC. The first supported route is the official PlayStation Remote Play application; FLAFYO remains a companion overlay/OCR tool and does not modify the console.
+
+## Supported connection model
+
+1. Install and sign in to the official PlayStation Remote Play app on Windows using the user's own PlayStation account.
+2. Pair/connect the PS4 or PS5 using Sony's supported Remote Play flow.
+3. Start the game and keep the Remote Play window visible on the PC.
+4. In FLAFYO, choose the PlayStation/Remote Play capture source and select the game-picture region (not the Remote Play controls or desktop).
+5. Reuse FLAFYO's existing screen capture → OCR → translation → overlay pipeline. The user can choose source language, target language, OCR engine, translation provider, update interval, and overlay placement.
+6. Stop capture from FLAFYO without disconnecting Remote Play.
+
+This is a screen-capture workflow, not direct console pairing. No jailbreak, console modification, credential collection, DRM/HDCP circumvention, or unsupported network protocol is required.
+
+## Capture implementation
+
+### Phase 1 — Region-based Remote Play capture
+- Reuse the existing `IScreenGrabber`, `ScreenPipeline`, and overlay abstractions.
+- Let the user select the Remote Play game viewport with the existing region selector.
+- Persist a named capture profile (PlayStation Remote Play) separately from normal PC-game profiles.
+- Add a capture-source state: `DesktopRegion`, `PlayStationRemotePlayRegion`.
+- Validate the selected region is on a visible monitor and warn when the Remote Play window is minimized, covered, or moved.
+- Do not claim reliable capture for every fullscreen mode; test windowed/borderless modes first.
+
+### Phase 2 — Window-aware capture
+- Add Windows Graphics Capture (WGC) support to capture the Remote Play window directly, so moving/resizing the app does not invalidate the selected area.
+- Enumerate visible windows and let the user explicitly select the Remote Play window.
+- Keep a manual region fallback for compatibility.
+- Handle capture denial, window closure, resolution changes, and protected/blank frames with clear user-facing status messages.
+
+### Phase 3 — Optional HDMI capture device
+- Consider an external capture-card source only after compatibility and latency tests.
+- This is optional and must not depend on bypassing HDCP or any console protection. If a device or game outputs a protected/blank frame, explain the limitation rather than attempting circumvention.
+
+## UX requirements
+
+- Add a dedicated “PlayStation” source tile in Live Translation.
+- Show a short setup checklist and a link to Sony's official Remote Play instructions/download page.
+- Provide explicit PS4 and PS5 labels; do not imply that FLAFYO itself performs account pairing.
+- Buttons: “I opened Remote Play”, “Select game area”, “Start translation”, “Stop”.
+- Display connection/capture state separately: Remote Play not detected, waiting for game window, capturing, paused, capture unavailable.
+- Keep the translation overlay click-through/positionable where supported and never steal controller input.
+- Reuse language/model-pack selectors and existing OCR/translation settings.
+
+## Performance and quality
+
+- Use frame-change detection and OCR throttling; do not OCR every duplicate frame.
+- Keep capture, OCR, and translation off the UI thread.
+- Deduplicate unchanged text and cache translations.
+- Expose a performance preset (low latency / balanced / quality) without promising a fixed latency.
+- Preserve the original image and allow a user-selected OCR region to reduce false positives.
+- Support subtitles/dialogue first; stylized fonts, small UI text, motion blur, and low-resolution streams may reduce OCR accuracy.
+- Do not promise voice/audio translation as part of this feature unless the separate audio path is implemented and validated.
+
+## Privacy and account safety
+
+- FLAFYO must never ask for PlayStation Network credentials or store them.
+- Authentication and console pairing remain entirely inside Sony's official Remote Play app.
+- Process captured frames locally when using local OCR/translation. Clearly disclose when an online translation provider receives recognized text.
+- Do not record or upload gameplay frames by default.
+
+## Acceptance tests before marking the feature complete
+
+- PS4 Remote Play window: capture region, OCR subtitle, translate, show overlay.
+- PS5 Remote Play window: same workflow.
+- Test Arabic RTL overlay and at least one LTR target language.
+- Test windowed and borderless modes, window movement, resolution change, minimization, and disconnect/reconnect.
+- Verify overlay does not intercept controller input.
+- Measure capture-to-overlay latency on representative low/medium/high PC hardware; publish measured results rather than a generic “instant” claim.
+- Confirm no PSN credentials are requested, stored, or transmitted by FLAFYO.
+- Verify graceful handling of blank/protected frames and unsupported capture conditions.
+
+## Current status
+
+Planning/specification only. The existing desktop capture pipeline can capture a user-selected screen region, but a dedicated PlayStation setup flow, Remote Play window detection, and end-to-end PS4/PS5 validation have not yet been implemented. Do not label this feature available until the acceptance tests pass.
