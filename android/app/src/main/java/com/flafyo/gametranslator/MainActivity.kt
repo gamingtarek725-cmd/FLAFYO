@@ -11,14 +11,21 @@ import android.provider.Settings
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -33,18 +40,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.flafyo.gametranslator.capture.ScreenCaptureService
 import com.flafyo.gametranslator.ocr.OcrEngineId
 
+private val FlafyoBg = Color(0xFF080C13)
+private val FlafyoPanel = Color(0xFF111A27)
+private val FlafyoPanelAlt = Color(0xFF172333)
+private val FlafyoMint = Color(0xFF00D9A5)
+private val FlafyoCyan = Color(0xFF4DE1FF)
+private val FlafyoText = Color(0xFFF2F6FC)
+private val FlafyoMuted = Color(0xFF9AA8BA)
+private val FlafyoStroke = Color(0xFF293747)
+
 class MainActivity : ComponentActivity() {
-    private val captureStatus = mutableStateOf("التقاط الشاشة متوقف")
+    private val captureStatus = mutableStateOf("جاهز للإعداد")
     private val recognizedText = mutableStateOf("النص المستخرج من الشاشة سيظهر هنا بعد بدء الالتقاط.")
     private val translatedText = mutableStateOf("الترجمة العربية ستظهر هنا بعد تجهيز نموذج الترجمة.")
     private val ocrStatus = mutableStateOf("في انتظار إطار الشاشة الأول")
-    private val centerRegion = mutableStateOf(false)
 
     private val ocrReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -55,10 +71,10 @@ class MainActivity : ComponentActivity() {
             val translated = intent.getStringExtra(ScreenCaptureService.EXTRA_TRANSLATED_TEXT)
             if (translated != null) translatedText.value = translated
             if (error != null) {
-                ocrStatus.value = "خطأ OCR: $error"
+                ocrStatus.value = "خطأ OCR: " + error
             } else {
                 recognizedText.value = text.ifBlank { "لم يتم العثور على نص في الإطار الحالي." }
-                ocrStatus.value = "المحرك: ${engine ?: "غير معروف"}"
+                ocrStatus.value = "المحرك: " + (engine ?: "غير معروف")
             }
         }
     }
@@ -151,7 +167,7 @@ class MainActivity : ComponentActivity() {
             putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
         }
         ContextCompat.startForegroundService(this, serviceIntent)
-        captureStatus.value = "التقاط الشاشة نشط — نافذة OCR عائمة أعلى الشاشة"
+        captureStatus.value = "التقاط الشاشة نشط — النافذة العائمة جاهزة"
     }
 
     private fun stopScreenCapture() {
@@ -176,10 +192,10 @@ class MainActivity : ComponentActivity() {
 private fun FlafyoAndroidTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Color(0xFF00D9A5),
-            secondary = Color(0xFF4DE1FF),
-            background = Color(0xFF080B12),
-            surface = Color(0xFF111722)
+            primary = FlafyoMint,
+            secondary = FlafyoCyan,
+            background = FlafyoBg,
+            surface = FlafyoPanel
         ),
         content = content
     )
@@ -204,160 +220,234 @@ private fun OcrSetupScreen(
     val selectedLanguage = rememberSaveable { mutableStateOf(initialLanguage) }
     val centerOnly = rememberSaveable { mutableStateOf(initialCenterRegion) }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080B12)) {
+    Surface(modifier = Modifier.fillMaxSize(), color = FlafyoBg) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(22.dp),
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.Center
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("FLAFYO", color = Color(0xFF00D9A5), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            Text("GAME TRANSLATOR", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Android Edition", color = Color(0xFF4DE1FF), fontSize = 17.sp)
-            Spacer(Modifier.height(26.dp))
-            Text("لغة النص داخل اللعبة", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            EngineChoice(
-                title = "English",
-                description = "قراءة النصوص الإنجليزية.",
-                selected = selectedLanguage.value == "eng",
-                enabled = true,
-                onClick = {
-                    selectedLanguage.value = "eng"
-                    onLanguageSelected("eng")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = FlafyoMint, shape = CircleShape, modifier = Modifier.size(42.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("F", color = FlafyoBg, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                    }
                 }
-            )
-            Spacer(Modifier.height(8.dp))
-            EngineChoice(
-                title = "العربية",
-                description = "يتطلب Tesseract مع ملف اللغة العربية. اختيار العربية يحدد Tesseract تلقائياً.",
-                selected = selectedLanguage.value == "ara",
-                enabled = true,
-                onClick = {
-                    selectedLanguage.value = "ara"
-                    selectedEngine.value = OcrEngineId.TESSERACT.name
-                    onLanguageSelected("ara")
-                    onEngineSelected(OcrEngineId.TESSERACT.name)
+                Column(modifier = Modifier.padding(start = 10.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text("FLAFYO", color = FlafyoText, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                    Text("GAME TRANSLATOR", color = FlafyoMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                 }
-            )
-            Spacer(Modifier.height(20.dp))
-            Text("اختار محرك قراءة النصوص OCR", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "تقدر تغيّر المحرك حسب اللغة وسرعة جهازك. اختيار المحرك بيتحفظ تلقائياً.",
-                color = Color(0xFFB9C4D3), fontSize = 14.sp, lineHeight = 21.sp
-            )
-            Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.weight(1f))
+                Surface(color = FlafyoPanelAlt, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, FlafyoStroke)) {
+                    Text("ANDROID", color = FlafyoMint, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                }
+            }
 
+            Surface(
+                color = Color(0xFF0D2928),
+                shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(1.dp, Color(0xFF176052)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text("ترجمة فورية للألعاب", color = FlafyoMint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("افهم كل كلمة…", color = FlafyoText, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.End)
+                    Text("من غير ما توقف اللعب", color = FlafyoText, fontSize = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                    Text("قراءة OCR وترجمة على جهازك", color = Color(0xFFB5D1CE), fontSize = 12.sp, textAlign = TextAlign.End)
+                }
+            }
+
+            Surface(
+                color = FlafyoPanel,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, FlafyoStroke),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(color = FlafyoMint, shape = CircleShape, modifier = Modifier.size(9.dp)) {}
+                    Text("جاهز للإعداد", color = FlafyoText, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 9.dp))
+                    Spacer(Modifier.weight(1f))
+                    Text("ابدأ جلسة ترجمة جديدة", color = FlafyoMuted, fontSize = 11.sp)
+                }
+            }
+
+            SectionHeading("إعداد الترجمة", "اختار اللغة والمحرك المناسبين")
+            Surface(
+                color = FlafyoPanel,
+                shape = RoundedCornerShape(17.dp),
+                border = BorderStroke(1.dp, FlafyoStroke),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(horizontalAlignment = Alignment.Start) {
+                        Text("لغة اللعبة", color = FlafyoMuted, fontSize = 11.sp)
+                        Text("English", color = FlafyoText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text("→", color = FlafyoCyan, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("الترجمة", color = FlafyoMuted, fontSize = 11.sp)
+                        Text("العربية", color = FlafyoMint, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            SectionHeading("لغة النص داخل اللعبة", "اختار لغة النص اللي بيظهر في اللعبة")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                LanguageChoice(
+                    title = "English",
+                    selected = selectedLanguage.value == "eng",
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        selectedLanguage.value = "eng"
+                        onLanguageSelected("eng")
+                    }
+                )
+                LanguageChoice(
+                    title = "العربية",
+                    selected = selectedLanguage.value == "ara",
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        selectedLanguage.value = "ara"
+                        selectedEngine.value = OcrEngineId.TESSERACT.name
+                        onLanguageSelected("ara")
+                        onEngineSelected(OcrEngineId.TESSERACT.name)
+                    }
+                )
+            }
+
+            SectionHeading("محرك قراءة النص OCR", "المحركات المتاحة حاليًا في نسخة التطوير")
             EngineChoice(
                 title = "Google ML Kit",
-                description = "مناسب لقراءة النصوص اللاتينية بسرعة. يعتمد على Google Play services وقد يحتاج تنزيل النموذج أول مرة.",
+                description = "سريع للنصوص اللاتينية. قد يحتاج تنزيل نموذج أول مرة.",
                 selected = selectedEngine.value == OcrEngineId.ML_KIT.name,
                 enabled = true,
+                badge = "ONLINE SETUP",
                 onClick = {
                     selectedEngine.value = OcrEngineId.ML_KIT.name
                     onEngineSelected(OcrEngineId.ML_KIT.name)
                 }
             )
-            Spacer(Modifier.height(10.dp))
             EngineChoice(
                 title = "Tesseract OCR 5",
-                description = "محرك محلي يدعم العربية والإنجليزية بعد تثبيت ملفات اللغة داخل التطبيق.",
+                description = "محرك محلي يدعم العربية والإنجليزية بعد تثبيت ملفات اللغة.",
                 selected = selectedEngine.value == OcrEngineId.TESSERACT.name,
                 enabled = true,
+                badge = "LOCAL OCR",
                 onClick = {
                     selectedEngine.value = OcrEngineId.TESSERACT.name
                     onEngineSelected(OcrEngineId.TESSERACT.name)
                 }
             )
-            Spacer(Modifier.height(10.dp))
             EngineChoice(
                 title = "PaddleOCR",
-                description = "مخطط لإضافته بعد تجهيز نماذج Android واختبار الأداء والحجم؛ غير متاح للاختيار حالياً.",
+                description = "قيد الدراسة — غير متاح للاختيار في هذا الإصدار.",
                 selected = false,
                 enabled = false,
+                badge = "COMING LATER",
                 onClick = {}
             )
 
-            Spacer(Modifier.height(24.dp))
-            Text("منطقة قراءة النص OCR", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "اختار قراءة الشاشة كاملة أو التركيز على منتصف الشاشة لتقليل النصوص غير المهمة.",
-                color = Color(0xFFB9C4D3), fontSize = 13.sp, lineHeight = 19.sp
-            )
-            Spacer(Modifier.height(8.dp))
-            EngineChoice(
-                title = "الشاشة كاملة",
-                description = "قراءة كل مساحة اللعبة.",
-                selected = !centerOnly.value,
-                enabled = true,
-                onClick = {
-                    centerOnly.value = false
-                    onRegionSelected(false)
-                }
-            )
-            Spacer(Modifier.height(8.dp))
-            EngineChoice(
-                title = "منتصف الشاشة",
-                description = "قراءة المنطقة الوسطى فقط (نصف العرض ونصف الارتفاع).",
-                selected = centerOnly.value,
-                enabled = true,
-                onClick = {
-                    centerOnly.value = true
-                    onRegionSelected(true)
-                }
-            )
-            Spacer(Modifier.height(20.dp))
-            Text("التقاط الشاشة وقراءة النص", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Text(
-                "Android سيطلب موافقتك قبل مشاركة الشاشة. تتم معالجة إطار واحد في كل مرة لتقليل استهلاك المعالج. منطقة القراءة المختارة تطبق قبل OCR.",
-                color = Color(0xFFB9C4D3), fontSize = 13.sp, lineHeight = 19.sp
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(captureStatus, color = Color(0xFF00D9A5), fontSize = 13.sp)
-            Spacer(Modifier.height(8.dp))
+            SectionHeading("نطاق القراءة", "حدد الجزء الذي تريد استخراج النص منه")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                RegionChoice(
+                    title = "الشاشة كاملة",
+                    selected = !centerOnly.value,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        centerOnly.value = false
+                        onRegionSelected(false)
+                    }
+                )
+                RegionChoice(
+                    title = "منتصف الشاشة",
+                    selected = centerOnly.value,
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        centerOnly.value = true
+                        onRegionSelected(true)
+                    }
+                )
+            }
+
+            SectionHeading("الترجمة المباشرة", "اسمح بأذونات Android لبدء مشاركة الشاشة")
+            Text(captureStatus, color = FlafyoMint, fontSize = 12.sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
             Button(
                 onClick = { onStartCapture(selectedEngine.value) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF123D38))
-            ) { Text("السماح بالتقاط الشاشة وبدء OCR") }
-            Spacer(Modifier.height(8.dp))
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = FlafyoMint, contentColor = FlafyoBg)
+            ) {
+                Text("ابدأ الترجمة المباشرة", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            }
             Button(
                 onClick = onStopCapture,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4A2630))
-            ) { Text("إيقاف التقاط الشاشة") }
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF40232D), contentColor = FlafyoText)
+            ) {
+                Text("إيقاف التقاط الشاشة", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
 
-            Spacer(Modifier.height(20.dp))
-            Text(ocrStatus, color = Color(0xFF4DE1FF), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                recognizedText,
-                color = Color.White,
-                fontSize = 14.sp,
-                lineHeight = 21.sp,
-                modifier = Modifier.fillMaxWidth().padding(12.dp)
-            )
-            Spacer(Modifier.height(14.dp))
-            Text("الترجمة العربية (Offline)", color = Color(0xFF00D9A5), fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                translatedText,
-                color = Color.White,
-                fontSize = 15.sp,
-                lineHeight = 22.sp,
-                modifier = Modifier.fillMaxWidth().padding(12.dp)
-            )
+            Surface(
+                color = FlafyoPanel,
+                shape = RoundedCornerShape(17.dp),
+                border = BorderStroke(1.dp, FlafyoStroke),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(ocrStatus, color = FlafyoCyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("النص المستخرج", color = FlafyoMuted, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    Text(recognizedText, color = FlafyoText, fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    Surface(color = FlafyoPanelAlt, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("الترجمة العربية (Offline)", color = FlafyoMint, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                            Text(translatedText, color = FlafyoText, fontSize = 14.sp, lineHeight = 22.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                        }
+                    }
+                }
+            }
 
-            Spacer(Modifier.height(18.dp))
             Text(
-                "الترجمة تستخدم نموذج ML Kit يتم تنزيله عند أول تشغيل. منطقة OCR قابلة للتبديل بين الشاشة كاملة ومنتصف الشاشة.",
-                color = Color(0xFF8793A5), fontSize = 12.sp, lineHeight = 18.sp
+                "FLAFYO Android • نسخة تطويرية",
+                color = FlafyoMuted,
+                fontSize = 10.sp,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                textAlign = TextAlign.Center
             )
+        }
+    }
+}
+
+@Composable
+private fun SectionHeading(title: String, subtitle: String) {
+    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.fillMaxWidth()) {
+        Text(title, color = FlafyoText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.End)
+        Text(subtitle, color = FlafyoMuted, fontSize = 11.sp, textAlign = TextAlign.End)
+    }
+}
+
+@Composable
+private fun LanguageChoice(title: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        color = if (selected) Color(0xFF103A34) else FlafyoPanel,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, if (selected) FlafyoMint else FlafyoStroke)
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 14.dp, horizontal = 10.dp)) {
+            Text(title, color = if (selected) FlafyoMint else FlafyoText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -368,27 +458,49 @@ private fun EngineChoice(
     description: String,
     selected: Boolean,
     enabled: Boolean,
+    badge: String,
     onClick: () -> Unit
 ) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (selected) Color(0xFF123D38) else Color(0xFF151E2B),
-            contentColor = Color.White,
-            disabledContainerColor = Color(0xFF10151D),
-            disabledContentColor = Color(0xFF758092)
-        )
+    Surface(
+        modifier = Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick),
+        color = if (selected) Color(0xFF103A34) else FlafyoPanel,
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, if (selected) Color(0xFF00A982) else FlafyoStroke)
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-            Text(
-                text = (if (selected) "✓  " else "") + title,
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(description, fontSize = 12.sp, lineHeight = 17.sp)
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                color = if (selected) FlafyoMint else FlafyoPanelAlt,
+                shape = CircleShape,
+                modifier = Modifier.size(19.dp)
+            ) {
+                if (selected) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Surface(color = FlafyoBg, shape = CircleShape, modifier = Modifier.size(7.dp)) {}
+                    }
+                }
+            }
+            Column(modifier = Modifier.weight(1f).padding(start = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, color = if (enabled) FlafyoText else FlafyoMuted, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(description, color = FlafyoMuted, fontSize = 11.sp, lineHeight = 16.sp)
+            }
+            Text(badge, color = if (selected) FlafyoMint else FlafyoCyan, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun RegionChoice(title: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        color = if (selected) Color(0xFF103A34) else FlafyoPanel,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, if (selected) FlafyoMint else FlafyoStroke)
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp)) {
+            Text(title, color = if (selected) FlafyoMint else FlafyoText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
