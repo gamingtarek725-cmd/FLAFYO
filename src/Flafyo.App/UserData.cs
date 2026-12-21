@@ -70,6 +70,9 @@ public sealed class AppSettings
     public double WindowWidth { get; set; }
     public double WindowHeight { get; set; }
     public string UiLanguage { get; set; } = "ar";
+    // Translation language pair. Existing settings files safely receive these defaults.
+    public string SourceLanguage { get; set; } = "en";
+    public string TargetLanguage { get; set; } = "ar";
     public bool PlayStationRemotePlayMode { get; set; }
 
     public static AppSettings Load() => LoadFrom(UserData.SettingsFile);
