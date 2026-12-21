@@ -113,6 +113,8 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Run tests
         run: dotnet test tests/Flafyo.Core.Tests -c Release
+      - name: Validate bilingual Windows UI catalog
+        run: python scripts/validate_ui_localization.py
       - name: Generate FLAFYO application icon
         shell: pwsh
         run: |
