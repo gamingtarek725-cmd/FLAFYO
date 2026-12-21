@@ -21,14 +21,14 @@ Native Android project isolated under `/android`. Windows source and Windows wor
 - The main screen displays both recognized English text and translated Arabic text.
 
 ## Not complete yet
-- Region selection/cropping for OCR.
+- Free-form drag-to-select OCR region. Current implementation supports full-screen capture or a centered 50% × 50% crop.
 - A verified in-app Arabic/English Tesseract pack catalogue with download, pause/resume, progress, and delete controls.
 - Additional OCR engines (including PaddleOCR) after compatibility and performance validation.
 - Translation model download controls/progress and model removal.
 - Translation history, game-specific profiles, terminology dictionary, and text/image/PDF/DOCX/RTF/TXT tools.
 - Emulator and physical-device acceptance tests for OCR quality, translation quality, latency, memory, battery, and touch behavior.
 
-## Build and artifact
+## User interface\n- The Android home screen uses a dark navy interface with mint/cyan accents, Arabic-first layout, engine selection, language selection, OCR region presets, capture controls, and live OCR/translation previews.\n- The screen has been visually reviewed in Figma; runtime layout and touch behavior still require Android device testing.\n\n## Build and artifact
 Open `android/` in Android Studio and run `gradle :app:assembleDebug`. GitHub Actions builds a debug APK artifact on changes to this Android branch. A green CI build confirms compilation/package creation only; it does not prove runtime behavior on a phone.
 
 ## Isolation
