@@ -57,6 +57,9 @@ class ScreenCaptureService : Service() {
     private val translationInFlight = AtomicBoolean(false)
     @Volatile private var lastTranslationSource: String = ""
     private var lastOcrAt = 0L
+    private var lastFrameFingerprint: Long? = null
+    private var skippedUnchangedFrames = 0L
+    private var processedFrames = 0L
     private val ocrInFlight = AtomicBoolean(false)
     private var overlayView: TextView? = null
     private var overlayWindowManager: WindowManager? = null
@@ -168,7 +171,17 @@ class ScreenCaptureService : Service() {
                     return@setOnImageAvailableListener
                 }
 
+                val fingerprint = frameFingerprint(bitmap)
+                if (lastFrameFingerprint == fingerprint) {
+                    skippedUnchangedFrames += 1
+                    bitmap.recycle()
+                    ocrInFlight.set(false)
+                    return@setOnImageAvailableListener
+                }
+                lastFrameFingerprint = fingerprint
                 lastOcrAt = now
+                processedFrames += 1
+                val ocrStartedAt = android.os.SystemClock.elapsedRealtime()
                 val engine = ocrEngine
                 val scope = ocrScope
                 if (engine == null || scope == null) {
@@ -180,7 +193,9 @@ class ScreenCaptureService : Service() {
                 scope.launch {
                     try {
                         val result = engine.recognize(bitmap, language)
-                        sendOcrResult(result.text, null, result.engine.name)
+                        val ocrDuration = android.os.SystemClock.elapsedRealtime() - ocrStartedAt
+                        val diagnostics = "OCR ${ocrDuration}ms • إطارات ${processedFrames} • متطابقة متخطاة ${skippedUnchangedFrames}"
+                        sendOcrResult(result.text, null, result.engine.name, diagnostics = diagnostics)
                         val sourceText = result.text.trim()
                         val translator = offlineTranslator
                         val activeScope = ocrScope
@@ -251,6 +266,29 @@ class ScreenCaptureService : Service() {
         return cropped
     }
 
+    /**
+     * Samples a small grid instead of comparing every pixel. This is a cheap
+     * frame-change gate: it avoids OCR on visually identical frames without
+     * allocating a second full-size bitmap.
+     */
+    private fun frameFingerprint(bitmap: Bitmap): Long {
+        var hash = -3750763034362895579L
+        val xSteps = 16
+        val ySteps = 16
+        for (y in 0 until ySteps) {
+            val py = ((y + 0.5f) * bitmap.height / ySteps).toInt().coerceIn(0, bitmap.height - 1)
+            for (x in 0 until xSteps) {
+                val px = ((x + 0.5f) * bitmap.width / xSteps).toInt().coerceIn(0, bitmap.width - 1)
+                val color = bitmap.getPixel(px, py)
+                val quantized = ((color ushr 19) and 0x1F) shl 10 or
+                    (((color ushr 11) and 0x1F) shl 5) or
+                    ((color ushr 3) and 0x1F)
+                hash = (hash xor quantized.toLong()) * 1099511628211L
+            }
+        }
+        return hash
+    }
+
     private fun showOcrOverlay() {
         if (!android.provider.Settings.canDrawOverlays(this) || overlayView != null) return
         val density = resources.displayMetrics.density
@@ -314,7 +352,8 @@ class ScreenCaptureService : Service() {
         text: String,
         error: String?,
         engine: String? = null,
-        translatedText: String? = null
+        translatedText: String? = null,
+        diagnostics: String? = null
     ) {
         updateOcrOverlay(text, error, translatedText)
         sendBroadcast(Intent(ACTION_OCR_RESULT).apply {
@@ -323,6 +362,7 @@ class ScreenCaptureService : Service() {
             putExtra(EXTRA_OCR_ERROR, error)
             putExtra(EXTRA_OCR_ENGINE, engine)
             putExtra(EXTRA_TRANSLATED_TEXT, translatedText)
+            putExtra(EXTRA_DIAGNOSTICS, diagnostics)
         })
     }
 
@@ -334,6 +374,9 @@ class ScreenCaptureService : Service() {
         offlineTranslator = null
         translationInFlight.set(false)
         lastTranslationSource = ""
+        lastFrameFingerprint = null
+        skippedUnchangedFrames = 0L
+        processedFrames = 0L
         ocrInFlight.set(false)
         removeOcrOverlay()
 
@@ -388,6 +431,7 @@ class ScreenCaptureService : Service() {
         const val EXTRA_OCR_ERROR = "ocr_error"
         const val EXTRA_OCR_ENGINE = "ocr_engine"
         const val EXTRA_TRANSLATED_TEXT = "translated_text"
+        const val EXTRA_DIAGNOSTICS = "diagnostics"
         const val PREFS_NAME = "flafyo_ocr_settings"
         const val KEY_ENGINE = "selected_engine"
         const val KEY_LANGUAGE = "selected_language"
