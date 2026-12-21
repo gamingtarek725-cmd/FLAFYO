@@ -69,6 +69,7 @@ public sealed class AppSettings
     public bool UseAiApi { get; set; }
     public double WindowWidth { get; set; }
     public double WindowHeight { get; set; }
+    public string UiLanguage { get; set; } = "ar";
 
     public static AppSettings Load() => LoadFrom(UserData.SettingsFile);
 
