@@ -185,12 +185,12 @@ public partial class MainWindow : Window
                 ? "The small offline pack supports English → Arabic. The NLLB pack supports the listed multilingual pairs when installed. Other pairs use the online translation service."
                 : "حزمة الترجمة الخفيفة تدعم الإنجليزية ← العربية. حزمة NLLB تدعم أزواج اللغات المعروضة عند تنزيلها. الأزواج الأخرى تستخدم خدمة الترجمة عبر الإنترنت.";
             PlayStationTitle.Text = english ? "PlayStation 4 & PlayStation 5 game translation" : "ترجمة ألعاب PlayStation 4 وPlayStation 5";
-            PlayStationDescription.Text = english ? "Display your game on this PC using the official PS Remote Play app, then let FLAFYO read and translate text from the game image." : "اعرض لعبتك على الكمبيوتر باستخدام تطبيق PS Remote Play الرسمي، ثم دع FLAFYO يقرأ النصوص من صورة اللعبة ويترجمها.";
+            PlayStationDescription.Text = english ? "Display your game in Sony’s official PS Remote Play app. FLAFYO can follow the app window area automatically, with a manually selected desktop region as a fallback." : "اعرض اللعبة في تطبيق PS Remote Play الرسمي. يستطيع FLAFYO متابعة مساحة نافذة التطبيق تلقائيًا، ويمكنك اختيار منطقة يدوية كبديل.";
             PlayStationGuideButton.Content = english ? "Official PS Remote Play setup" : "إعداد PS Remote Play الرسمي";
             PlayStationCheckButton.Content = english ? "Check Remote Play" : "التحقق من Remote Play";
             PlayStationAreaButton.Content = english ? "Select game area" : "تحديد مساحة اللعبة";
             PlayStationResetButton.Content = english ? "Exit PlayStation mode" : "إلغاء وضع PlayStation";
-            PlayStationNoteText.Text = english ? "Important: pairing and sign-in happen only in Sony's official app. FLAFYO never asks for PSN credentials. Once the game appears in Remote Play, select its picture area and press Start translation." : "مهم: الربط وتسجيل الدخول يتمان داخل تطبيق Sony الرسمي فقط. FLAFYO لا يطلب بيانات PSN. بعد ظهور اللعبة في Remote Play، حدد منطقة الصورة ثم اضغط «ابدأ الترجمة».";
+            PlayStationNoteText.Text = english ? "Pair and sign in only inside Sony’s official app. FLAFYO never asks for PSN credentials. Capture follows the visible Remote Play client area and reads desktop pixels, so do not minimize or cover the window. You can select a manual region as a fallback." : "الربط وتسجيل الدخول داخل تطبيق Sony الرسمي فقط. FLAFYO لا يطلب بيانات PSN. الالتقاط يتبع مساحة نافذة Remote Play الظاهرة ويقرأ بكسلات سطح المكتب؛ لذلك لا تصغّر النافذة أو تغطّها. يمكنك اختيار منطقة يدوية كبديل.";
         }
         finally { _changingUiLanguage = false; }
     }
@@ -431,7 +431,7 @@ public partial class MainWindow : Window
     private System.Drawing.Rectangle CurrentCaptureRegion()
     {
         if (_settings.PlayStationRemotePlayMode)
-            return TryGetRemotePlayClientBounds() ?? System.Drawing.Rectangle.Empty;
+            return TryGetRemotePlayClientBounds() ?? Region;
         return Region;
     }
 
