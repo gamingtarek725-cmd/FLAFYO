@@ -31,6 +31,25 @@ public sealed class TranslationLanguageCatalogTests
         Assert.Equal(expected, actual);
     }
 
+    [Theory]
+    [InlineData("en", "en-US")]
+    [InlineData("ar", "ar-SA")]
+    [InlineData("es", "es-ES")]
+    [InlineData("fr", "fr-FR")]
+    [InlineData("de", "de-DE")]
+    [InlineData("it", "it-IT")]
+    [InlineData("pt", "pt-BR")]
+    [InlineData("ru", "ru-RU")]
+    [InlineData("ja", "ja-JP")]
+    [InlineData("ko", "ko-KR")]
+    [InlineData("zh-CN", "zh-Hans-CN")]
+    [InlineData("tr", "tr-TR")]
+    public void Windows_ocr_language_tags_are_registered(string code, string expected)
+    {
+        Assert.True(TranslationLanguageCatalog.TryGetWindowsOcrTag(code, out var actual));
+        Assert.Equal(expected, actual);
+    }
+
     [Fact]
     public void Marian_pack_is_limited_to_english_to_arabic()
     {
