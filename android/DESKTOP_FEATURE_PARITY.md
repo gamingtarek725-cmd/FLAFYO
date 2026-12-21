@@ -10,7 +10,7 @@ This is the migration checklist for bringing the Windows desktop feature set to 
 | Periodic region capture | MediaProjection foreground service | Implemented in code; device test required |
 | Windows offline OCR (English) | Android OCR providers with language packs | Partial: ML Kit Latin + Tesseract integration |
 | Non-blocking capture → detect → OCR → translate pipeline | Bounded coroutine pipeline, stale-frame dropping, cancellation | Partial: current single-flight throttled processing |
-| Change detection to skip unchanged frames | Frame-difference / perceptual threshold | Not implemented |
+| Change detection to skip unchanged frames | Sampled frame fingerprint gate | Implemented in code; threshold tuning/device test required |
 | Drop-oldest bounded queues | Back-pressure and latest-frame processing | Partial |
 | Translation resolver: dictionary → cache → model | Local dictionary + translation cache + offline model | Partial |
 | Built-in and user-editable game dictionary | In-app dictionary editor/import/export | Not implemented |
@@ -21,7 +21,7 @@ This is the migration checklist for bringing the Windows desktop feature set to 
 | Lazy model loading and CPU thread tuning | Device-aware model loading and performance profiles | Not implemented |
 | Transparent click-through overlay positioned by selected region | Non-touchable overlay positioned at crop bounds | Partial: fixed top overlay |
 | Overlay hidden from capture | Android capture exclusion / secure overlay behavior where supported | Not implemented / platform-dependent |
-| Live OCR, translation and latency display | Android live diagnostics | Partial |
+| Live OCR, translation and latency display | Android live diagnostics | Partial: OCR duration and frame counters exposed; translation latency pending |
 | Weak / balanced / fast speed presets | Frame interval, OCR cadence, CPU and resolution controls | Not implemented |
 | Start / stop lifecycle and resource cleanup | Foreground service lifecycle and recovery | Implemented in code; device test required |
 
@@ -41,3 +41,8 @@ This is the migration checklist for bringing the Windows desktop feature set to 
 ## Logo
 - Editable vector source: android/branding/flafyo-logo.svg
 - Android launcher vector: android/app/src/main/res/drawable/ic_flafyo_logo.xml
+
+## Latest Android implementation batch
+- Added sampled frame fingerprints to skip OCR on unchanged captured frames.
+- Added OCR elapsed-time, processed-frame and skipped-frame diagnostics to the live status.
+- CI build must pass before publishing the corresponding APK; overlay and capture still require device testing.
