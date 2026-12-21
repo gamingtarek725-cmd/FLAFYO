@@ -73,6 +73,21 @@ This is a screen-capture workflow, not direct console pairing. No jailbreak, con
 - Confirm no PSN credentials are requested, stored, or transmitted by FLAFYO.
 - Verify graceful handling of blank/protected frames and unsupported capture conditions.
 
-## Current status
+## Current implementation status
 
-Planning/specification only. The existing desktop capture pipeline can capture a user-selected screen region, but a dedicated PlayStation setup flow, Remote Play window detection, and end-to-end PS4/PS5 validation have not yet been implemented. Do not label this feature available until the acceptance tests pass.
+A first Windows UI integration has been added on the feature branch:
+- A dedicated PlayStation panel is available in the Live Translation screen.
+- The panel opens Sony's official Remote Play setup guide.
+- A lightweight process check looks for the Remote Play desktop process.
+- The user can select and save the game-picture region using FLAFYO's existing region selector.
+- The selected PlayStation mode is persisted in the user's FLAFYO settings and can be turned off.
+- Starting translation reuses the existing screen-region capture, OCR, translation, and overlay pipeline.
+
+Still not implemented or validated:
+- Direct window-handle capture / automatic window selection.
+- Robust detection of the Remote Play window and its client viewport (the process check is only a hint).
+- Automatic reconnection or status monitoring.
+- Real PS4 and PS5 end-to-end testing on physical consoles.
+- Measured capture-to-overlay latency and controller-input pass-through testing.
+
+This is a preliminary companion workflow, not direct console pairing. Do not label the feature fully supported until the acceptance tests pass.
