@@ -17,7 +17,7 @@ Baseline: `feature/translation-tools-and-text-stability` at `1a3d2ea66cce5b0343e
 - Build on the new TranslationLanguageCatalog; use it as the single source for selector entries, engine codes, OCR locale tags, script direction, and future capability expansion.
 - Each language entry must declare support separately for OCR, local/offline translation, online translation, UI localization, and text direction.
 - Show only capabilities that are actually available for the installed engine/provider. Do not imply that every language pair works offline.
-- Partially implemented: Light and Heavy downloadable model packs with integrity/compatibility checks and uninstall controls. Version/license metadata and broader language-pack manifest management remain to be completed.
+- Partially implemented: Light and Heavy downloadable model packs with compatibility checks and uninstall controls. Resumable model downloads now reject non-HTTPS URLs, embedded credentials, and fragments; version/license metadata, pinned per-file checksums for all packs, and broader language-pack manifest management remain to be completed.
 - Preserve game glossary terms and per-game profiles across language changes.
 - Initial language rollout should prioritize common game languages and test each language with real screenshots and translation fixtures before marking it supported.
 - Support broad multilingual text rendering, Unicode, RTL/LTR mixing, punctuation, and fallback fonts.
