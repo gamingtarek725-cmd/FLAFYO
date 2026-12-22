@@ -79,14 +79,15 @@ A first Windows UI integration has been added on the feature branch:
 - A dedicated PlayStation panel is available in the Live Translation screen.
 - The panel opens Sony's official Remote Play setup guide.
 - A lightweight process check looks for the Remote Play desktop process.
+- A background status monitor now distinguishes a visible client window, a running-but-unavailable/minimized window, and a missing process; status changes are shown in the PlayStation panel without repeatedly overwriting the user's message.
 - The user can select and save the game-picture region using FLAFYO's existing region selector.
 - The selected PlayStation mode is persisted in the user's FLAFYO settings and can be turned off.
 - Starting translation reuses the existing screen-region capture, OCR, translation, and overlay pipeline.
 
 Still not implemented or validated:
 - Direct window-handle capture / automatic window selection.
-- Robust detection of the Remote Play window and its client viewport (the process check is only a hint).
-- Automatic reconnection or status monitoring.
+- More robust window identity/client-viewport detection across Remote Play versions and unusual multi-window states.
+- Automatic reconnection. The current status monitor only reports window/process availability; it does not reconnect Remote Play or guarantee the stream is live.
 - Real PS4 and PS5 end-to-end testing on physical consoles.
 - Measured capture-to-overlay latency and controller-input pass-through testing.
 
