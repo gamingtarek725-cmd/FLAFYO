@@ -21,6 +21,26 @@ public sealed class ResumableFileDownloaderTests
         return Path.Combine(directory, "model.part");
     }
 
+    [Theory]
+    [InlineData("http://example.test/model.bin")]
+    [InlineData("https://user:password@example.test/model.bin")]
+    [InlineData("https://example.test/model.bin#fragment")]
+    public async Task Rejects_insecure_or_ambiguous_download_uris(string address)
+    {
+        var path = NewTempPath();
+        using var handler = new DelegateHandler(_ =>
+            new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(Encoding.UTF8.GetBytes("model"))
+            });
+        using var http = new HttpClient(handler);
+        var downloader = new ResumableFileDownloader(http);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => downloader.DownloadAsync(
+            new Uri(address), path, null, CancellationToken.None));
+        Assert.False(File.Exists(path));
+    }
+
     [Fact]
     public async Task Resumes_from_existing_partial_file_when_server_returns_matching_range()
     {
