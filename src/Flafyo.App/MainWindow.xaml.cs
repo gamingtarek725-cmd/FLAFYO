@@ -53,6 +53,8 @@ public partial class MainWindow : Window
     private GameProfile? _activeProfile;
     private readonly HashSet<string> _loggedBlocks = new(StringComparer.Ordinal);
     private readonly DispatcherTimer _watcher = new() { Interval = TimeSpan.FromSeconds(2.5) };
+    private readonly DispatcherTimer _remotePlayWatcher = new() { Interval = TimeSpan.FromSeconds(2.5) };
+    private string _lastRemotePlayState = "";
     private bool _downloading;
     private CancellationTokenSource? _audioDownloadCts;
     private IntPtr _hwnd;
@@ -542,6 +544,8 @@ public partial class MainWindow : Window
         RefreshBorderless();
         _watcher.Tick += (_, _) => WatcherTick();
         _watcher.Start();
+        _remotePlayWatcher.Tick += (_, _) => UpdateRemotePlayStatus();
+        _remotePlayWatcher.Start();
         SourceInitialized += OnSourceInitialized;
     }
 
@@ -553,6 +557,49 @@ public partial class MainWindow : Window
 
     private System.Drawing.Rectangle Region => (System.Drawing.Rectangle)Volatile.Read(ref _regionBox);
     private bool ScreenMode => ModeIndexValue == 1;
+
+    /// <summary>Updates the PlayStation panel when the official Remote Play window appears, disappears, or is minimized.</summary>
+    private void UpdateRemotePlayStatus()
+    {
+        if (!_ready || !_settings.PlayStationRemotePlayMode) return;
+
+        var bounds = TryGetRemotePlayClientBounds();
+        string state;
+        if (bounds is not null)
+        {
+            state = "visible";
+        }
+        else
+        {
+            bool processRunning = false;
+            try
+            {
+                foreach (var process in Process.GetProcessesByName("RemotePlay"))
+                {
+                    using (process) processRunning = true;
+                    if (processRunning) break;
+                }
+            }
+            catch (Exception ex) { AppLog.Write("Remote Play status check: " + ex.Message); }
+            state = processRunning ? "unavailable" : "missing";
+        }
+
+        if (string.Equals(state, _lastRemotePlayState, StringComparison.Ordinal)) return;
+        _lastRemotePlayState = state;
+        bool english = _settings.UiLanguage == "en";
+        PlayStationStatusText.Text = state switch
+        {
+            "visible" => english
+                ? "Remote Play window detected. FLAFYO is following its visible client area; keep the game view unobstructed."
+                : "تم اكتشاف نافذة Remote Play. يتابع FLAFYO مساحة العرض الظاهرة؛ اترك صورة اللعبة دون تغطية.",
+            "unavailable" => english
+                ? "Remote Play is running, but its game window is minimized or unavailable. Restore it or use the manual capture area."
+                : "تطبيق Remote Play يعمل، لكن نافذة اللعبة مصغّرة أو غير متاحة. أظهرها أو استخدم منطقة الالتقاط اليدوية.",
+            _ => english
+                ? "Remote Play is not running. Open Sony's official app, or use the manual capture area."
+                : "تطبيق Remote Play غير مفتوح. شغّل تطبيق Sony الرسمي أو استخدم منطقة الالتقاط اليدوية."
+        };
+    }
 
     /// <summary>
     /// Tracks the visible client area of Sony's official Remote Play window.
@@ -1871,6 +1918,7 @@ public partial class MainWindow : Window
     {
         _windowClosed = true;
         _watcher.Stop();
+        _remotePlayWatcher.Stop();
         if (_trayIcon != null) { _trayIcon.Visible = false; _trayIcon.Dispose(); _trayIcon = null; }
         _trayIconImage?.Dispose(); _trayIconImage = null;
         if (WindowState == WindowState.Normal && ActualWidth > 0)
