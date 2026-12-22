@@ -36,6 +36,10 @@ public sealed class ResumableFileDownloader
         ArgumentNullException.ThrowIfNull(uri);
         ArgumentException.ThrowIfNullOrWhiteSpace(partPath);
         if (!uri.IsAbsoluteUri) throw new ArgumentException("Download URI must be absolute.", nameof(uri));
+        if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Model downloads must use HTTPS.", nameof(uri));
+        if (!string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Fragment))
+            throw new ArgumentException("Download URI must not contain credentials or a fragment.", nameof(uri));
 
         var directory = Path.GetDirectoryName(Path.GetFullPath(partPath));
         if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
