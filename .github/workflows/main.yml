@@ -343,3 +343,44 @@ jobs:
             release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe
             release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256
           fail_on_unmatched_files: true
+
+  publish-v0321-preview:
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/feature/global-localization-monetization' &&
+      github.event.head_commit.message == 'release: FLAFYO v0.3.21 preview'
+    needs:
+      - windows
+      - madlad-contract
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: FLAFYO-Setup
+          path: release-assets
+      - name: Verify installer checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          tr -d '\015' < FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256 | sha256sum --check
+      - name: Publish v0.3.21 preview
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.21
+          target_commitish: ${{ github.sha }}
+          name: FLAFYO GAME TRANSLATOR v0.3.21 Preview
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          body: |
+            Preview with a bilingual plans window and tested entitlement policy,
+            signed lease verification and server-side ledger primitives.
+            Payments and rewarded ads are not live. Windows game acceptance is pending.
+          files: |
+            release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe
+            release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256
+          fail_on_unmatched_files: true

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FLAFYO Game Translator — Windows game translation and screen OCR.">
+  <meta name="theme-color" content="#10121c">
+  <title>FLAFYO | Game Translator</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="shell nav">
+      <a class="brand" href="#home" aria-label="FLAFYO home"><span class="mark">F</span><span>FLAFYO<small>GAME TRANSLATOR</small></span></a>
+      <nav aria-label="Navigation">
+        <a href="#features" data-ar="المميزات" data-en="Features">المميزات</a>
+        <a href="#guide" data-ar="طريقة الاستخدام" data-en="Getting started">طريقة الاستخدام</a>
+        <a href="#faq" data-ar="الأسئلة الشائعة" data-en="FAQ">الأسئلة الشائعة</a>
+      </nav>
+      <button id="language" type="button" aria-label="Switch to English">EN</button>
+    </div>
+  </header>
+  <main id="home">
+    <section class="hero shell">
+      <div class="intro">
+        <div class="eyebrow"><span class="dot"></span><span data-ar="مترجم الألعاب للويندوز" data-en="Game translator for Windows">مترجم الألعاب للويندوز</span></div>
+        <h1 data-ar="كل قصة في لعبتك، بلغتك." data-en="Every game story, in your language.">كل قصة في لعبتك، بلغتك.</h1>
+        <p class="lead" data-ar="اقرأ حوار اللعبة أثناء اللعب باستخدام التقاط النصوص والترجمة العائمة. وأدر اللغات وأدوات الترجمة من مساحة عمل واحدة." data-en="Read game dialogue as you play with screen text recognition and a floating translation overlay. Manage languages and translation tools in one workspace.">اقرأ حوار اللعبة أثناء اللعب باستخدام التقاط النصوص والترجمة العائمة. وأدر اللغات وأدوات الترجمة من مساحة عمل واحدة.</p>
+        <div class="actions">
+          <a class="primary" href="https://github.com/gamingtarek725-cmd/FLAFYO/releases/download/v0.3.20/FLAFYO-GAME-TRANSLATOR-Setup.exe"><span aria-hidden="true">↓</span> <span data-ar="تحميل Windows" data-en="Download for Windows">تحميل Windows</span></a>
+          <a class="secondary" href="https://github.com/gamingtarek725-cmd/FLAFYO/releases/tag/v0.3.20" data-ar="تفاصيل الإصدار ↗" data-en="Release details ↗">تفاصيل الإصدار ↗</a>
+        </div>
+        <p class="meta" data-ar="نسخة تجريبية v0.3.20 · Windows x64 · مجاني للتنزيل" data-en="Preview v0.3.20 · Windows x64 · Free download">نسخة تجريبية v0.3.20 · Windows x64 · مجاني للتنزيل</p>
+        <details class="checksum"><summary data-ar="بصمة ملف التثبيت SHA-256" data-en="Installer SHA-256 checksum">بصمة ملف التثبيت SHA-256</summary><code>2585f18bf92898291122caae8fd4d5b78e62b2dcdbc56e413efe8abf1f1dec37</code></details>
+      </div>
+      <div class="visual" aria-label="FLAFYO overlay illustration" role="img">
+        <div class="scene">
+          <div class="stars"></div><div class="moon"></div><div class="ridge back"></div><div class="ridge front"></div>
+          <div class="hud"><i></i><i></i><i></i><span>FLAFYO · LIVE OCR</span></div>
+          <div class="overlay"><div class="overlay-head"><span class="dot"></span> FLAFYO TRANSLATION</div><strong data-ar="علينا الوصول إلى المدينة قبل حلول الليل." data-en="We must reach the city before nightfall.">علينا الوصول إلى المدينة قبل حلول الليل.</strong><div class="line"></div></div>
+        </div>
+        <p class="caption" data-ar="تصوّر توضيحي للترجمة العائمة" data-en="Illustration of the translation overlay">تصوّر توضيحي للترجمة العائمة</p>
+      </div>
+    </section>
+    <section id="features" class="section shell">
+      <div class="section-title"><span class="kicker">01 / FEATURES</span><h2 data-ar="أدواتك أثناء اللعب" data-en="Your tools while playing">أدواتك أثناء اللعب</h2></div>
+      <div class="cards">
+        <article><span class="icon">◎</span><h3 data-ar="قراءة الشاشة" data-en="Screen recognition">قراءة الشاشة</h3><p data-ar="حدد منطقة النص أو استخدم التقاط الشاشة المتاح لقراءة الحوار." data-en="Select a text region or use available screen capture to read dialogue.">حدد منطقة النص أو استخدم التقاط الشاشة المتاح لقراءة الحوار.</p></article>
+        <article><span class="icon">▣</span><h3 data-ar="ترجمة عائمة" data-en="Floating translation">ترجمة عائمة</h3><p data-ar="اعرض الترجمة فوق اللعبة واضبط مكانها بما يناسب المشهد." data-en="Display translations over the game and adjust their position.">اعرض الترجمة فوق اللعبة واضبط مكانها بما يناسب المشهد.</p></article>
+        <article><span class="icon">文</span><h3 data-ar="حزم اللغات" data-en="Language packs">حزم اللغات</h3><p data-ar="أدر الحزم المتاحة للترجمة المحلية حسب المحرك واللغة." data-en="Manage available local translation packs for your engine and language.">أدر الحزم المتاحة للترجمة المحلية حسب المحرك واللغة.</p></article>
+        <article><span class="icon">▤</span><h3 data-ar="أدوات النصوص" data-en="Text tools">أدوات النصوص</h3><p data-ar="ترجم النصوص والصور والمستندات المدعومة من واجهة موحدة." data-en="Translate supported text, images and documents in one workspace.">ترجم النصوص والصور والمستندات المدعومة من واجهة موحدة.</p></article>
+      </div>
+    </section>
+    <section id="guide" class="section shell">
+      <div class="section-title"><span class="kicker">02 / GET STARTED</span><h2 data-ar="ابدأ في ثلاث خطوات" data-en="Get started in three steps">ابدأ في ثلاث خطوات</h2></div>
+      <div class="steps">
+        <article><b>01</b><h3 data-ar="نزّل المثبّت" data-en="Download the installer">نزّل المثبّت</h3><p data-ar="حمّل الإصدار المنشور من GitHub وثبّته على Windows x64." data-en="Download the published release from GitHub and install it on Windows x64.">حمّل الإصدار المنشور من GitHub وثبّته على Windows x64.</p></article>
+        <article><b>02</b><h3 data-ar="جهّز اللغات" data-en="Set up languages">جهّز اللغات</h3><p data-ar="اختر لغتي المصدر والهدف وحمّل الحزم التي يحتاجها محركك." data-en="Choose source and target languages and download the packs required by your engine.">اختر لغتي المصدر والهدف وحمّل الحزم التي يحتاجها محركك.</p></article>
+        <article><b>03</b><h3 data-ar="ابدأ الترجمة" data-en="Start translating">ابدأ الترجمة</h3><p data-ar="افتح الترجمة الفورية، وحدد منطقة الالتقاط ثم ابدأ التشغيل." data-en="Open live translation, select a capture region and start the session.">افتح الترجمة الفورية، وحدد منطقة الالتقاط ثم ابدأ التشغيل.</p></article>
+      </div>
+    </section>
+    <section id="plans" class="section shell">
+      <div class="section-title"><span class="kicker">04 / PLANS</span><h2 data-ar="الخطط" data-en="Plans">الخطط</h2></div>
+      <div class="cards">
+        <article><h3 data-ar="مجاني" data-en="Free">مجاني</h3><p data-ar="الترجمة الأساسية وترجمة الشاشة متاحتان." data-en="Basic translation and screen translation are available.">الترجمة الأساسية وترجمة الشاشة متاحتان.</p></article>
+        <article><h3>Premium</h3><p data-ar="الاشتراك الشهري والسنوي والمكافآت الاختيارية قيد التخطيط. الدفع والإعلانات غير متاحين حاليًا." data-en="Monthly and annual subscriptions and optional rewards are planned. Payments and ads are currently unavailable.">الاشتراك الشهري والسنوي والمكافآت الاختيارية قيد التخطيط. الدفع والإعلانات غير متاحين حاليًا.</p></article>
+      </div>
+    </section>
+    <section id="faq" class="section shell">
+      <div class="section-title"><span class="kicker">03 / FAQ</span><h2 data-ar="الأسئلة الشائعة" data-en="Frequently asked questions">الأسئلة الشائعة</h2></div>
+      <details><summary data-ar="هل يعمل دون إنترنت؟" data-en="Does it work offline?">هل يعمل دون إنترنت؟</summary><p data-ar="تعمل المحركات المحلية بعد تنزيل حزمها المتوافقة. بعض اللغات أو المزوّدين يحتاجون اتصالًا." data-en="Local engines work after compatible packs are downloaded. Some languages or providers require a connection.">تعمل المحركات المحلية بعد تنزيل حزمها المتوافقة. بعض اللغات أو المزوّدين يحتاجون اتصالًا.</p></details>
+      <details><summary data-ar="هل يدعم كل الألعاب؟" data-en="Does it support every game?">هل يدعم كل الألعاب؟</summary><p data-ar="تختلف النتائج حسب الخط ودقة الشاشة ووضع العرض. جرّب وضع النافذة أو الشاشة الكاملة بلا حدود إذا تعذر الالتقاط." data-en="Results depend on fonts, resolution and display mode. Try windowed or borderless mode if capture fails.">تختلف النتائج حسب الخط ودقة الشاشة ووضع العرض. جرّب وضع النافذة أو الشاشة الكاملة بلا حدود إذا تعذر الالتقاط.</p></details>
+      <details><summary data-ar="أين أبلغ عن مشكلة؟" data-en="Where can I report an issue?">أين أبلغ عن مشكلة؟</summary><p><span data-ar="استخدم صفحة المشكلات على GitHub واحذف البيانات الشخصية من السجلات." data-en="Use GitHub Issues and remove personal data from logs.">استخدم صفحة المشكلات على GitHub واحذف البيانات الشخصية من السجلات.</span> <a href="https://github.com/gamingtarek725-cmd/FLAFYO/issues" data-ar="فتح المشكلات ↗" data-en="Open issues ↗">فتح المشكلات ↗</a></p></details>
+    </section>
+  </main>
+  <footer><div class="shell foot"><span>© FLAFYO Game Translator</span><a href="https://github.com/gamingtarek725-cmd/FLAFYO" data-ar="المستودع على GitHub ↗" data-en="GitHub repository ↗">المستودع على GitHub ↗</a></div></footer>
+</body>
+</html>

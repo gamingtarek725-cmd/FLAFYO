@@ -17,6 +17,9 @@ namespace Flafyo.Desktop;
 
 public partial class MainWindow : Window
 {
+    private void Plans_Click(object sender, RoutedEventArgs e) =>
+        new PlansWindow(_settings.UiLanguage == "en") { Owner = this }.ShowDialog();
+
     private const int HotkeyToggle = 0xF1A, HotkeyScan = 0xF1B, HotkeyCards = 0xF1C, HotkeySpeak = 0xF1D, WmHotkey = 0x0312;
     private const uint ModAlt = 0x1, ModControl = 0x2, ModNoRepeat = 0x4000, VkT = 0x54, VkS = 0x53, VkH = 0x48, VkR = 0x52;
 
@@ -156,6 +159,7 @@ public partial class MainWindow : Window
     // Central fallback catalog for the existing XAML labels while the full resource-dictionary migration is pending.
     private static readonly IReadOnlyDictionary<string, string> ArabicUiText = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["★   الخطط والاشتراك"] = "★   Plans and subscription",
         ["نسخ تقرير الأداء"] = "Copy performance report",
         ["مساحة العمل"] = "WORKSPACE", ["⌂   الرئيسية"] = "⌂   Home",
         ["◉   الترجمة الفورية"] = "◉   Live translation", ["文   ترجمة الصور والنصوص والمستندات"] = "文   Text, image & document tools",
@@ -762,6 +766,14 @@ public partial class MainWindow : Window
             return;
         }
         if (_downloading) return;
+        if (pack.Kind == PackKind.Heavy)
+        {
+            string notice = _settings.UiLanguage == "en"
+                ? "NLLB is licensed CC BY-NC 4.0 for noncommercial use. Review the model license before downloading. Continue?"
+                : "نموذج NLLB مرخّص وفق CC BY-NC 4.0 للاستخدام غير التجاري. راجع ترخيص النموذج قبل التنزيل. هل تريد المتابعة؟";
+            if (MessageBox.Show(notice, "FLAFYO", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
+                return;
+        }
         _downloading = true;
         LightButton.IsEnabled = HeavyButton.IsEnabled = MadladButton.IsEnabled = false;
         string? error = null;

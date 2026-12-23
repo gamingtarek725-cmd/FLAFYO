@@ -59,6 +59,7 @@
           <Button Style="{StaticResource NavButton}" Content="◷   سجل الترجمة" Click="History_Click"/>
           <Button Style="{StaticResource NavButton}" Content="⌕   قواميس الألعاب" Click="Glossary_Click"/>
           <Button Style="{StaticResource NavButton}" Content="⚙   التشخيص والسجلات" Click="DashboardLogs_Click"/>
+          <Button Style="{StaticResource NavButton}" Content="★   الخطط والاشتراك" Click="Plans_Click"/>
         </StackPanel>
         <Border DockPanel.Dock="Bottom" Background="#191B23" BorderBrush="#303542" BorderThickness="1" CornerRadius="14" Padding="13" Margin="0,18,0,0">
           <StackPanel>
