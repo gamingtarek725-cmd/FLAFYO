@@ -61,6 +61,7 @@ public partial class MainWindow : Window
     private Forms.NotifyIcon? _trayIcon;
     private System.Drawing.Icon? _trayIconImage;
     private bool _regionSelectionOpen;
+    private SessionPerformance _performance = new();
 
     private void InitializeTrayIcon()
     {
@@ -113,7 +114,7 @@ public partial class MainWindow : Window
         {
             try
             {
-                var selector = new RegionSelectorWindow();
+                var selector = new RegionSelectorWindow(english: _settings.UiLanguage == "en");
                 if (selector.ShowDialog() == true)
                 {
                     SaveSelectedRegion(selector.SelectedRegion);
@@ -155,6 +156,7 @@ public partial class MainWindow : Window
     // Central fallback catalog for the existing XAML labels while the full resource-dictionary migration is pending.
     private static readonly IReadOnlyDictionary<string, string> ArabicUiText = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["نسخ تقرير الأداء"] = "Copy performance report",
         ["مساحة العمل"] = "WORKSPACE", ["⌂   الرئيسية"] = "⌂   Home",
         ["◉   الترجمة الفورية"] = "◉   Live translation", ["文   ترجمة الصور والنصوص والمستندات"] = "文   Text, image & document tools",
         ["▤   تعريب ملفات الألعاب — قريبًا"] = "▤   Game file localization — coming soon",
@@ -348,6 +350,8 @@ public partial class MainWindow : Window
             PlayStationResetButton.Content = english ? "Exit PlayStation mode" : "إلغاء وضع PlayStation";
             PlayStationNoteText.Text = english ? "Pair and sign in only inside Sony’s official app. FLAFYO never asks for PSN credentials. Capture follows the visible Remote Play client area and reads desktop pixels, so do not minimize or cover the window. You can select a manual region as a fallback." : "الربط وتسجيل الدخول داخل تطبيق Sony الرسمي فقط. FLAFYO لا يطلب بيانات PSN. الالتقاط يتبع مساحة نافذة Remote Play الظاهرة ويقرأ بكسلات سطح المكتب؛ لذلك لا تصغّر النافذة أو تغطّها. يمكنك اختيار منطقة يدوية كبديل.";
             ApplyStaticUiLanguage(english);
+            CopyPerformanceButton.Content = english ? "Copy performance report" : "نسخ تقرير الأداء";
+            UpdatePerformanceSummary(_performance, english);
         }
         finally { _changingUiLanguage = false; }
     }
@@ -396,7 +400,7 @@ public partial class MainWindow : Window
     {
         RegionRadio.IsChecked = true;
         WindowState = WindowState.Minimized;
-        var selector = new RegionSelectorWindow();
+        var selector = new RegionSelectorWindow(english: _settings.UiLanguage == "en");
         bool ok = selector.ShowDialog() == true;
         RestoreFromTray();
         if (!ok)
@@ -542,7 +546,13 @@ public partial class MainWindow : Window
         RefreshProfiles();
         RefreshRunning();
         RefreshBorderless();
-        _watcher.Tick += (_, _) => WatcherTick();
+        _watcher.Tick += (_, _) =>
+        {
+            WatcherTick();
+            if (_pipeline != null) _performance.SetDropped(_pipeline.Stats.DroppedFrames);
+            if (_screen != null) _performance.SetDropped(_screen.DroppedFrames);
+            if (_pipeline != null || _screen != null) UpdatePerformanceSummary(_performance);
+        };
         _watcher.Start();
         _remotePlayWatcher.Tick += (_, _) => UpdateRemotePlayStatus();
         _remotePlayWatcher.Start();
@@ -1170,7 +1180,10 @@ public partial class MainWindow : Window
 
     private System.Drawing.Rectangle? PickOverlayArea()
     {
-        var selector = new RegionSelectorWindow("اسحب بالماوس لتحديد مكان وحجم شريط الترجمة. Esc للإلغاء");
+        var selector = new RegionSelectorWindow(
+            _settings.UiLanguage == "en" ? "Drag to position and size the translation bar. Esc to cancel."
+                : "اسحب بالماوس لتحديد مكان وحجم شريط الترجمة. Esc للإلغاء",
+            _settings.UiLanguage == "en");
         return selector.ShowDialog() == true ? selector.SelectedRegion : (System.Drawing.Rectangle?)null;
     }
 
@@ -1236,7 +1249,7 @@ public partial class MainWindow : Window
     private void Select_Click(object sender, RoutedEventArgs e)
     {
         WindowState = WindowState.Minimized;
-        var selector = new RegionSelectorWindow();
+        var selector = new RegionSelectorWindow(english: _settings.UiLanguage == "en");
         bool ok = selector.ShowDialog() == true;
         RestoreFromTray();
         if (ok) SaveSelectedRegion(selector.SelectedRegion);
@@ -1412,6 +1425,8 @@ public partial class MainWindow : Window
         }
 
         _startingTranslation = true;
+        _performance = new SessionPerformance();
+        UpdatePerformanceSummary(_performance);
         StartButton.IsEnabled = false;
         StopButton.IsEnabled = false;
         StatusText.Text = "جاري تجهيز محركات الترجمة...";
@@ -1654,6 +1669,7 @@ public partial class MainWindow : Window
 
     private void StartRegion(IOcrEngine ocr, TranslationResolver resolver)
     {
+        var performance = _performance;
         Func<System.Drawing.Rectangle> regionProvider = CurrentCaptureRegion;
         var sink = new WpfRegionOverlaySink(EnsureScreenWindow(), regionProvider, () => _settings.Style);
 
@@ -1683,8 +1699,16 @@ public partial class MainWindow : Window
         };
 
         AppLog.WriteOcr("SESSION_START MODE=REGION");
-        p.Latency += l => Dispatcher.InvokeAsync(() =>
-            LatencyText.Text = $"OCR {l.OcrMs:0} ms | ترجمة {l.TranslationMs:0} ms | الإجمالي {l.TotalMs:0} ms");
+        p.Latency += l =>
+        {
+            performance.Add(l.OcrMs, l.TranslationMs, l.TotalMs);
+            performance.SetDropped(p.Stats.DroppedFrames);
+            Dispatcher.InvokeAsync(() =>
+            {
+                LatencyText.Text = $"OCR {l.OcrMs:0} ms | ترجمة {l.TranslationMs:0} ms | الإجمالي {l.TotalMs:0} ms";
+                UpdatePerformanceSummary(performance);
+            });
+        };
         p.Translated += (regionId, src, ar) =>
         {
             _lastArabic = ar;
@@ -1701,6 +1725,7 @@ public partial class MainWindow : Window
 
     private void StartScreen(IOcrLayoutEngine ocr, TranslationResolver resolver)
     {
+        var performance = _performance;
         var area = _monitors.Count > 0 && MonitorBox.SelectedIndex >= 0
             ? _monitors[Math.Min(MonitorBox.SelectedIndex, _monitors.Count - 1)].Bounds
             : new System.Drawing.Rectangle(0, 0, GetSystemMetrics(0), GetSystemMetrics(1));
@@ -1753,17 +1778,58 @@ public partial class MainWindow : Window
         {
             if (lines == 0) LastText.Text = "الـ OCR ما قرأش أي نص من الصورة. جرّب طريقة التصوير المتقدم، أو تأكد إن اللغة الإنجليزية مثبتة في Windows.";
         });
-        sp.Performance += (lines, blocks, ocrMs, translationMs, totalMs) => Dispatcher.InvokeAsync(() =>
+        sp.Performance += (lines, blocks, ocrMs, translationMs, totalMs) =>
         {
-            LatencyText.Text = $"LIVE | OCR {ocrMs:0} ms | ترجمة {translationMs:0} ms | الإجمالي {totalMs:0} ms | النصوص {blocks}";
-        });
-        sp.QueueMetrics += (active, queued, dropped) => Dispatcher.InvokeAsync(() =>
+            performance.Add(ocrMs, translationMs, totalMs);
+            Dispatcher.InvokeAsync(() =>
+            {
+                LatencyText.Text = $"LIVE | OCR {ocrMs:0} ms | ترجمة {translationMs:0} ms | الإجمالي {totalMs:0} ms | النصوص {blocks}";
+                UpdatePerformanceSummary(performance);
+            });
+        };
+        sp.QueueMetrics += (active, queued, dropped) =>
         {
-            QueueText.Text = $"طابور الترجمة: {active} نشطة | {queued} منتظرة | إطارات متجاوزة: {dropped}";
-        });
+            performance.SetDropped(dropped);
+            Dispatcher.InvokeAsync(() =>
+            {
+                QueueText.Text = $"طابور الترجمة: {active} نشطة | {queued} منتظرة | إطارات متجاوزة: {dropped}";
+                UpdatePerformanceSummary(performance);
+            });
+        };
         sp.Start();
         _screen = sp;
         if (!options.Continuous) sp.ScanNow();
+    }
+
+    private void UpdatePerformanceSummary(SessionPerformance performance, bool? english = null)
+    {
+        if (!ReferenceEquals(performance, _performance)) return;
+        bool en = english ?? _settings.UiLanguage == "en";
+        var s = performance.Snapshot();
+        PerformanceSummaryText.Text = s.Samples == 0
+            ? (en ? "No timing samples yet." : "لا توجد قياسات أداء بعد.")
+            : (en
+                ? $"Session average · OCR {s.AverageOcrMs:0} ms · Translation {s.AverageTranslationMs:0} ms · Total {s.AverageTotalMs:0} ms · Dropped {s.DroppedItems}"
+                : $"متوسط الجلسة · OCR {s.AverageOcrMs:0} ms · الترجمة {s.AverageTranslationMs:0} ms · الإجمالي {s.AverageTotalMs:0} ms · المتجاوزة {s.DroppedItems}");
+    }
+
+    private void CopyPerformance_Click(object sender, RoutedEventArgs e)
+    {
+        var snapshot = _performance.Snapshot();
+        if (snapshot.Samples == 0)
+        {
+            StatusText.Text = _settings.UiLanguage == "en" ? "Run translation to collect timing samples." : "شغّل الترجمة لجمع قياسات الأداء.";
+            return;
+        }
+        try
+        {
+            Clipboard.SetText(snapshot.ToReport());
+            StatusText.Text = _settings.UiLanguage == "en" ? "Performance report copied." : "تم نسخ تقرير الأداء.";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = (_settings.UiLanguage == "en" ? "Could not copy report: " : "تعذر نسخ التقرير: ") + ex.Message;
+        }
     }
 
     private static string DiagnosticText(string? value, int maxLength)

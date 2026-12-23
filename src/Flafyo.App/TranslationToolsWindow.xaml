@@ -40,14 +40,14 @@
         <Grid Margin="12">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
           <TextBlock Text="النص الأصلي" FontWeight="Bold" Margin="0,0,0,7"/>
-          <TextBox x:Name="TextInputBox" Grid.Row="1" MinHeight="170"/>
+          <TextBox x:Name="TextInputBox" Grid.Row="1" MinHeight="170" TextChanged="TextDirection_Changed"/>
           <DockPanel Grid.Row="2" Margin="0,8">
             <Button Content="ترجم النص" Click="TranslateText_Click" Background="#5947D8"/>
             <Button Content="مسح" Click="ClearText_Click"/>
             <Button Content="حفظ النتيجة" Click="SaveText_Click"/>
             <TextBlock x:Name="TextStatus" VerticalAlignment="Center" Foreground="#9AA4BD" Margin="8,0"/>
           </DockPanel>
-          <TextBox x:Name="TextOutputBox" Grid.Row="3" IsReadOnly="True" MinHeight="170"/>
+          <TextBox x:Name="TextOutputBox" Grid.Row="3" IsReadOnly="True" MinHeight="170" TextChanged="TextDirection_Changed"/>
         </Grid>
       </TabItem>
       <TabItem Header="ترجمة الصور">
@@ -65,8 +65,8 @@
           <TextBlock Grid.Row="2" Text="النص المستخرج والترجمة" FontWeight="Bold" Margin="0,10,0,7"/>
           <Grid Grid.Row="3">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <TextBox x:Name="ImageSourceBox" Margin="0,0,6,0" IsReadOnly="True"/>
-            <TextBox x:Name="ImageOutputBox" Grid.Column="1" Margin="6,0,0,0" IsReadOnly="True"/>
+            <TextBox x:Name="ImageSourceBox" Margin="0,0,6,0" IsReadOnly="True" TextChanged="TextDirection_Changed"/>
+            <TextBox x:Name="ImageOutputBox" Grid.Column="1" Margin="6,0,0,0" IsReadOnly="True" TextChanged="TextDirection_Changed"/>
           </Grid>
         </Grid>
       </TabItem>
@@ -82,8 +82,8 @@
           </WrapPanel>
           <Grid Grid.Row="1">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <TextBox x:Name="DocumentSourceBox" Margin="0,0,6,0" IsReadOnly="True"/>
-            <TextBox x:Name="DocumentOutputBox" Grid.Column="1" Margin="6,0,0,0" IsReadOnly="True"/>
+            <TextBox x:Name="DocumentSourceBox" Margin="0,0,6,0" IsReadOnly="True" TextChanged="TextDirection_Changed"/>
+            <TextBox x:Name="DocumentOutputBox" Grid.Column="1" Margin="6,0,0,0" IsReadOnly="True" TextChanged="TextDirection_Changed"/>
           </Grid>
           <DockPanel Grid.Row="2" Margin="0,8">
             <ProgressBar x:Name="DocumentProgress" Width="220" Height="9" Minimum="0" Maximum="100" VerticalAlignment="Center"/>

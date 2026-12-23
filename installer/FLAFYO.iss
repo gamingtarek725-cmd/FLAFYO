@@ -7,7 +7,7 @@
 #endif
 [Setup]
 AppName=FLAFYO GAME TRANSLATOR
-AppVersion=0.3.19
+AppVersion=0.3.20
 AppPublisher=FLAFYO
 DefaultDirName={autopf}\\FLAFYO Game Translator
 DefaultGroupName=FLAFYO

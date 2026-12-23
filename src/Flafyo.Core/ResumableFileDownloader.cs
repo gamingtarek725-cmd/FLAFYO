@@ -14,7 +14,7 @@ public sealed class ResumableFileDownloader
     public ResumableFileDownloader(HttpClient http) =>
         _http = http ?? throw new ArgumentNullException(nameof(http));
 
-    /// <param name="uri">Absolute HTTPS or HTTP source URI.</param>
+    /// <param name="uri">Absolute HTTPS source URI.</param>
     /// <param name="partPath">Temporary destination. It is intentionally retained after transient failures.</param>
     /// <param name="progress">Receives the total number of bytes currently present in the temporary file.</param>
     // Backward-compatible overload for existing download callers that only consume byte progress.
@@ -69,13 +69,20 @@ public sealed class ResumableFileDownloader
 
         response.EnsureSuccessStatusCode();
 
-        long? totalBytes = response.Content.Headers.ContentRange?.Length ?? response.Content.Headers.ContentLength;
+        long? totalBytes = response.StatusCode == HttpStatusCode.PartialContent
+            ? response.Content.Headers.ContentRange?.Length
+            : response.Content.Headers.ContentLength;
         bool append;
         if (response.StatusCode == HttpStatusCode.PartialContent)
         {
             var range = response.Content.Headers.ContentRange;
-            if (range?.From != existing)
+            if (range?.From != existing || range.To is null ||
+                !string.Equals(range.Unit, "bytes", StringComparison.OrdinalIgnoreCase) ||
+                (range.Length.HasValue && range.To.Value >= range.Length.Value))
                 throw new InvalidDataException("The server returned a partial response for an unexpected byte range.");
+            var rangeLength = range.To.Value - existing + 1;
+            if (response.Content.Headers.ContentLength is long contentLength && contentLength != rangeLength)
+                throw new InvalidDataException("The response length does not match its byte range.");
             append = existing > 0;
         }
         else
@@ -97,12 +104,20 @@ public sealed class ResumableFileDownloader
         int read;
         while ((read = await source.ReadAsync(buffer.AsMemory(0, buffer.Length), ct).ConfigureAwait(false)) > 0)
         {
+            if (response.StatusCode == HttpStatusCode.PartialContent &&
+                response.Content.Headers.ContentRange?.To is long end && written + read > end + 1)
+                throw new InvalidDataException("The response exceeds its declared byte range.");
             await destination.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
             written += read;
             progress?.Invoke(written, totalBytes);
         }
 
         await destination.FlushAsync(ct).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.PartialContent &&
+            response.Content.Headers.ContentRange?.To is long lastByte && written != lastByte + 1)
+            throw new EndOfStreamException("The response ended at an unexpected byte offset.");
+        if (totalBytes.HasValue && written != totalBytes.Value)
+            throw new EndOfStreamException("The download is incomplete.");
         return written;
     }
 }

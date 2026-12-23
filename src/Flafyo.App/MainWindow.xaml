@@ -224,6 +224,8 @@
                   <TextBlock x:Name="EngineText" Style="{StaticResource WarnText}" Margin="0,8,0,0"/>
                   <TextBlock x:Name="LatencyText" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
                   <TextBlock x:Name="QueueText" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
+                  <TextBlock x:Name="PerformanceSummaryText" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
+                  <Button x:Name="CopyPerformanceButton" Content="نسخ تقرير الأداء" Click="CopyPerformance_Click" HorizontalAlignment="Right" Margin="0,8,0,0"/>
                   <TextBlock x:Name="LastText" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
                   <Grid Margin="0,20,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

@@ -131,4 +131,48 @@ public sealed class ResumableFileDownloaderTests
             new Uri("https://example.test/model.bin"), path, null, CancellationToken.None));
         Assert.Equal("abc", await File.ReadAllTextAsync(path));
     }
+
+    [Fact]
+    public async Task Rejects_range_with_inconsistent_content_length_before_writing()
+    {
+        var path = NewTempPath();
+        await File.WriteAllTextAsync(path, "abc");
+        using var handler = new DelegateHandler(_ =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.PartialContent)
+            {
+                Content = new ByteArrayContent(Encoding.UTF8.GetBytes("de"))
+            };
+            response.Content.Headers.ContentRange = new ContentRangeHeaderValue(3, 5, 6);
+            return response;
+        });
+        using var http = new HttpClient(handler);
+        var downloader = new ResumableFileDownloader(http);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => downloader.DownloadAsync(
+            new Uri("https://example.test/model.bin"), path, null, CancellationToken.None));
+        Assert.Equal("abc", await File.ReadAllTextAsync(path));
+    }
+
+    [Fact]
+    public async Task Does_not_report_a_short_range_as_a_complete_download()
+    {
+        var path = NewTempPath();
+        await File.WriteAllTextAsync(path, "abc");
+        using var handler = new DelegateHandler(_ =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.PartialContent)
+            {
+                Content = new ByteArrayContent(Encoding.UTF8.GetBytes("de"))
+            };
+            response.Content.Headers.ContentRange = new ContentRangeHeaderValue(3, 4, 6);
+            return response;
+        });
+        using var http = new HttpClient(handler);
+        var downloader = new ResumableFileDownloader(http);
+
+        await Assert.ThrowsAsync<EndOfStreamException>(() => downloader.DownloadAsync(
+            new Uri("https://example.test/model.bin"), path, null, CancellationToken.None));
+        Assert.Equal("abcde", await File.ReadAllTextAsync(path));
+    }
 }

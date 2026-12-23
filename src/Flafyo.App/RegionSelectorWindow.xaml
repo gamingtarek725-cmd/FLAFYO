@@ -4,8 +4,24 @@
         WindowStyle="None" AllowsTransparency="True" Background="#66000000" Topmost="True"
         ShowInTaskbar="False" ResizeMode="NoResize" Cursor="Cross" WindowStartupLocation="Manual">
   <Canvas x:Name="Root" Background="Transparent">
-    <TextBlock x:Name="Hint" Text="اسحب بالماوس حول مكان النص (الترجمة/الحوار). Esc للإلغاء" Foreground="White" FontSize="22"
-               Canvas.Left="40" Canvas.Top="30" FlowDirection="RightToLeft"/>
-    <Rectangle x:Name="Box" Stroke="#A78BFA" StrokeThickness="2" Fill="#22A78BFA" Visibility="Collapsed"/>
+    <Rectangle x:Name="InputSurface" Width="{Binding ActualWidth, ElementName=Root}"
+               Height="{Binding ActualHeight, ElementName=Root}" Fill="Transparent"/>
+    <TextBlock x:Name="Hint" Text="اسحب لتحديد المنطقة ثم أكد الاختيار. Esc للإلغاء" Foreground="White" FontSize="22"
+               Canvas.Left="40" Canvas.Top="30" FlowDirection="RightToLeft" IsHitTestVisible="False"/>
+    <Rectangle x:Name="Box" Stroke="#A78BFA" StrokeThickness="2" Fill="#22A78BFA" Visibility="Collapsed" IsHitTestVisible="False"/>
+    <Border x:Name="PreviewLabel" Visibility="Collapsed" IsHitTestVisible="False" Background="#E6191B23"
+            BorderBrush="#A78BFA" BorderThickness="1" CornerRadius="4" Padding="4">
+      <TextBlock x:Name="PreviewCaption" Text="معاينة الترجمة" Foreground="White" FontSize="12" FlowDirection="RightToLeft"/>
+    </Border>
+    <Border x:Name="ConfirmationBar" Visibility="Collapsed" Canvas.Left="24" Canvas.Top="24"
+            Background="#191B23" BorderBrush="#A78BFA" BorderThickness="1" CornerRadius="10" Padding="12"
+            FlowDirection="RightToLeft">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock x:Name="SelectionSize" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,0"/>
+        <Button x:Name="ConfirmButton" Content="تأكيد المنطقة" Click="Confirm_Click" Padding="10,5"/>
+        <Button x:Name="RedrawButton" Content="إعادة التحديد" Click="Redraw_Click" Padding="10,5" Margin="8,0,0,0"/>
+        <Button x:Name="CancelButton" Content="إلغاء" Click="Cancel_Click" Padding="10,5" Margin="8,0,0,0"/>
+      </StackPanel>
+    </Border>
   </Canvas>
 </Window>
