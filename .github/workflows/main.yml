@@ -173,6 +173,9 @@ jobs:
           }
       - name: Build application with native runtime files
         run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish
+      - name: Check published Windows application startup
+        shell: pwsh
+        run: ./scripts/smoke_windows_startup.ps1 -Executable publish/FLAFYO.GameTranslator.exe
       - name: Verify Whisper and CPU ONNX runtime layout
         shell: pwsh
         run: |

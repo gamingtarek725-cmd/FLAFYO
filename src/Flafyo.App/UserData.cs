@@ -106,6 +106,10 @@ public sealed class AppSettings
                 var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path));
                 if (loaded != null)
                 {
+                    // Older or hand-edited JSON can explicitly contain null for
+                    // properties whose initializers normally supply defaults.
+                    loaded.Style ??= new OverlayStyle();
+                    loaded.Glossaries ??= new List<string>();
                     settings = loaded;
                     return true;
                 }
