@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
@@ -32,25 +33,46 @@ public partial class TranslationToolsWindow : Window
         {
             _closing = true;
             _operation?.Cancel();
-            _operation?.Dispose();
-            (_ocr as IDisposable)?.Dispose();
-            _translatorLifetime?.Dispose();
+            if (_operation == null) ReleaseResources();
         };
     }
 
-    private CancellationTokenSource BeginOperation()
+    private CancellationTokenSource? BeginOperation()
     {
-        _operation?.Cancel();
-        _operation?.Dispose();
+        if (_operation != null) return null;
         _operation = new CancellationTokenSource();
         CancelButton.IsEnabled = true;
         return _operation;
     }
 
+    private void TextDirection_Changed(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.TextBox box) return;
+        foreach (var rune in box.Text.EnumerateRunes())
+        {
+            if (!System.Text.Rune.IsLetter(rune)) continue;
+            int value = rune.Value;
+            bool rtl = value is >= 0x0590 and <= 0x08FF
+                or >= 0xFB1D and <= 0xFDFF
+                or >= 0xFE70 and <= 0xFEFF;
+            box.FlowDirection = rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            return;
+        }
+    }
+
     private void EndOperation()
     {
+        _operation?.Dispose();
+        _operation = null;
         CancelButton.IsEnabled = false;
-        if (!_closing) GlobalStatus.Text = "جاهز";
+        if (_closing) ReleaseResources();
+        else GlobalStatus.Text = "جاهز";
+    }
+
+    private void ReleaseResources()
+    {
+        (_ocr as IDisposable)?.Dispose();
+        _translatorLifetime?.Dispose();
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => _operation?.Cancel();
@@ -62,19 +84,6 @@ public partial class TranslationToolsWindow : Window
         return (await _resolver.ResolveAsync(normalized, ct).ConfigureAwait(false)).Text;
     }
 
-    private static IEnumerable<string> SplitLongText(string text, int maxLength = 650)
-    {
-        text = text.Trim();
-        while (text.Length > maxLength)
-        {
-            int cut = text.LastIndexOf(' ', maxLength);
-            if (cut < maxLength / 2) cut = maxLength;
-            yield return text[..cut].Trim();
-            text = text[cut..].Trim();
-        }
-        if (text.Length > 0) yield return text;
-    }
-
     private async Task<List<string>> TranslateSegmentsAsync(IReadOnlyList<string> segments, CancellationToken ct, Action<int, int>? progress = null)
     {
         var output = new List<string>(segments.Count);
@@ -83,7 +92,7 @@ public partial class TranslationToolsWindow : Window
         {
             ct.ThrowIfCancellationRequested();
             if (string.IsNullOrWhiteSpace(segment)) { output.Add(""); done++; progress?.Invoke(done, segments.Count); continue; }
-            var pieces = SplitLongText(segment).ToArray();
+            var pieces = TextSegments.SplitLongText(segment).ToArray();
             var translatedPieces = new List<string>(pieces.Length);
             foreach (var piece in pieces)
                 translatedPieces.Add(await TranslateAsync(piece, ct).ConfigureAwait(false));
@@ -99,6 +108,7 @@ public partial class TranslationToolsWindow : Window
         string source = TextInputBox.Text.Trim();
         if (source.Length == 0) { TextStatus.Text = "اكتب النص أولًا."; return; }
         var cts = BeginOperation();
+        if (cts == null) return;
         try
         {
             TextStatus.Text = "جاري الترجمة…";
@@ -157,6 +167,7 @@ public partial class TranslationToolsWindow : Window
     {
         if (string.IsNullOrWhiteSpace(_imagePath) || !File.Exists(_imagePath)) { ImagePathText.Text = "اختار صورة أولًا."; return; }
         var cts = BeginOperation();
+        if (cts == null) return;
         try
         {
             ImagePathText.Text = "جاري قراءة الصورة…";
@@ -203,7 +214,7 @@ public partial class TranslationToolsWindow : Window
             var range = new System.Windows.Documents.TextRange(flow.ContentStart, flow.ContentEnd);
             using var rtf = File.OpenRead(path);
             range.Load(rtf, System.Windows.DataFormats.Rtf);
-            return range.Text.Replace("\\r\\n", "\\n").Split("\\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+            return TextSegments.SplitLines(range.Text);
         }
         if (ext == ".pdf")
         {
@@ -226,6 +237,7 @@ public partial class TranslationToolsWindow : Window
     {
         if (string.IsNullOrWhiteSpace(_documentPath) || !File.Exists(_documentPath)) { DocumentStatus.Text = "افتح مستندًا أولًا."; return; }
         var cts = BeginOperation();
+        if (cts == null) return;
         try
         {
             var segments = ExtractDocumentSegments(_documentPath);

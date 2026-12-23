@@ -7,6 +7,29 @@ namespace Flafyo.Core.Tests;
 public sealed class AppSettingsRecoveryTests
 {
     [Fact]
+    public void Null_nested_settings_are_repaired_without_discarding_other_preferences()
+    {
+        var directory = CreateTempDirectory();
+        try
+        {
+            var path = Path.Combine(directory, "settings.json");
+            File.WriteAllText(path, """{"SpeedIndex":2,"Style":null,"Glossaries":null}""");
+
+            var loaded = AppSettings.LoadFrom(path);
+
+            Assert.Equal(2, loaded.SpeedIndex);
+            Assert.NotNull(loaded.Style);
+            Assert.NotNull(loaded.Glossaries);
+            Assert.True(loaded.Style.IslandEnabled);
+            Assert.Empty(loaded.Glossaries);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Invalid_settings_are_restored_from_last_good_backup()
     {
         var directory = CreateTempDirectory();

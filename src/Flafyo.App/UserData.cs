@@ -69,6 +69,11 @@ public sealed class AppSettings
     public bool UseAiApi { get; set; }
     public double WindowWidth { get; set; }
     public double WindowHeight { get; set; }
+    public string UiLanguage { get; set; } = "ar";
+    // Translation language pair. Existing settings files safely receive these defaults.
+    public string SourceLanguage { get; set; } = "en";
+    public string TargetLanguage { get; set; } = "ar";
+    public bool PlayStationRemotePlayMode { get; set; }
 
     public static AppSettings Load() => LoadFrom(UserData.SettingsFile);
 
@@ -101,6 +106,10 @@ public sealed class AppSettings
                 var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path));
                 if (loaded != null)
                 {
+                    // Older or hand-edited JSON can explicitly contain null for
+                    // properties whose initializers normally supply defaults.
+                    loaded.Style ??= new OverlayStyle();
+                    loaded.Glossaries ??= new List<string>();
                     settings = loaded;
                     return true;
                 }

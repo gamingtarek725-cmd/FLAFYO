@@ -113,6 +113,8 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Run tests
         run: dotnet test tests/Flafyo.Core.Tests -c Release
+      - name: Validate bilingual Windows UI catalog
+        run: python scripts/validate_ui_localization.py
       - name: Generate FLAFYO application icon
         shell: pwsh
         run: |
@@ -171,6 +173,9 @@ jobs:
           }
       - name: Build application with native runtime files
         run: dotnet publish src/Flafyo.App/Flafyo.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o publish
+      - name: Check published Windows application startup
+        shell: pwsh
+        run: ./scripts/smoke_windows_startup.ps1 -Executable publish/FLAFYO.GameTranslator.exe
       - name: Verify Whisper and CPU ONNX runtime layout
         shell: pwsh
         run: |
@@ -297,4 +302,88 @@ jobs:
             release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256
             release-assets/FLAFYO.GameTranslator.exe
             release-assets/FLAFYO.GameTranslator.exe.sha256
+          fail_on_unmatched_files: true
+
+  publish-v0320-preview:
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/feature/global-localization-monetization' &&
+      github.event.head_commit.message == 'release: FLAFYO v0.3.20 preview'
+    needs:
+      - windows
+      - madlad-contract
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download validated Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: FLAFYO-Setup
+          path: release-assets
+      - name: Verify installer checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          tr -d '\015' < FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256 | sha256sum --check
+      - name: Publish v0.3.20 preview
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.20
+          target_commitish: ${{ github.sha }}
+          name: FLAFYO GAME TRANSLATOR v0.3.20 Preview
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          body: |
+            Windows preview with capture-area confirmation, translation placement preview,
+            session performance summaries and a copyable timing report.
+            Includes download range validation and text/RTF handling fixes.
+            In-game acceptance testing is still needed.
+          files: |
+            release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe
+            release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256
+          fail_on_unmatched_files: true
+
+  publish-v0321-preview:
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/feature/global-localization-monetization' &&
+      github.event.head_commit.message == 'release: FLAFYO v0.3.21 preview'
+    needs:
+      - windows
+      - madlad-contract
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: FLAFYO-Setup
+          path: release-assets
+      - name: Verify installer checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          tr -d '\015' < FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256 | sha256sum --check
+      - name: Publish v0.3.21 preview
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.21
+          target_commitish: ${{ github.sha }}
+          name: FLAFYO GAME TRANSLATOR v0.3.21 Preview
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          body: |
+            Preview with a bilingual plans window and tested entitlement policy,
+            signed lease verification and server-side ledger primitives.
+            Payments and rewarded ads are not live. Windows game acceptance is pending.
+          files: |
+            release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe
+            release-assets/FLAFYO-GAME-TRANSLATOR-Setup.exe.sha256
           fail_on_unmatched_files: true

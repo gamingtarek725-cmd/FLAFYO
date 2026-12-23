@@ -14,17 +14,21 @@ namespace Flafyo.Windows;
 public sealed class WindowsOcrEngine : IOcrEngine, IOcrLayoutEngine
 {
     private readonly OcrEngine? _engine;
+    private readonly bool _requestedLanguageAvailable;
     private volatile int _scale;
 
     /// <param name="scale">Enlargement factor 1–4 (3 for very small text).</param>
     public WindowsOcrEngine(string languageTag = "en-US", int scale = 2)
     {
         _scale = Math.Clamp(scale, 1, 4);
-        try { _engine = OcrEngine.TryCreateFromLanguage(new Language(languageTag)); } catch { /* try fallback */ }
-        _engine ??= OcrEngine.TryCreateFromUserProfileLanguages();
+        OcrEngine? requested = null;
+        try { requested = OcrEngine.TryCreateFromLanguage(new Language(languageTag)); } catch { /* language pack may be missing */ }
+        _requestedLanguageAvailable = requested != null;
+        _engine = requested ?? OcrEngine.TryCreateFromUserProfileLanguages();
     }
 
     public bool IsAvailable => _engine != null;
+    public bool IsRequestedLanguageAvailable => _requestedLanguageAvailable;
     public bool AutoInvert { get; set; } = true;
     /// <summary>Runs an optional high-contrast OCR pass when the first pass finds only a small amount of text.</summary>
     public bool EnhancedRecognition { get; set; }
