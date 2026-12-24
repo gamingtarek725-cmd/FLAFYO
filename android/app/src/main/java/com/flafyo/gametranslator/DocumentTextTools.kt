@@ -251,6 +251,8 @@ private fun readDocx(context: Context, uri: Uri): String {
             }
             val bytes = xml ?: error("ملف DOCX لا يحتوي على مستند Word قابل للقراءة.")
             val parser = XmlPullParserFactory.newInstance().newPullParser()
+            parser.setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL, false)
+            parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
             parser.setInput(ByteArrayInputStream(bytes), "UTF-8")
             val paragraphs = mutableListOf<String>()
             val current = StringBuilder()
