@@ -23,7 +23,7 @@ Native Android project isolated under `/android`. Windows source and Windows wor
 
 ## Not complete yet
 - Free-form drag-to-select OCR region is implemented in code with a temporary touch overlay and persistent crop bounds; runtime coordinate alignment and touch behavior still require physical-device testing.
-- A verified in-app Arabic/English Tesseract pack catalogue with download, pause/resume, progress, and delete controls.
+- A user-facing Tesseract language-pack manager UI, including verified Arabic/English download catalogue, progress, and delete controls. The safe local-file import core exists but is not yet wired to the screen.
 - Additional OCR engines (including PaddleOCR) after compatibility and performance validation.
 - Translation model download controls/progress and model removal.
 - Game-specific profiles and text/image/PDF/DOCX/RTF/TXT tools.
