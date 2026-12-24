@@ -185,6 +185,7 @@
                     </RadioButton>
                   </StackPanel>
                   <Button x:Name="SelectButton" Content="تحديد منطقة النص" Margin="0,18,0,0" Click="Select_Click" HorizontalAlignment="Right"/>
+                  <Button x:Name="AddRegionButton" Content="إضافة منطقة التقاط أخرى (حتى 8)" Margin="0,8,0,0" Click="AddCaptureRegion_Click" HorizontalAlignment="Right"/>
                   <TextBlock x:Name="RegionText" Text="لم يتم اختيار منطقة بعد" Foreground="#9AA3B2" Margin="0,8,0,0"/>
                   <Border Background="#151A24" BorderBrush="#303542" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,14,0,0">
                     <StackPanel>
