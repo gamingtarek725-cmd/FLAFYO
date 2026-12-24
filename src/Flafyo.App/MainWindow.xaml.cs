@@ -54,6 +54,7 @@ public partial class MainWindow : Window
     private List<GameProfile> _profiles = new();
     private List<string> _runningExes = new();
     private GameProfile? _activeProfile;
+    private GameTranslationMemory? _gameMemory;
     private readonly HashSet<string> _loggedBlocks = new(StringComparer.Ordinal);
     private readonly DispatcherTimer _watcher = new() { Interval = TimeSpan.FromSeconds(2.5) };
     private readonly DispatcherTimer _remotePlayWatcher = new() { Interval = TimeSpan.FromSeconds(2.5) };
@@ -1362,6 +1363,8 @@ public partial class MainWindow : Window
     private (TranslationResolver Resolver, ITranslator Translator, string Mode) BuildWithInner(ITranslator inner, string mode)
     {
         bool englishToArabic = _settings.SourceLanguage == "en" && _settings.TargetLanguage == "ar";
+        var exe = _activeProfile?.ExeName;
+        _gameMemory = exe == null ? null : new GameTranslationMemory(ProfileStore.MemoryFile(exe, _settings.SourceLanguage, _settings.TargetLanguage), _settings.SourceLanguage, _settings.TargetLanguage);
 
         // Existing game dictionaries, phrasebook entries, brand mappings and idiom rules are English → Arabic.
         // Do not accidentally inject those translations into other language pairs.
@@ -1375,10 +1378,11 @@ public partial class MainWindow : Window
             s => englishToArabic && _masculine ? ArabicGender.MakeMasculine(s, _masculineMap) : s);
 
         UserData.EnsureTemplates();
-        var exe = _activeProfile?.ExeName;
         var dictionary = englishToArabic
             ? BuiltInDictionary.Load(UserData.DictionaryFile)
             : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (_gameMemory != null)
+            foreach (var kv in _gameMemory.Snapshot()) dictionary[kv.Key] = kv.Value;
 
         if (englishToArabic && _settings.TranslateBrands)
             foreach (var kv in BrandDictionary.Load()) dictionary.TryAdd(kv.Key, kv.Value);
@@ -1723,6 +1727,7 @@ public partial class MainWindow : Window
         };
         p.Translated += (regionId, src, ar) =>
         {
+            RememberGameTranslation(src, ar);
             _lastArabic = ar;
             Dispatcher.InvokeAsync(() => LastText.Text = $"المقروء: {src}\nالترجمة: {ar}");
             AppendHistory(src, ar);
@@ -1783,7 +1788,11 @@ public partial class MainWindow : Window
         sp.Updated += blocks =>
         {
             foreach (var b in blocks)
-                if (_loggedBlocks.Add(b.Block.Text)) AppendHistory(b.Block.Text, b.Arabic);     // new texts go to the history for correction
+                if (_loggedBlocks.Add(b.Block.Text))
+                {
+                    RememberGameTranslation(b.Block.Text, b.Arabic);
+                    AppendHistory(b.Block.Text, b.Arabic);     // new texts go to the history for correction
+                }
             Dispatcher.InvokeAsync(() => LastText.Text = $"عدد النصوص المترجمة على الشاشة: {blocks.Count}");
         };
         sp.Scanned += (lines, blocks, ms) => Dispatcher.InvokeAsync(() =>
@@ -1848,6 +1857,12 @@ public partial class MainWindow : Window
     {
         var text = TextNormalizer.Normalize(value);
         return text.Length <= maxLength ? text : text[..maxLength] + "…";
+    }
+
+    private void RememberGameTranslation(string source, string translation)
+    {
+        try { _gameMemory?.Remember(source, translation); }
+        catch (Exception ex) { AppLog.Write("Game memory save failed: " + ex.Message); }
     }
 
     private static void AppendHistory(string src, string ar) => Task.Run(() =>
