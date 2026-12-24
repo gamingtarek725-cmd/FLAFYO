@@ -144,6 +144,12 @@ class ScreenCaptureService : Service() {
             2
         ).also { reader ->
             reader.setOnImageAvailableListener({ source ->
+                // Do not allocate or crop full-screen bitmaps while the user is
+                // interacting with the region selector overlay.
+                if (selectingRegion) {
+                    source.acquireLatestImage()?.close()
+                    return@setOnImageAvailableListener
+                }
                 val now = android.os.SystemClock.elapsedRealtime()
                 if (now - lastOcrAt < currentOcrIntervalMs() || !ocrInFlight.compareAndSet(false, true)) {
                     source.acquireLatestImage()?.close()
@@ -248,7 +254,12 @@ class ScreenCaptureService : Service() {
                                 try {
                                     val translated = translator.translate(sourceText)
                                     sendOcrResult(sourceText, null, result.engine.name, translated)
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
                                 } catch (error: Exception) {
+                                    // Allow the same unchanged source text to retry
+                                    // on a later frame after a transient model failure.
+                                    lastTranslationSource = ""
                                     sendOcrResult(
                                         sourceText,
                                         "تعذر تجهيز/تشغيل نموذج الترجمة: " + (error.message ?: "خطأ غير معروف"),
