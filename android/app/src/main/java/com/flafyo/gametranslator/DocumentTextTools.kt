@@ -275,7 +275,7 @@ private fun readDocx(context: Context, uri: Uri): String {
 
 private suspend fun readPdfWithOcr(context: Context, uri: Uri, engineName: String, language: String): String {
     val descriptor = context.contentResolver.openFileDescriptor(uri, "r") ?: error("تعذر فتح ملف PDF.")
-    descriptor.use { pfd ->
+    return descriptor.use { pfd ->
         PdfRenderer(pfd).use { renderer ->
             require(renderer.pageCount <= 20) { "هذا الإصدار يعالج حتى 20 صفحة PDF في العملية الواحدة." }
             val engineId = runCatching { OcrEngineId.valueOf(engineName) }.getOrDefault(OcrEngineId.ML_KIT)
