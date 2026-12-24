@@ -6,22 +6,22 @@ This is the migration checklist for bringing the Windows desktop feature set to 
 
 | Desktop capability | Android migration target | Current status |
 |---|---|---|
-| Drag-to-select screen region | Adjustable Android crop rectangle with saved coordinates | Partial: full-screen / centered crop only |
+| Drag-to-select screen region | Adjustable Android crop rectangle with saved normalized coordinates | Implemented in code: full-screen / centered / free-form drag selection; coordinate alignment and touch behavior still need device testing |
 | Periodic region capture | MediaProjection foreground service | Implemented in code; device test required |
-| Windows offline OCR (English) | Android OCR providers with language packs | Partial: ML Kit Latin + Tesseract integration |
+| Windows offline OCR (English) | Android OCR providers with language packs | Multiple ML Kit script-specific recognizers + Tesseract 5; Arabic/English Tesseract packs still need a verified user-facing installer |
 | Non-blocking capture → detect → OCR → translate pipeline | Bounded coroutine pipeline, stale-frame dropping, cancellation | Partial: current single-flight throttled processing |
 | Change detection to skip unchanged frames | Sampled frame fingerprint gate | Implemented in code; threshold tuning/device test required |
 | Drop-oldest bounded queues | Back-pressure and latest-frame processing | Partial |
 | Translation resolver: dictionary → cache → model | Local dictionary + translation cache + offline model | Partial |
-| Built-in and user-editable game dictionary | In-app dictionary editor/import/export | Not implemented |
-| Translation cache | Persistent bounded cache | Not implemented |
+| Built-in and user-editable game dictionary | In-app dictionary editor/import/export | Built-in glossary + add/edit/delete user glossary (up to 300 terms); import/export not implemented |
+| Translation cache | Persistent bounded cache | Implemented: persistent cache capped at 500 entries |
 | Online fallback translator | Optional provider abstraction and privacy controls | Not implemented |
 | OPUS-MT English→Arabic ONNX offline model | Downloadable ONNX pack, integrity checks, tokenizer/runtime | Not implemented on Android |
 | Model download progress and installed state | Download manager with pause/resume/retry/delete | Partial / not exposed in UI |
 | Lazy model loading and CPU thread tuning | Device-aware model loading and performance profiles | Not implemented |
-| Transparent click-through overlay positioned by selected region | Non-touchable overlay positioned at crop bounds | Partial: fixed top overlay |
+| Transparent click-through overlay positioned by selected region | Non-touchable overlay positioned at crop bounds | Partial: non-touchable floating overlay exists; positioning relative to selected crop and capture exclusion are not implemented |
 | Overlay hidden from capture | Android capture exclusion / secure overlay behavior where supported | Not implemented / platform-dependent |
-| Live OCR, translation and latency display | Android live diagnostics | Partial: OCR duration and frame counters exposed; translation latency pending |
+| Live OCR, translation and latency display | Android live diagnostics | Partial: OCR duration and processed/skipped frame counters exposed; translation latency pending |
 | Weak / balanced / fast speed presets | Frame interval, OCR cadence, CPU and resolution controls | Not implemented |
 | Start / stop lifecycle and resource cleanup | Foreground service lifecycle and recovery | Implemented in code; device test required |
 
