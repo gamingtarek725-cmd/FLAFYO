@@ -43,6 +43,7 @@ public sealed class AppSettings
     public int Y { get; set; }
     public int Width { get; set; }
     public int Height { get; set; }
+    public List<CaptureRegionSettings> CaptureRegions { get; set; } = new();
     public int SpeedIndex { get; set; } = 1;
     public int TextSizeIndex { get; set; } = 1;
     public int PackIndex { get; set; } = 0;
@@ -110,6 +111,10 @@ public sealed class AppSettings
                     // properties whose initializers normally supply defaults.
                     loaded.Style ??= new OverlayStyle();
                     loaded.Glossaries ??= new List<string>();
+                    loaded.CaptureRegions ??= new List<CaptureRegionSettings>();
+                    if (loaded.CaptureRegions.Count == 0 && loaded.Width >= 20 && loaded.Height >= 10)
+                        loaded.CaptureRegions.Add(CaptureRegionSettings.From(new System.Drawing.Rectangle(loaded.X, loaded.Y, loaded.Width, loaded.Height)));
+                    loaded.CaptureRegions = loaded.CaptureRegions.Where(region => region.IsValid).Take(8).ToList();
                     settings = loaded;
                     return true;
                 }
@@ -133,6 +138,17 @@ public sealed class AppSettings
         }
         catch { }
     }
+}
+
+public sealed class CaptureRegionSettings
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+    public int Width { get; set; }
+    public int Height { get; set; }
+    public bool IsValid => Width is >= 20 and <= 32768 && Height is >= 10 and <= 32768 && X is >= -32768 and <= 32768 && Y is >= -32768 and <= 32768;
+    public System.Drawing.Rectangle ToRectangle() => new(X, Y, Width, Height);
+    public static CaptureRegionSettings From(System.Drawing.Rectangle r) => new() { X = r.X, Y = r.Y, Width = r.Width, Height = r.Height };
 }
 
 /// <summary>How the translation strip looks and where it appears (saved in settings.json).</summary>
@@ -175,3 +191,4 @@ public sealed class OverlayStyle
         HeadingTextColor = o.HeadingTextColor; SpeakerTextColor = o.SpeakerTextColor; HeadingScalePercent = o.HeadingScalePercent; HeadingBold = o.HeadingBold; AutoFit = o.AutoFit;
     }
 }
+

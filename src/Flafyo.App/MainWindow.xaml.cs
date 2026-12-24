@@ -46,6 +46,7 @@ public partial class MainWindow : Window
     private GameAudioTranslator? _audio;
     private bool _startingTranslation;
     private RegionCaptureWorker? _capture;
+    private readonly List<RegionCaptureWorker> _additionalCaptures = new();
     private IScreenGrabber? _grabber;
     private ITranslator? _translator;
     private IDisposable? _ocrDisposable;
@@ -54,6 +55,7 @@ public partial class MainWindow : Window
     private List<GameProfile> _profiles = new();
     private List<string> _runningExes = new();
     private GameProfile? _activeProfile;
+    private GameTranslationMemory? _gameMemory;
     private readonly HashSet<string> _loggedBlocks = new(StringComparer.Ordinal);
     private readonly DispatcherTimer _watcher = new() { Interval = TimeSpan.FromSeconds(2.5) };
     private readonly DispatcherTimer _remotePlayWatcher = new() { Interval = TimeSpan.FromSeconds(2.5) };
@@ -138,7 +140,21 @@ public partial class MainWindow : Window
         RegionText.Text = $"المنطقة: {region.Width}×{region.Height}";
         _settings.X = region.X; _settings.Y = region.Y;
         _settings.Width = region.Width; _settings.Height = region.Height;
+        if (_settings.CaptureRegions.Count == 0) _settings.CaptureRegions.Add(CaptureRegionSettings.From(region));
+        else _settings.CaptureRegions[0] = CaptureRegionSettings.From(region);
         _settings.Save();
+    }
+
+    private void AddCaptureRegion_Click(object sender, RoutedEventArgs e)
+    {
+        if (_settings.CaptureRegions.Count >= 8) { StatusText.Text = "الحد الأقصى 8 مناطق التقاط."; return; }
+        var selector = new RegionSelectorWindow(english: _settings.UiLanguage == "en");
+        if (selector.ShowDialog() != true) return;
+        var region = selector.SelectedRegion;
+        if (region.Width < 20 || region.Height < 10 || _settings.CaptureRegions.Any(item => item.ToRectangle() == region)) return;
+        _settings.CaptureRegions.Add(CaptureRegionSettings.From(region));
+        _settings.Save();
+        RegionText.Text = $"مناطق الالتقاط: {_settings.CaptureRegions.Count} — آخر منطقة {region.Width}×{region.Height}";
     }
 
     protected override void OnStateChanged(EventArgs e)
@@ -188,7 +204,7 @@ public partial class MainWindow : Window
         ["طريقة الالتقاط"] = "CAPTURE METHOD", ["منطقة محددة"] = "Selected region",
         ["للحوار أو النصوص التي تظهر في مكان ثابت"] = "For dialogue or text in a fixed position",
         ["الشاشة كاملة"] = "Full screen", ["اكتشاف النصوص الظاهرة وترجمتها فوق مواضعها"] = "Detect visible text and translate over its position",
-        ["تحديد منطقة النص"] = "Select text region", ["لم يتم اختيار منطقة بعد"] = "No region selected",
+        ["إضافة منطقة التقاط أخرى (حتى 8)"] = "Add another capture region (up to 8)", ["تحديد منطقة النص"] = "Select text region", ["لم يتم اختيار منطقة بعد"] = "No region selected",
         ["مصادر الترجمة"] = "TRANSLATION SOURCES", ["لغة النص الأصلي"] = "Source language",
         ["لغة الترجمة"] = "Target language", ["محرك قراءة النصوص (OCR)"] = "Text recognition engine (OCR)",
         ["Windows OCR — مستقر"] = "Windows OCR — stable", ["PP-OCRv5 — تجريبي (CPU)"] = "PP-OCRv5 — experimental (CPU)",
@@ -1011,6 +1027,7 @@ public partial class MainWindow : Window
         {
             ExeName = exe, Title = RunningBox.SelectedItem?.ToString() ?? exe,
             X = r.X, Y = r.Y, Width = r.Width, Height = r.Height,
+            CaptureRegions = _settings.CaptureRegions.ToList(),
             ModeIndex = ModeIndexValue, CaptureIndex = CaptureBox.SelectedIndex, MonitorIndex = Math.Max(0, MonitorBox.SelectedIndex),
             SpeedIndex = SpeedBox.SelectedIndex, TextSizeIndex = TextSizeBox.SelectedIndex, PackIndex = PackBox.SelectedIndex,
             Continuous = ContinuousBox.IsChecked == true, Masculine = MasculineBox.IsChecked == true, Precise = PreciseBox.IsChecked == true,
@@ -1124,6 +1141,7 @@ public partial class MainWindow : Window
     {
         _activeProfile = p;
         Volatile.Write(ref _regionBox, (object)new System.Drawing.Rectangle(p.X, p.Y, p.Width, p.Height));
+        _settings.CaptureRegions = p.CaptureRegions.Count > 0 ? p.CaptureRegions.Where(region => region.IsValid).Take(8).ToList() : new List<CaptureRegionSettings> { CaptureRegionSettings.From(new System.Drawing.Rectangle(p.X, p.Y, p.Width, p.Height)) };
         if (p.Width >= 20 && p.Height >= 10) RegionText.Text = $"المنطقة: {p.Width}×{p.Height}";
         _settings.X = p.X; _settings.Y = p.Y; _settings.Width = p.Width; _settings.Height = p.Height;
         ModeIndexValue = Math.Clamp(p.ModeIndex, 0, 1);        CaptureBox.SelectedIndex = Math.Clamp(p.CaptureIndex, 0, 1);
@@ -1362,6 +1380,8 @@ public partial class MainWindow : Window
     private (TranslationResolver Resolver, ITranslator Translator, string Mode) BuildWithInner(ITranslator inner, string mode)
     {
         bool englishToArabic = _settings.SourceLanguage == "en" && _settings.TargetLanguage == "ar";
+        var exe = _activeProfile?.ExeName;
+        _gameMemory = exe == null ? null : new GameTranslationMemory(ProfileStore.MemoryFile(exe, _settings.SourceLanguage, _settings.TargetLanguage), _settings.SourceLanguage, _settings.TargetLanguage);
 
         // Existing game dictionaries, phrasebook entries, brand mappings and idiom rules are English → Arabic.
         // Do not accidentally inject those translations into other language pairs.
@@ -1375,10 +1395,11 @@ public partial class MainWindow : Window
             s => englishToArabic && _masculine ? ArabicGender.MakeMasculine(s, _masculineMap) : s);
 
         UserData.EnsureTemplates();
-        var exe = _activeProfile?.ExeName;
         var dictionary = englishToArabic
             ? BuiltInDictionary.Load(UserData.DictionaryFile)
             : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (_gameMemory != null)
+            foreach (var kv in _gameMemory.Snapshot()) dictionary[kv.Key] = kv.Value;
 
         if (englishToArabic && _settings.TranslateBrands)
             foreach (var kv in BrandDictionary.Load()) dictionary.TryAdd(kv.Key, kv.Value);
@@ -1723,6 +1744,7 @@ public partial class MainWindow : Window
         };
         p.Translated += (regionId, src, ar) =>
         {
+            RememberGameTranslation(src, ar);
             _lastArabic = ar;
             Dispatcher.InvokeAsync(() => LastText.Text = $"المقروء: {src}\nالترجمة: {ar}");
             AppendHistory(src, ar);
@@ -1733,6 +1755,14 @@ public partial class MainWindow : Window
 
         _capture = new RegionCaptureWorker(p, _grabber!, regionProvider, () => _intervalMs, 1, s => SetStatus(s));
         _capture.Start();
+        _additionalCaptures.Clear();
+        if (!_settings.PlayStationRemotePlayMode)
+            foreach (var (region, index) in _settings.CaptureRegions.Skip(1).Select((item, index) => (item.ToRectangle(), index)))
+            {
+                var worker = new RegionCaptureWorker(p, _grabber!, () => region, () => _intervalMs, index + 2, s => SetStatus(s));
+                _additionalCaptures.Add(worker);
+                worker.Start();
+            }
     }
 
     private void StartScreen(IOcrLayoutEngine ocr, TranslationResolver resolver)
@@ -1783,7 +1813,11 @@ public partial class MainWindow : Window
         sp.Updated += blocks =>
         {
             foreach (var b in blocks)
-                if (_loggedBlocks.Add(b.Block.Text)) AppendHistory(b.Block.Text, b.Arabic);     // new texts go to the history for correction
+                if (_loggedBlocks.Add(b.Block.Text))
+                {
+                    RememberGameTranslation(b.Block.Text, b.Arabic);
+                    AppendHistory(b.Block.Text, b.Arabic);     // new texts go to the history for correction
+                }
             Dispatcher.InvokeAsync(() => LastText.Text = $"عدد النصوص المترجمة على الشاشة: {blocks.Count}");
         };
         sp.Scanned += (lines, blocks, ms) => Dispatcher.InvokeAsync(() =>
@@ -1850,6 +1884,12 @@ public partial class MainWindow : Window
         return text.Length <= maxLength ? text : text[..maxLength] + "…";
     }
 
+    private void RememberGameTranslation(string source, string translation)
+    {
+        try { _gameMemory?.Remember(source, translation); }
+        catch (Exception ex) { AppLog.Write("Game memory save failed: " + ex.Message); }
+    }
+
     private static void AppendHistory(string src, string ar) => Task.Run(() =>
     {
         try
@@ -1885,6 +1925,8 @@ public partial class MainWindow : Window
         var c = _capture; var p = _pipeline; var s = _screen; var g = _grabber; var a = _audio;
         _capture = null; _pipeline = null; _screen = null; _grabber = null; _audio = null;
         c?.Dispose();
+        foreach (var worker in _additionalCaptures) worker.Dispose();
+        _additionalCaptures.Clear();
         if (p != null) await p.DisposeAsync();
         if (s != null) await s.DisposeAsync();
         if (a != null) await a.DisposeAsync();
@@ -2009,6 +2051,8 @@ public partial class MainWindow : Window
             UnregisterHotKey(_hwnd, HotkeyCards); UnregisterHotKey(_hwnd, HotkeySpeak);
         }
         _capture?.Dispose();
+        foreach (var worker in _additionalCaptures) worker.Dispose();
+        _additionalCaptures.Clear();
         _grabber?.Dispose();
         foreach (var info in _restoreInfos.Values.ToArray())
         {

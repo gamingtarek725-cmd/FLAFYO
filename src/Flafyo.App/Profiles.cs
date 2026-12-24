@@ -14,6 +14,7 @@ public sealed class GameProfile
     public int Y { get; set; }
     public int Width { get; set; }
     public int Height { get; set; }
+    public List<CaptureRegionSettings> CaptureRegions { get; set; } = new();
     public int ModeIndex { get; set; }
     public int CaptureIndex { get; set; }
     public int MonitorIndex { get; set; }
@@ -37,6 +38,8 @@ internal static class ProfileStore
 
     public static string DictionaryFile(string exe) => Path.Combine(UserData.Dir, $"dictionary.{Safe(exe)}.txt");
     public static string IdiomsFile(string exe) => Path.Combine(UserData.Dir, $"idioms.{Safe(exe)}.txt");
+    public static string MemoryFile(string exe, string source, string target) =>
+        Path.Combine(UserData.Dir, $"memory.{Safe(exe)}.{Safe(source)}-{Safe(target)}.json");
 
     public static List<GameProfile> LoadAll() => LoadAllFrom(Dir);
 
@@ -96,6 +99,8 @@ internal static class ProfileStore
     {
         error = "";
         if (p == null) { error = "ملف الإعدادات فارغ أو غير صالح."; return false; }
+        if (p.CaptureRegions == null || p.CaptureRegions.Count > 8 || p.CaptureRegions.Any(region => region == null || !region.IsValid))
+        { error = "قائمة مناطق الالتقاط غير صالحة."; return false; }
         if (string.IsNullOrWhiteSpace(p.ExeName) || p.ExeName.Length > 128 ||
             p.ExeName is "." or ".." ||
             p.ExeName.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.')) ||
@@ -242,3 +247,4 @@ internal static class ActiveWindow
         return list.DistinctBy(x => x.Item1).OrderBy(x => x.Item1, StringComparer.OrdinalIgnoreCase).ToList();
     }
 }
+
