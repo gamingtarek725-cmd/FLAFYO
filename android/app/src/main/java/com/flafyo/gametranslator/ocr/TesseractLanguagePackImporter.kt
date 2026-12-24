@@ -41,8 +41,8 @@ class TesseractLanguagePackImporter(context: Context) {
             } else null
         }.orEmpty()
 
-        require(displayName.endsWith(".traineddata", ignoreCase = true)) {
-            "اختر ملفًا بامتداد .traineddata"
+        require(displayName.equals("$languageCode.traineddata", ignoreCase = true)) {
+            "اختر ملف اللغة المطابق: $languageCode.traineddata"
         }
 
         val announcedSize = resolver.openAssetFileDescriptor(uri, "r")?.use { it.length }
@@ -77,8 +77,15 @@ class TesseractLanguagePackImporter(context: Context) {
             require(total > 0L) { "ملف اللغة فارغ" }
             announcedSize?.let { require(total == it) { "ملف اللغة غير مكتمل" } }
 
-            if (target.exists()) check(target.delete()) { "Cannot replace previous language pack" }
-            check(temporary.renameTo(target)) { "Cannot install language pack" }
+            val backup = File(tessdata, "$languageCode.traineddata.previous")
+            if (backup.exists()) check(backup.delete()) { "Cannot clear previous backup" }
+            val hadPrevious = target.exists()
+            if (hadPrevious) check(target.renameTo(backup)) { "Cannot preserve previous language pack" }
+            if (!temporary.renameTo(target)) {
+                if (hadPrevious) backup.renameTo(target)
+                error("Cannot install language pack")
+            }
+            backup.delete()
             target
         } catch (error: Throwable) {
             temporary.delete()
