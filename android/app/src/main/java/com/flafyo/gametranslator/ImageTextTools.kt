@@ -69,10 +69,8 @@ internal fun ImageTextTools(
             toolStatus = "جارٍ قراءة الصورة..."
             try {
                 val bitmap = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { stream ->
-                        BitmapFactory.decodeStream(stream)
-                    }
-                } ?: error("تعذر فتح الصورة المحددة.")
+                    decodeImageForOcr(context, uri)
+                }
                 val engineId = runCatching { OcrEngineId.valueOf(selectedEngine) }
                     .getOrDefault(OcrEngineId.ML_KIT)
                 val engine = OcrEngineFactory.create(context, engineId)
@@ -155,4 +153,28 @@ internal fun ImageTextTools(
             Text(toolStatus, fontSize = 12.sp)
         }
     }
+}
+
+
+/** Decode large photos at a bounded resolution to avoid exhausting low-memory phones. */
+private fun decodeImageForOcr(context: android.content.Context, uri: android.net.Uri): android.graphics.Bitmap {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        ?: error("تعذر فتح الصورة المحددة.")
+    check(bounds.outWidth > 0 && bounds.outHeight > 0) { "ملف الصورة غير صالح." }
+
+    var sample = 1
+    while (bounds.outWidth / sample > 2400 ||
+        bounds.outHeight / sample > 2400 ||
+        (bounds.outWidth.toLong() / sample) * (bounds.outHeight.toLong() / sample) > 12_000_000L
+    ) {
+        sample *= 2
+    }
+    val options = BitmapFactory.Options().apply {
+        inSampleSize = sample
+        inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888
+    }
+    return context.contentResolver.openInputStream(uri)?.use {
+        BitmapFactory.decodeStream(it, null, options)
+    } ?: error("تعذر فك ترميز الصورة.")
 }
