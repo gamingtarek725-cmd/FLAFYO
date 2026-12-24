@@ -92,8 +92,23 @@ class TesseractLanguagePackManager(context: Context) {
                 check(total == pack.expectedBytes) { "Incomplete language pack download" }
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
                 check(actual.equals(pack.sha256, ignoreCase = true)) { "Language pack checksum mismatch" }
-                if (target.exists()) check(target.delete()) { "Cannot replace old language pack" }
-                check(temporary.renameTo(target)) { "Cannot finalize language pack" }
+
+                val backup = File(tessdata, "${pack.code}.traineddata.previous")
+                if (backup.exists()) check(backup.delete()) { "Cannot clear previous language pack backup" }
+                var previousMoved = false
+                try {
+                    if (target.exists()) {
+                        check(target.renameTo(backup)) { "Cannot preserve old language pack" }
+                        previousMoved = true
+                    }
+                    check(temporary.renameTo(target)) { "Cannot finalize language pack" }
+                    backup.delete()
+                } catch (installError: Throwable) {
+                    if (!target.exists() && previousMoved && backup.exists() && !backup.renameTo(target)) {
+                        installError.addSuppressed(IllegalStateException("Could not restore the previous language pack"))
+                    }
+                    throw installError
+                }
             } catch (error: Throwable) {
                 temporary.delete()
                 throw error
