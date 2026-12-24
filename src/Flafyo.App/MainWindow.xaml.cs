@@ -204,7 +204,7 @@ public partial class MainWindow : Window
         ["طريقة الالتقاط"] = "CAPTURE METHOD", ["منطقة محددة"] = "Selected region",
         ["للحوار أو النصوص التي تظهر في مكان ثابت"] = "For dialogue or text in a fixed position",
         ["الشاشة كاملة"] = "Full screen", ["اكتشاف النصوص الظاهرة وترجمتها فوق مواضعها"] = "Detect visible text and translate over its position",
-        ["تحديد منطقة النص"] = "Select text region", ["لم يتم اختيار منطقة بعد"] = "No region selected",
+        ["إضافة منطقة التقاط أخرى (حتى 8)"] = "Add another capture region (up to 8)", ["تحديد منطقة النص"] = "Select text region", ["لم يتم اختيار منطقة بعد"] = "No region selected",
         ["مصادر الترجمة"] = "TRANSLATION SOURCES", ["لغة النص الأصلي"] = "Source language",
         ["لغة الترجمة"] = "Target language", ["محرك قراءة النصوص (OCR)"] = "Text recognition engine (OCR)",
         ["Windows OCR — مستقر"] = "Windows OCR — stable", ["PP-OCRv5 — تجريبي (CPU)"] = "PP-OCRv5 — experimental (CPU)",
