@@ -37,6 +37,8 @@ internal static class ProfileStore
 
     public static string DictionaryFile(string exe) => Path.Combine(UserData.Dir, $"dictionary.{Safe(exe)}.txt");
     public static string IdiomsFile(string exe) => Path.Combine(UserData.Dir, $"idioms.{Safe(exe)}.txt");
+    public static string MemoryFile(string exe, string source, string target) =>
+        Path.Combine(UserData.Dir, $"memory.{Safe(exe)}.{Safe(source)}-{Safe(target)}.json");
 
     public static List<GameProfile> LoadAll() => LoadAllFrom(Dir);
 
@@ -242,3 +244,4 @@ internal static class ActiveWindow
         return list.DistinctBy(x => x.Item1).OrderBy(x => x.Item1, StringComparer.OrdinalIgnoreCase).ToList();
     }
 }
+
