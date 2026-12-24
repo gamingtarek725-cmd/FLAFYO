@@ -46,7 +46,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
         public int ClearScheduled;
     }
 
-    private sealed record TextJob(long Version, int RegionId, string SourceText, string TranslationText, long CapturedTicks, double OcrMs);
+    private sealed record TextJob(long Version, int RegionId, string SourceText, string TranslationText, long CapturedTicks, double OcrMs, System.Drawing.Rectangle CaptureArea);
 
     private readonly IOcrEngine _ocr;
     private readonly TranslationResolver _resolver;
@@ -206,7 +206,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
             var sourceText = BuildJobText(st, text);
             var translationText = SpeakerTextParser.GetTranslationBody(sourceText);
             try { OcrObserved?.Invoke(f.RegionId, raw, text, sourceText, translationText, "queued"); } catch { }
-            _ = SettleAndQueueAsync(st, version, f.RegionId, sourceText, translationText, f.CapturedTicks, ocrMs, token, ct);
+            _ = SettleAndQueueAsync(st, version, f.RegionId, sourceText, translationText, f.CapturedTicks, ocrMs, f.CaptureArea, token, ct);
         }
     }
 
@@ -263,7 +263,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
     }
 
     private async Task SettleAndQueueAsync(RegionState st, long version, int regionId, string sourceText, string translationText,
-        long capturedTicks, double ocrMs, CancellationToken regionTok, CancellationToken stop)
+        long capturedTicks, double ocrMs, System.Drawing.Rectangle captureArea, CancellationToken regionTok, CancellationToken stop)
     {
         try
         {
@@ -271,7 +271,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
             if (_opt.SettleDelay > TimeSpan.Zero)
                 await Task.Delay(_opt.SettleDelay, linked.Token).ConfigureAwait(false);
             if (VersionOf(st) != version) { Interlocked.Increment(ref _stale); return; }
-            _translateQ.Offer(new TextJob(version, regionId, sourceText, translationText, capturedTicks, ocrMs));
+            _translateQ.Offer(new TextJob(version, regionId, sourceText, translationText, capturedTicks, ocrMs, captureArea));
         }
         catch (OperationCanceledException) { Interlocked.Increment(ref _stale); }  // text changed while settling
         catch (Exception ex) { _log?.Invoke("Settle failed: " + ex.Message); }
@@ -305,7 +305,7 @@ public sealed class TranslationPipeline : IAsyncDisposable
             if (string.IsNullOrWhiteSpace(result.Text) || result.Text == st.Shown) continue; // no redundant redraw
 
             st.Shown = result.Text;
-            try { _overlay.Show(job.RegionId, result.Text, job.SourceText); Interlocked.Increment(ref _shown); }
+            try { _overlay.Show(job.RegionId, result.Text, job.SourceText, job.CaptureArea); Interlocked.Increment(ref _shown); }
             catch (Exception ex) { _log?.Invoke($"Overlay failed: {ex.Message}"); }
 
             var total = (Stopwatch.GetTimestamp() - job.CapturedTicks) * 1000.0 / Stopwatch.Frequency;
@@ -364,3 +364,4 @@ public static class SentenceRules
         return !next.Contains(prev, StringComparison.OrdinalIgnoreCase) && !prev.Contains(next, StringComparison.OrdinalIgnoreCase);
     }
 }
+
