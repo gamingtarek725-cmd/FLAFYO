@@ -10,7 +10,7 @@ Native Android project isolated under `/android`. Windows source and Windows wor
 
 ## OCR status
 1. **Google ML Kit Text Recognition:** integrated for Latin-script text; not an Arabic-script OCR provider. Model availability depends on Google Play services.
-2. **Tesseract 5 / Tesseract4Android:** integrated for local OCR. Arabic and English require `ara.traineddata` and `eng.traineddata` in app-private storage. The checksum-verified pack manager exists, but a user-facing verified pack catalogue/downloader is not complete yet.
+2. **Tesseract 5 / Tesseract4Android:** integrated for local OCR. Arabic and English require `ara.traineddata` and `eng.traineddata` in app-private storage. The home screen now includes a local language-pack importer: enter the language code (`eng` or `ara`), select the matching `.traineddata` file, monitor copy progress, and remove installed packs. Tesseract validates the actual traineddata format when the engine initializes. A curated remote download catalogue with pinned checksums is not yet shipped.
 3. **PaddleOCR:** planned only; not integrated and not selectable.
 
 ## Screen capture and translation status
@@ -23,11 +23,12 @@ Native Android project isolated under `/android`. Windows source and Windows wor
 
 ## Not complete yet
 - Free-form drag-to-select OCR region is implemented in code with a temporary touch overlay and persistent crop bounds; runtime coordinate alignment and touch behavior still require physical-device testing.
-- A user-facing Tesseract language-pack manager UI, including verified Arabic/English download catalogue, progress, and delete controls. The safe local-file import core exists but is not yet wired to the screen.
+- A curated remote Tesseract language-pack catalogue with verified URLs, exact file sizes, and pinned SHA-256 values; no unverified remote model downloads are offered.
 - Additional OCR engines (including PaddleOCR) after compatibility and performance validation.
 - Translation model download controls/progress and model removal.
 - Game-specific profiles and text/image/PDF/DOCX/RTF/TXT tools.
 - Emulator and physical-device acceptance tests for OCR quality, translation quality, latency, memory, battery, and touch behavior.
+- PaddleOCR is still planned only and is not integrated. The ML Kit language-specific engines cover their named scripts; they do not provide Arabic OCR.
 
 ## User interface\n- The Android home screen uses a dark navy interface with mint/cyan accents, Arabic-first layout, engine selection, language selection, OCR region presets, capture controls, and live OCR/translation previews.\n- The screen has been visually reviewed in Figma; runtime layout and touch behavior still require Android device testing.\n\n## Build and artifact
 Open `android/` in Android Studio and run `gradle :app:assembleDebug`. GitHub Actions builds a debug APK artifact on changes to this Android branch. A green CI build confirms compilation/package creation only; it does not prove runtime behavior on a phone.
