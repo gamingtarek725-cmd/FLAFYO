@@ -21,4 +21,12 @@ An explicit JSON null for the settings style or glossary list survives deseriali
 
 ## Remaining acceptance
 
-Check overlay placement at different DPI settings and on multiple monitors, OBS capture modes, real games and PS4/PS5 Remote Play on suitable hardware. WGC, advanced game memory, multi-region work, the subtitle studio, plugin system, provider integrations and the separate owner dashboard require further phases. Review each existing implementation before replacing it. Preserve the published preview and user data during upgrades.
+## Phase 2 — region overlay placement
+
+- Each captured region frame now carries the physical desktop rectangle used for that capture through OCR, settling, and translation.
+- The region overlay uses the frame's rectangle when placing its translation. Changing the selected capture area while a translation is being processed no longer relocates that older result to the newly selected area.
+- Added a pipeline regression test that checks the capture rectangle reaches the overlay unchanged.
+- Still requires visual acceptance on displays with different DPI scales and on multiple monitors. The local test checkout is missing several restored NuGet packages; CI must provide the compile and test result before release.
+
+OBS capture modes, real games and PS4/PS5 Remote Play still need checks on suitable hardware. WGC, advanced game memory, multi-region work, the subtitle studio, plugin system, provider integrations and the separate owner dashboard require further phases. Review each existing implementation before replacing it. Preserve the published preview and user data during upgrades.
+
