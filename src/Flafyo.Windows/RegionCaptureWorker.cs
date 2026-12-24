@@ -43,7 +43,7 @@ public sealed class RegionCaptureWorker : IDisposable
                 var r = _region();
                 if (r.Width >= 8 && r.Height >= 8 && _grabber.TryGrab(r, out var frame))
                 {
-                    _pipeline.Submit(frame with { Id = ++_frameId, RegionId = _regionId });
+                    _pipeline.Submit(frame with { Id = ++_frameId, RegionId = _regionId, CaptureArea = r });
                     _lastError = null;
                     CheckBlack(frame);
                 }
@@ -76,3 +76,4 @@ public sealed class RegionCaptureWorker : IDisposable
         _cts.Dispose();
     }
 }
+
