@@ -308,6 +308,8 @@ private suspend fun readPdfWithOcr(context: Context, uri: Uri, engineName: Strin
 
 internal fun splitForTranslation(text: String, maxLength: Int = 600): List<String> {
     val remaining = text.trim()
+    if (remaining.isBlank()) return emptyList()
+    require(maxLength > 0) { "maxLength must be positive" }
     if (remaining.length <= maxLength) return listOf(remaining)
     val result = mutableListOf<String>()
     var rest = remaining
