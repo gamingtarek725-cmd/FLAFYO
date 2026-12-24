@@ -10,6 +10,13 @@ import android.net.Uri
 import android.provider.Settings
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.os.Handler
+import android.os.Looper
+import com.flafyo.gametranslator.ocr.TesseractLanguagePackImporter
+import com.flafyo.gametranslator.ocr.TesseractLanguagePackManager
+import kotlinx.coroutines.launch
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -460,6 +467,8 @@ private fun OcrSetupScreen(
                     onEngineSelected(OcrEngineId.TESSERACT.name)
                 }
             )
+            TesseractLanguagePacksPanel()
+
             EngineChoice(
                 title = "PaddleOCR",
                 description = "قيد الدراسة — غير متاح للاختيار في هذا الإصدار.",
@@ -729,6 +738,122 @@ private fun OcrSetupScreen(
         }
     }
 }
+
+
+@Composable
+private fun TesseractLanguagePacksPanel() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val manager = androidx.compose.runtime.remember(context) { TesseractLanguagePackManager(context) }
+    val importer = androidx.compose.runtime.remember(context) { TesseractLanguagePackImporter(context) }
+    val languageCode = rememberSaveable { mutableStateOf("eng") }
+    val installed = androidx.compose.runtime.remember { mutableStateOf(manager.installedLanguages()) }
+    val status = rememberSaveable { mutableStateOf("استورد ملف .traineddata من جهازك لتفعيل Tesseract.") }
+    val progress = androidx.compose.runtime.remember { mutableStateOf<Pair<Long, Long?>>(0L to null) }
+    val busy = androidx.compose.runtime.remember { mutableStateOf(false) }
+    val mainHandler = androidx.compose.runtime.remember { Handler(Looper.getMainLooper()) }
+
+    val picker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null && !busy.value) {
+            val code = languageCode.value.trim().lowercase()
+            busy.value = true
+            progress.value = 0L to null
+            status.value = "جارٍ استيراد حزمة $code..."
+            scope.launch {
+                try {
+                    val file = importer.import(uri, code) { current, total ->
+                        mainHandler.post { progress.value = current to total }
+                    }
+                    installed.value = manager.installedLanguages()
+                    status.value = "تم استيراد \${file.name}. اختر Tesseract من محركات OCR."
+                } catch (error: Exception) {
+                    status.value = error.message ?: "فشل استيراد ملف اللغة."
+                } finally {
+                    busy.value = false
+                }
+            }
+        }
+    }
+
+    Surface(
+        color = FlafyoPanel,
+        shape = RoundedCornerShape(17.dp),
+        border = BorderStroke(1.dp, FlafyoStroke),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+            horizontalAlignment = Alignment.End
+        ) {
+            Text("إدارة حزم Tesseract", color = FlafyoText, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text(
+                "ملفات OCR تُحفظ داخل التطبيق ولا تُضمّن في APK. اسم الملف لازم يطابق كود اللغة.",
+                color = FlafyoMuted,
+                fontSize = 11.sp,
+                textAlign = TextAlign.End
+            )
+            OutlinedTextField(
+                value = languageCode.value,
+                onValueChange = { languageCode.value = it.filter { ch -> ch.isLowerCase() || ch == '_' }.take(12) },
+                label = { Text("كود اللغة: eng أو ara") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Button(
+                onClick = { picker.launch(arrayOf("*/*")) },
+                enabled = !busy.value && languageCode.value.matches(Regex("[a-z_]{3,12}")),
+                modifier = Modifier.fillMaxWidth().height(44.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(if (busy.value) "جارٍ الاستيراد..." else "اختيار ملف اللغة من الجهاز")
+            }
+            if (busy.value) {
+                val (done, total) = progress.value
+                val detail = if (total != null && total > 0L) {
+                    "\${(done * 100L / total).coerceIn(0L, 100L)}% • \${done / 1024} KB"
+                } else {
+                    "\${done / 1024} KB"
+                }
+                Text("تقدم النسخ: $detail", color = FlafyoCyan, fontSize = 11.sp)
+            }
+            Text(status.value, color = if (status.value.startsWith("تم")) FlafyoMint else FlafyoMuted, fontSize = 11.sp, textAlign = TextAlign.End)
+            Text("الحزم المثبتة", color = FlafyoText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            if (installed.value.isEmpty()) {
+                Text("لا توجد حزم مثبتة حتى الآن.", color = FlafyoMuted, fontSize = 11.sp)
+            } else {
+                installed.value.forEach { code ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "حذف",
+                            color = Color(0xFFFF8A9A),
+                            fontSize = 11.sp,
+                            modifier = Modifier.clickable(enabled = !busy.value) {
+                                scope.launch {
+                                    try {
+                                        manager.remove(code)
+                                        installed.value = manager.installedLanguages()
+                                        status.value = "تم حذف حزمة $code."
+                                    } catch (error: Exception) {
+                                        status.value = error.message ?: "تعذر حذف الحزمة."
+                                    }
+                                }
+                            }.padding(6.dp)
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Text(code, color = FlafyoMint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
 
 @Composable
 private fun SectionHeading(title: String, subtitle: String) {
