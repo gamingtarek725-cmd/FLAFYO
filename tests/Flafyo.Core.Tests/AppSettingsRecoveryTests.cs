@@ -7,6 +7,23 @@ namespace Flafyo.Core.Tests;
 public sealed class AppSettingsRecoveryTests
 {
     [Fact]
+    public void Legacy_single_region_settings_migrate_to_one_capture_region()
+    {
+        var directory = CreateTempDirectory();
+        try
+        {
+            var path = Path.Combine(directory, "settings.json");
+            File.WriteAllText(path, """{"X":-120,"Y":40,"Width":900,"Height":500}""");
+
+            var loaded = AppSettings.LoadFrom(path);
+
+            var region = Assert.Single(loaded.CaptureRegions);
+            Assert.Equal(new System.Drawing.Rectangle(-120, 40, 900, 500), region.ToRectangle());
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    [Fact]
     public void Null_nested_settings_are_repaired_without_discarding_other_preferences()
     {
         var directory = CreateTempDirectory();
@@ -142,3 +159,4 @@ public sealed class AppSettingsRecoveryTests
         return path;
     }
 }
+
