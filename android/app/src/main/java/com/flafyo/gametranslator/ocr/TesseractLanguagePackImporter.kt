@@ -57,6 +57,8 @@ class TesseractLanguagePackImporter(context: Context) {
 
         val temporary = File(tessdata, "$languageCode.traineddata.importing")
         val target = File(tessdata, "$languageCode.traineddata")
+        val backup = File(tessdata, "$languageCode.traineddata.previous")
+        var previousMoved = false
         try {
             var total = 0L
             resolver.openInputStream(uri)?.use { input ->
@@ -77,18 +79,19 @@ class TesseractLanguagePackImporter(context: Context) {
             require(total > 0L) { "ملف اللغة فارغ" }
             announcedSize?.let { require(total == it) { "ملف اللغة غير مكتمل" } }
 
-            val backup = File(tessdata, "$languageCode.traineddata.previous")
             if (backup.exists()) check(backup.delete()) { "Cannot clear previous backup" }
-            val hadPrevious = target.exists()
-            if (hadPrevious) check(target.renameTo(backup)) { "Cannot preserve previous language pack" }
-            if (!temporary.renameTo(target)) {
-                if (hadPrevious) backup.renameTo(target)
-                error("Cannot install language pack")
+            if (target.exists()) {
+                check(target.renameTo(backup)) { "Cannot preserve previous language pack" }
+                previousMoved = true
             }
+            check(temporary.renameTo(target)) { "Cannot install language pack" }
             backup.delete()
             target
         } catch (error: Throwable) {
             temporary.delete()
+            if (!target.exists() && previousMoved && backup.exists() && !backup.renameTo(target)) {
+                error.addSuppressed(IllegalStateException("Could not restore the previous language pack"))
+            }
             throw error
         }
     }
