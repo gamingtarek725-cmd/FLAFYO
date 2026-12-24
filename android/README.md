@@ -35,3 +35,6 @@ Open `android/` in Android Studio and run `gradle :app:assembleDebug`. GitHub Ac
 
 ## Isolation
 All Android changes must stay under `android/` on `android/native-foundation`. Do not modify Windows source/workflows or merge into the default branch without explicit approval.
+
+- **Image tools:** the Android tools screen can select an image, run the chosen OCR engine, and translate extracted English text to Arabic. Image OCR shares the same selected OCR provider as live capture. Runtime accuracy and memory use still require device testing.
+- **Document tools:** TXT files are read directly, DOCX extracts paragraph text from the Word document XML, and PDF pages are rendered locally and passed through the selected OCR engine. PDF processing is capped at 20 pages and 1800 pixels on the longest side; TXT input is capped at 2 MiB and DOCX document XML at 10 MiB. Extracted text can be translated in bounded chunks, copied, or saved as a TXT file. Scanned PDF OCR, DOCX formatting fidelity, and low-memory behavior still require device testing.
