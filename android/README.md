@@ -25,8 +25,9 @@ Native Android project isolated under `/android`. Windows source and Windows wor
 - Free-form drag-to-select OCR region is implemented in code with a temporary touch overlay and persistent crop bounds; runtime coordinate alignment and touch behavior still require physical-device testing.
 - A curated remote Tesseract language-pack catalogue with verified URLs, exact file sizes, and pinned SHA-256 values; no unverified remote model downloads are offered.
 - Additional OCR engines (including PaddleOCR) after compatibility and performance validation.
-- Translation model download controls/progress and model removal.
-- Game-specific profiles and text/image/PDF/DOCX/RTF/TXT tools.
+- Translation model download byte progress, retry queue, installed-model detection, and model removal (the current control only starts preparation and reports busy/success/error).
+- RTF document import, embedded-text extraction from PDF (current PDF path uses page rendering + OCR), document layout preservation, and richer document export formats.
+- Full remote model catalogue, download byte progress, retry queue, installed-model detection, and model removal.
 - Emulator and physical-device acceptance tests for OCR quality, translation quality, latency, memory, battery, and touch behavior.
 - PaddleOCR is still planned only and is not integrated. The ML Kit language-specific engines cover their named scripts; they do not provide Arabic OCR.
 
@@ -36,5 +37,5 @@ Open `android/` in Android Studio and run `gradle :app:assembleDebug`. GitHub Ac
 ## Isolation
 All Android changes must stay under `android/` on `android/native-foundation`. Do not modify Windows source/workflows or merge into the default branch without explicit approval.
 
-- **Image tools:** the Android tools screen can select an image, run the chosen OCR engine, and translate extracted English text to Arabic. Image OCR shares the same selected OCR provider as live capture. Runtime accuracy and memory use still require device testing.
+- **Image tools:** the Android tools screen can select an image, run the chosen OCR engine, and translate extracted English text to Arabic. Large images are downsampled to a bounded resolution before OCR. Runtime accuracy and memory use still require device testing.
 - **Document tools:** TXT files are read directly, DOCX extracts paragraph text from the Word document XML, and PDF pages are rendered locally and passed through the selected OCR engine. PDF processing is capped at 20 pages and 1800 pixels on the longest side; TXT input is capped at 2 MiB and DOCX document XML at 10 MiB. Extracted text can be translated in bounded chunks, copied, or saved as a TXT file. Scanned PDF OCR, DOCX formatting fidelity, and low-memory behavior still require device testing.
