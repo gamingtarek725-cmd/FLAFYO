@@ -767,7 +767,7 @@ private fun TesseractLanguagePacksPanel() {
                         mainHandler.post { progress.value = current to total }
                     }
                     installed.value = manager.installedLanguages()
-                    status.value = "تم استيراد \${file.name}. اختر Tesseract من محركات OCR."
+                    status.value = "تم استيراد ${file.name}. اختر Tesseract من محركات OCR."
                 } catch (error: Exception) {
                     status.value = error.message ?: "فشل استيراد ملف اللغة."
                 } finally {
@@ -813,9 +813,9 @@ private fun TesseractLanguagePacksPanel() {
             if (busy.value) {
                 val (done, total) = progress.value
                 val detail = if (total != null && total > 0L) {
-                    "\${(done * 100L / total).coerceIn(0L, 100L)}% • \${done / 1024} KB"
+                    "${(done * 100L / total).coerceIn(0L, 100L)}% • ${done / 1024} KB"
                 } else {
-                    "\${done / 1024} KB"
+                    "${done / 1024} KB"
                 }
                 Text("تقدم النسخ: $detail", color = FlafyoCyan, fontSize = 11.sp)
             }
