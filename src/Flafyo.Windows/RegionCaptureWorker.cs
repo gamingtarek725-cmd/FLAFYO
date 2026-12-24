@@ -1,4 +1,5 @@
 using Flafyo.Core;
+using System.Runtime.CompilerServices;
 
 namespace Flafyo.Windows;
 
@@ -8,11 +9,13 @@ namespace Flafyo.Windows;
 /// </summary>
 public sealed class RegionCaptureWorker : IDisposable
 {
+    private static readonly ConditionalWeakTable<IScreenGrabber, object> GrabLocks = new();
     private readonly TranslationPipeline _pipeline;
     private readonly IScreenGrabber _grabber;
     private readonly Func<System.Drawing.Rectangle> _region;
     private readonly Func<int> _intervalMs;
     private readonly int _regionId;
+    private readonly object _grabLock;
     private readonly Action<string>? _onError;
     private readonly CancellationTokenSource _cts = new();
     private Thread? _thread;
@@ -24,6 +27,7 @@ public sealed class RegionCaptureWorker : IDisposable
         Func<int> intervalMs, int regionId = 1, Action<string>? onError = null)
     {
         _pipeline = pipeline; _grabber = grabber; _region = region; _intervalMs = intervalMs; _regionId = regionId; _onError = onError;
+        _grabLock = GrabLocks.GetValue(grabber, _ => new object());
     }
 
     public void Start()
@@ -41,7 +45,10 @@ public sealed class RegionCaptureWorker : IDisposable
             try
             {
                 var r = _region();
-                if (r.Width >= 8 && r.Height >= 8 && _grabber.TryGrab(r, out var frame))
+                Frame frame = null!;
+                bool captured;
+                lock (_grabLock) captured = r.Width >= 8 && r.Height >= 8 && _grabber.TryGrab(r, out frame);
+                if (captured)
                 {
                     _pipeline.Submit(frame with { Id = ++_frameId, RegionId = _regionId, CaptureArea = r });
                     _lastError = null;
