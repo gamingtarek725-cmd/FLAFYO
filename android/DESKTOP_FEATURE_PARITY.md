@@ -15,6 +15,7 @@ This is the migration checklist for bringing the Windows desktop feature set to 
 | Translation resolver: dictionary → cache → model | Local dictionary + translation cache + offline model | Implemented for local glossary → built-in glossary → cache → ML Kit model; resolver runtime still needs device testing |
 | Built-in and user-editable game dictionary | In-app dictionary editor/import/export | Built-in glossary + add/edit/delete user glossary (up to 300 terms); import/export not implemented |
 | Translation cache | Persistent bounded cache | Implemented: persistent cache capped at 500 entries |
+| Standalone text/image/document translation tools | Android image OCR + text entry + document reader/export | Partial: image OCR, typed text, TXT/DOCX extraction, PDF page OCR, chunked translation, copy and TXT export; RTF and PDF embedded-text extraction are not implemented |
 | Online fallback translator | Optional provider abstraction and privacy controls | Not implemented |
 | OPUS-MT English→Arabic ONNX offline model | Downloadable ONNX pack, integrity checks, tokenizer/runtime | Not implemented on Android |
 | Model download progress and installed state | Download manager with pause/resume/retry/delete | Explicit model-preparation button and busy/success/error status are implemented; byte progress, installed-state query, retry queue and delete controls are pending |
@@ -48,4 +49,6 @@ This is the migration checklist for bringing the Windows desktop feature set to 
 - Added local Tesseract pack import UI with progress and installed-pack removal; import replacement now attempts to restore the previous pack on failure.
 - Added an explicit control to prepare the English-to-Arabic ML Kit model before gameplay.
 - Reduced unnecessary frame allocation while the region-selection overlay is active and made transient translation failures retryable.
+- Added Android document tools for TXT/DOCX extraction and PDF page OCR, with bounded processing, chunked translation, copy and TXT export.
+- Downsampled large image inputs before OCR to reduce memory pressure; added unit tests for document translation chunking.
 - CI build must pass before publishing the corresponding APK; overlay, capture, language packs and translation still require device testing.
