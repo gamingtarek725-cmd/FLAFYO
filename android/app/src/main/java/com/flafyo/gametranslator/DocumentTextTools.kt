@@ -306,7 +306,7 @@ private suspend fun readPdfWithOcr(context: Context, uri: Uri, engineName: Strin
     }
 }
 
-private fun splitForTranslation(text: String, maxLength: Int = 600): List<String> {
+internal fun splitForTranslation(text: String, maxLength: Int = 600): List<String> {
     val remaining = text.trim()
     if (remaining.length <= maxLength) return listOf(remaining)
     val result = mutableListOf<String>()
