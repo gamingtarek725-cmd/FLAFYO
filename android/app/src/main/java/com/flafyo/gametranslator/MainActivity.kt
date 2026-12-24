@@ -57,6 +57,7 @@ import androidx.core.content.ContextCompat
 import com.flafyo.gametranslator.capture.ScreenCaptureService
 import com.flafyo.gametranslator.ocr.OcrEngineId
 import com.flafyo.gametranslator.translation.GameGlossaryStore
+import com.flafyo.gametranslator.translation.OfflineTranslator
 
 private val FlafyoBg = Color(0xFF080C13)
 private val FlafyoPanel = Color(0xFF111A27)
@@ -468,6 +469,7 @@ private fun OcrSetupScreen(
                 }
             )
             TesseractLanguagePacksPanel()
+            TranslationModelPanel()
 
             EngineChoice(
                 title = "PaddleOCR",
@@ -850,6 +852,73 @@ private fun TesseractLanguagePacksPanel() {
                     }
                 }
             }
+        }
+    }
+}
+
+
+
+@Composable
+private fun TranslationModelPanel() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val translator = androidx.compose.runtime.remember(context) { OfflineTranslator(context) }
+    val busy = androidx.compose.runtime.remember { mutableStateOf(false) }
+    val status = rememberSaveable {
+        mutableStateOf("يمكنك تجهيز نموذج الإنجليزية ← العربية مسبقاً، وبعدها تعمل الترجمة دون إنترنت.")
+    }
+
+    androidx.compose.runtime.DisposableEffect(translator) {
+        onDispose { translator.close() }
+    }
+
+    Surface(
+        color = FlafyoPanel,
+        shape = RoundedCornerShape(17.dp),
+        border = BorderStroke(1.dp, FlafyoStroke),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+            horizontalAlignment = Alignment.End
+        ) {
+            Text("نموذج الترجمة دون إنترنت", color = FlafyoText, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text(
+                "اضغط للتأكد من تنزيل نموذج ML Kit للترجمة من الإنجليزية إلى العربية. يلزم اتصال إنترنت أثناء التنزيل الأول فقط.",
+                color = FlafyoMuted,
+                fontSize = 11.sp,
+                textAlign = TextAlign.End
+            )
+            Button(
+                onClick = {
+                    if (!busy.value) {
+                        busy.value = true
+                        status.value = "جارٍ تجهيز نموذج الترجمة..."
+                        scope.launch {
+                            try {
+                                translator.prepare()
+                                status.value = "تم تجهيز النموذج. يمكن استخدام الترجمة محلياً بعد ذلك."
+                            } catch (error: Exception) {
+                                status.value = "تعذر تنزيل النموذج: " + (error.message ?: "تحقق من اتصال الإنترنت.")
+                            } finally {
+                                busy.value = false
+                            }
+                        }
+                    }
+                },
+                enabled = !busy.value,
+                modifier = Modifier.fillMaxWidth().height(44.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(if (busy.value) "جارٍ تجهيز النموذج..." else "تجهيز نموذج الترجمة")
+            }
+            Text(
+                status.value,
+                color = if (status.value.startsWith("تم")) FlafyoMint else FlafyoMuted,
+                fontSize = 11.sp,
+                textAlign = TextAlign.End
+            )
         }
     }
 }
