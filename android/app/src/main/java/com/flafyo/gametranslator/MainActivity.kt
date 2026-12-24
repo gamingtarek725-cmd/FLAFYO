@@ -622,6 +622,15 @@ private fun OcrSetupScreen(
                 onHistory = onToolHistory
             )
 
+            DocumentTextTools(
+                selectedEngine = selectedEngine.value,
+                selectedLanguage = selectedLanguage.value,
+                onRecognized = onToolRecognized,
+                onTranslated = onToolTranslated,
+                onStatus = onToolStatus,
+                onHistory = onToolHistory
+            )
+
             SectionHeading("قاموس اللعبة الخاص بك", "أضف ترجمة ثابتة للمصطلحات التي تريدها — تُحفظ على الجهاز")
             Surface(color = FlafyoPanel, shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, FlafyoStroke), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
