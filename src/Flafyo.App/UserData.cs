@@ -106,6 +106,10 @@ public sealed class AppSettings
                 var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path));
                 if (loaded != null)
                 {
+                    // Older or hand-edited JSON can explicitly contain null for
+                    // properties whose initializers normally supply defaults.
+                    loaded.Style ??= new OverlayStyle();
+                    loaded.Glossaries ??= new List<string>();
                     settings = loaded;
                     return true;
                 }
@@ -171,3 +175,4 @@ public sealed class OverlayStyle
         HeadingTextColor = o.HeadingTextColor; SpeakerTextColor = o.SpeakerTextColor; HeadingScalePercent = o.HeadingScalePercent; HeadingBold = o.HeadingBold; AutoFit = o.AutoFit;
     }
 }
+

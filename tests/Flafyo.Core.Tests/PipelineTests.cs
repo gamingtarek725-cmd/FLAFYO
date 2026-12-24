@@ -48,6 +48,35 @@ public class PipelineTests
         return cond();
     }
 
+    [Fact]
+    public async Task Overlay_receives_the_capture_area_from_the_frame_that_produced_the_translation()
+    {
+        var ocr = new FakeOcr();
+        ocr.ByFrame[1] = ("Hello there", 0);
+        var overlay = new CaptureAreaOverlay();
+        var pipeline = new TranslationPipeline(ocr,
+            new TranslationResolver(new FakeTranslator(), new TranslationCache()), overlay,
+            new PipelineOptions { SettleDelay = TimeSpan.Zero });
+        pipeline.Start();
+        var captureArea = new System.Drawing.Rectangle(-1280, 120, 1280, 720);
+        try
+        {
+            pipeline.Submit(F(1, 100) with { CaptureArea = captureArea });
+            Assert.True(await WaitUntil(() => overlay.Area.HasValue));
+            Assert.Equal(captureArea, overlay.Area!.Value);
+        }
+        finally { await pipeline.DisposeAsync(); }
+    }
+
+    private sealed class CaptureAreaOverlay : IOverlaySink
+    {
+        public System.Drawing.Rectangle? Area;
+        public void Show(int regionId, string translated) { }
+        public void Show(int regionId, string translated, string source) { }
+        public void Show(int regionId, string translated, string source, System.Drawing.Rectangle captureArea) => Area = captureArea;
+        public void Clear(int regionId) { }
+    }
+
     private static (TranslationPipeline p, FakeOcr ocr, FakeTranslator tr, RecordingOverlay ov) Make(
         IReadOnlyDictionary<string, string>? dict = null, int restartMs = 20, int settleMs = 40)
     {
@@ -221,3 +250,4 @@ public class OnlineTranslatorTests
         Assert.Throws<InvalidOperationException>(() =>
             OnlineTranslator.ParseMyMemory("{\"responseData\":{\"translatedText\":\"MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS\"},\"responseStatus\":200}"));
 }
+

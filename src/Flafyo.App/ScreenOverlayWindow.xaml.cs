@@ -341,8 +341,11 @@ public sealed class WpfRegionOverlaySink : IOverlaySink
     public void Show(int regionId, string translated) => Show(regionId, translated, "");
 
     public void Show(int regionId, string translated, string source)
+        => Show(regionId, translated, source, _region());
+
+    public void Show(int regionId, string translated, string source, System.Drawing.Rectangle capturedArea)
     {
-        var area = _region();
+        var area = capturedArea.Width >= 20 && capturedArea.Height >= 10 ? capturedArea : _region();
         if (area.Width < 20 || area.Height < 10 || string.IsNullOrWhiteSpace(translated))
             return;
 
@@ -366,4 +369,5 @@ public sealed class WpfRegionOverlaySink : IOverlaySink
     public void Clear(int regionId) =>
         _window.Dispatcher.InvokeAsync(() => _window.ClearAll());
 }
+
 
