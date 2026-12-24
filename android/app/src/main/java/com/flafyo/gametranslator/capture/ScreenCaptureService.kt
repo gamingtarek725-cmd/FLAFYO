@@ -301,6 +301,10 @@ class ScreenCaptureService : Service() {
         val buffer: ByteBuffer = plane.buffer
         buffer.rewind()
         paddedBitmap.copyPixelsFromBuffer(buffer)
+        // createBitmap may return the source object when no crop is needed.
+        // Recycling paddedBitmap unconditionally would then recycle the frame
+        // that is about to be passed to OCR on devices without row padding.
+        if (paddedWidth == image.width) return paddedBitmap
         val cropped = Bitmap.createBitmap(paddedBitmap, 0, 0, image.width, image.height)
         paddedBitmap.recycle()
         return cropped
