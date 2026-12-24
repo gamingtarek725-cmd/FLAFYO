@@ -46,6 +46,7 @@ public partial class MainWindow : Window
     private GameAudioTranslator? _audio;
     private bool _startingTranslation;
     private RegionCaptureWorker? _capture;
+    private readonly List<RegionCaptureWorker> _additionalCaptures = new();
     private IScreenGrabber? _grabber;
     private ITranslator? _translator;
     private IDisposable? _ocrDisposable;
@@ -139,7 +140,21 @@ public partial class MainWindow : Window
         RegionText.Text = $"المنطقة: {region.Width}×{region.Height}";
         _settings.X = region.X; _settings.Y = region.Y;
         _settings.Width = region.Width; _settings.Height = region.Height;
+        if (_settings.CaptureRegions.Count == 0) _settings.CaptureRegions.Add(CaptureRegionSettings.From(region));
+        else _settings.CaptureRegions[0] = CaptureRegionSettings.From(region);
         _settings.Save();
+    }
+
+    private void AddCaptureRegion_Click(object sender, RoutedEventArgs e)
+    {
+        if (_settings.CaptureRegions.Count >= 8) { StatusText.Text = "الحد الأقصى 8 مناطق التقاط."; return; }
+        var selector = new RegionSelectorWindow(english: _settings.UiLanguage == "en");
+        if (selector.ShowDialog() != true) return;
+        var region = selector.SelectedRegion;
+        if (region.Width < 20 || region.Height < 10 || _settings.CaptureRegions.Any(item => item.ToRectangle() == region)) return;
+        _settings.CaptureRegions.Add(CaptureRegionSettings.From(region));
+        _settings.Save();
+        RegionText.Text = $"مناطق الالتقاط: {_settings.CaptureRegions.Count} — آخر منطقة {region.Width}×{region.Height}";
     }
 
     protected override void OnStateChanged(EventArgs e)
@@ -1012,6 +1027,7 @@ public partial class MainWindow : Window
         {
             ExeName = exe, Title = RunningBox.SelectedItem?.ToString() ?? exe,
             X = r.X, Y = r.Y, Width = r.Width, Height = r.Height,
+            CaptureRegions = _settings.CaptureRegions.ToList(),
             ModeIndex = ModeIndexValue, CaptureIndex = CaptureBox.SelectedIndex, MonitorIndex = Math.Max(0, MonitorBox.SelectedIndex),
             SpeedIndex = SpeedBox.SelectedIndex, TextSizeIndex = TextSizeBox.SelectedIndex, PackIndex = PackBox.SelectedIndex,
             Continuous = ContinuousBox.IsChecked == true, Masculine = MasculineBox.IsChecked == true, Precise = PreciseBox.IsChecked == true,
@@ -1125,6 +1141,7 @@ public partial class MainWindow : Window
     {
         _activeProfile = p;
         Volatile.Write(ref _regionBox, (object)new System.Drawing.Rectangle(p.X, p.Y, p.Width, p.Height));
+        _settings.CaptureRegions = p.CaptureRegions.Count > 0 ? p.CaptureRegions.Where(region => region.IsValid).Take(8).ToList() : new List<CaptureRegionSettings> { CaptureRegionSettings.From(new System.Drawing.Rectangle(p.X, p.Y, p.Width, p.Height)) };
         if (p.Width >= 20 && p.Height >= 10) RegionText.Text = $"المنطقة: {p.Width}×{p.Height}";
         _settings.X = p.X; _settings.Y = p.Y; _settings.Width = p.Width; _settings.Height = p.Height;
         ModeIndexValue = Math.Clamp(p.ModeIndex, 0, 1);        CaptureBox.SelectedIndex = Math.Clamp(p.CaptureIndex, 0, 1);
@@ -1738,6 +1755,14 @@ public partial class MainWindow : Window
 
         _capture = new RegionCaptureWorker(p, _grabber!, regionProvider, () => _intervalMs, 1, s => SetStatus(s));
         _capture.Start();
+        _additionalCaptures.Clear();
+        if (!_settings.PlayStationRemotePlayMode)
+            foreach (var (region, index) in _settings.CaptureRegions.Skip(1).Select((item, index) => (item.ToRectangle(), index)))
+            {
+                var worker = new RegionCaptureWorker(p, _grabber!, () => region, () => _intervalMs, index + 2, s => SetStatus(s));
+                _additionalCaptures.Add(worker);
+                worker.Start();
+            }
     }
 
     private void StartScreen(IOcrLayoutEngine ocr, TranslationResolver resolver)
@@ -1900,6 +1925,8 @@ public partial class MainWindow : Window
         var c = _capture; var p = _pipeline; var s = _screen; var g = _grabber; var a = _audio;
         _capture = null; _pipeline = null; _screen = null; _grabber = null; _audio = null;
         c?.Dispose();
+        foreach (var worker in _additionalCaptures) worker.Dispose();
+        _additionalCaptures.Clear();
         if (p != null) await p.DisposeAsync();
         if (s != null) await s.DisposeAsync();
         if (a != null) await a.DisposeAsync();
@@ -2024,6 +2051,8 @@ public partial class MainWindow : Window
             UnregisterHotKey(_hwnd, HotkeyCards); UnregisterHotKey(_hwnd, HotkeySpeak);
         }
         _capture?.Dispose();
+        foreach (var worker in _additionalCaptures) worker.Dispose();
+        _additionalCaptures.Clear();
         _grabber?.Dispose();
         foreach (var info in _restoreInfos.Values.ToArray())
         {
